@@ -842,8 +842,9 @@ td {
   display: none;
 }
 
-/* Configurações: campo bloqueado (CNPJ) e texto do bloco "Sobre o Syncro". */
-input:disabled {
+/* Campos bloqueados (CNPJ e, na demo, os dados da empresa) e texto do bloco "Sobre o Syncro". */
+input:disabled,
+select:disabled {
   background: var(--fundo);
   color: var(--texto-suave);
   cursor: not-allowed;
