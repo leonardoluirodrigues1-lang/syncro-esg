@@ -14,14 +14,22 @@ export const STATUS: Record<Status, string> = {
   nao_atingida: 'Não atingida',
 };
 
-// 4120 -> "4.120"; 0.1191 -> "0,1191"
-export function formatarNumero(valor: number, casas = 2) {
-  return valor.toLocaleString('pt-BR', { maximumFractionDigits: casas });
-}
+// Máximo de casas decimais por unidade; sem unidade conhecida, 2.
+const CASAS_POR_UNIDADE: Record<string, number> = {
+  un: 1,
+  h: 1,
+  '%': 2,
+  'm³': 2,
+  kWh: 2,
+  kg: 2,
+  'tCO₂e': 3,
+  'tCO₂/MWh': 4, // fator de emissão do SIN
+};
 
-// Emissões em tCO₂e, sempre com 3 casas: 0.6542 -> "0,654"; 0.38 -> "0,380"
-export function formatarEmissao(tco2e: number) {
-  return tco2e.toLocaleString('pt-BR', { minimumFractionDigits: 3, maximumFractionDigits: 3 });
+// Formatador único de números do app (pt-BR, sem zeros à direita):
+// (0.6667, 'un') -> "0,7"; (4, 'h') -> "4"; (4120.5, 'kWh') -> "4.120,5"; (0.6542, 'tCO₂e') -> "0,654"
+export function formatarValor(valor: number, unidade = '') {
+  return valor.toLocaleString('pt-BR', { maximumFractionDigits: CASAS_POR_UNIDADE[unidade] ?? 2 });
 }
 
 // 0.657 -> "66%"

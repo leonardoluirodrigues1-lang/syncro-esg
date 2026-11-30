@@ -4,7 +4,7 @@ import Ajuda from '../components/Ajuda';
 import SeletorPeriodo from '../components/SeletorPeriodo';
 import CabecalhoPagina from '../components/CabecalhoPagina';
 import SeloStatus from '../components/SeloStatus';
-import { formatarCnpj, formatarEmissao, formatarNumero, formatarPercentual, mediaMensal, PILARES } from '../formatos';
+import { formatarCnpj, formatarPercentual, formatarValor, mediaMensal, PILARES } from '../formatos';
 import type { DadosRelatorio, LinhaRelatorio, Periodo } from '../tipos';
 
 // Variação do trimestre anterior para o atual e se isso foi melhora ou piora
@@ -26,8 +26,7 @@ function variacao(linha: LinhaRelatorio) {
 // Sem valor no trimestre, a célula diz isso por extenso.
 function valorOuSemDado(valor: number | null, linha: LinhaRelatorio) {
   if (valor === null) return 'sem dado';
-  const numero = linha.unidade === 'tCO₂e' ? formatarEmissao(valor) : formatarNumero(valor, 4);
-  return `${numero} ${linha.unidade}${linha.media_mensal ? ' (média mensal)' : ''}`;
+  return `${formatarValor(valor, linha.unidade)} ${linha.unidade}${linha.media_mensal ? ' (média mensal)' : ''}`;
 }
 
 export default function Relatorio() {
@@ -164,11 +163,11 @@ export default function Relatorio() {
                   <tr key={m.id}>
                     <td>{m.indicador}</td>
                     <td className="numero">
-                      {formatarNumero(m.valor_base)} → {formatarNumero(m.valor_alvo)} {m.unidade}
+                      {formatarValor(m.valor_base, m.unidade)} → {formatarValor(m.valor_alvo, m.unidade)} {m.unidade}
                       {mediaMensal(m.codigo)}
                     </td>
                     <td className="numero">
-                      {formatarNumero(m.valor_atual)} {m.unidade}
+                      {formatarValor(m.valor_atual, m.unidade)} {m.unidade}
                       {mediaMensal(m.codigo)}
                     </td>
                     <td className="numero">{formatarPercentual(m.progresso)}</td>

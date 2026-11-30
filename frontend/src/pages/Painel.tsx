@@ -6,7 +6,7 @@ import Barra from '../components/Barra';
 import SeletorPeriodo from '../components/SeletorPeriodo';
 import CabecalhoPagina from '../components/CabecalhoPagina';
 import SeloStatus from '../components/SeloStatus';
-import { formatarData, formatarEmissao, formatarNumero, formatarPercentual, mediaMensal, PILARES } from '../formatos';
+import { formatarData, formatarPercentual, formatarValor, mediaMensal, PILARES } from '../formatos';
 import type { DadosPainel } from '../tipos';
 
 const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
@@ -141,7 +141,7 @@ export default function Painel() {
                 </div>
                 <Barra fracao={m.progresso} cor={PILARES[m.pilar].cor} />
                 <span className="texto-suave">
-                  {formatarPercentual(m.progresso)} · {formatarNumero(m.valor_base)} → {formatarNumero(m.valor_alvo)}{' '}
+                  {formatarPercentual(m.progresso)} · {formatarValor(m.valor_base, m.unidade)} → {formatarValor(m.valor_alvo, m.unidade)}{' '}
                   {m.unidade}
                   {mediaMensal(m.codigo)}
                 </span>
@@ -160,15 +160,15 @@ export default function Painel() {
                 publicado pelo MCTI (Ministério da Ciência, Tecnologia e Inovação).
               </p>
             </Ajuda>
-            <strong className="score-medio">{formatarEmissao(dados.emissoes.tco2e)} tCO₂e</strong>
+            <strong className="score-medio">{formatarValor(dados.emissoes.tco2e, 'tCO₂e')} tCO₂e</strong>
             <p className="texto-suave">
-              Toneladas de CO₂ equivalente (tCO₂e), calculadas a partir de {formatarNumero(dados.emissoes.kwh)} kWh de energia elétrica lançados no trimestre.
+              Toneladas de CO₂ equivalente (tCO₂e), calculadas a partir de {formatarValor(dados.emissoes.kwh, 'kWh')} kWh de energia elétrica lançados no trimestre.
             </p>
             {dados.emissoes.fatores.length > 0 && (
               <p className="referencia">
                 Fator do SIN (Sistema Interligado Nacional) usado:{' '}
                 {dados.emissoes.fatores
-                  .map((f) => `${formatarNumero(f.valor, 4)} tCO₂/MWh (${f.mes ? `${MESES[f.mes - 1]}/` : 'anual '}${f.ano})`)
+                  .map((f) => `${formatarValor(f.valor, 'tCO₂/MWh')} tCO₂/MWh (${f.mes ? `${MESES[f.mes - 1]}/` : 'anual '}${f.ano})`)
                   .join('; ')}
                 . Fonte: MCTI/SIRENE.
               </p>
@@ -203,7 +203,7 @@ export default function Painel() {
                 {formatarData(a.data_referencia)} · {a.indicador}
               </span>
               <strong>
-                {formatarNumero(a.valor)} {a.unidade}
+                {formatarValor(a.valor, a.unidade)} {a.unidade}
               </strong>
             </li>
           ))}

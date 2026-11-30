@@ -4,7 +4,7 @@ import { api, comPeriodo } from '../api';
 import type { ContextoLayout } from '../components/Layout';
 import CabecalhoPagina from '../components/CabecalhoPagina';
 import SeletorPeriodo from '../components/SeletorPeriodo';
-import { agruparPorPilar, formatarData, formatarEmissao, formatarNumero, hojeIso, periodoAtualId, PILARES } from '../formatos';
+import { agruparPorPilar, formatarData, formatarValor, hojeIso, periodoAtualId, PILARES } from '../formatos';
 import type { Acao, Indicador, Periodo } from '../tipos';
 
 const FORMULARIO_VAZIO = { indicadorId: '', valor: '', data: hojeIso(), descricao: '' };
@@ -186,7 +186,7 @@ export default function Acoes() {
 
         {previa !== null && (
           <p className="previa-emissao">
-            Emissão estimada: <strong>{formatarEmissao(previa)} tCO₂e</strong> (GHG Protocol – escopo 2, fator
+            Emissão estimada: <strong>{formatarValor(previa, 'tCO₂e')} tCO₂e</strong> (GHG Protocol – escopo 2, fator
             médio do SIN/MCTI)
           </p>
         )}
@@ -242,7 +242,7 @@ export default function Acoes() {
                       <small className="referencia">{a.referencia}</small>
                     </td>
                     <td className="numero">
-                      {formatarNumero(a.valor)} {a.unidade}
+                      {formatarValor(a.valor, a.unidade)} {a.unidade}
                     </td>
                     <td className="texto-suave">{a.descricao}</td>
                     <td className="acoes-linha">
