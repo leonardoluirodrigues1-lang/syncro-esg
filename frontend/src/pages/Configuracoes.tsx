@@ -2,13 +2,13 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { useOutletContext } from 'react-router-dom';
 import { api } from '../api';
 import CabecalhoPagina from '../components/CabecalhoPagina';
-import type { ContextoLayout } from '../components/Layout';
+import { EMAIL_DEMO, type ContextoLayout } from '../components/Layout';
 import { formatarCnpj } from '../formatos';
 import type { Perfil } from '../tipos';
 
-// Mesma regra do backend: a conta de demonstração não troca e-mail nem senha.
-const EMAIL_DEMO = 'demo@syncro.com';
+// Mesmas regras do backend para a conta de demonstração.
 const MENSAGEM_DEMO = 'A conta de demonstração não permite trocar e-mail nem senha.';
+const MENSAGEM_DEMO_EMPRESA = 'A conta de demonstração não permite alterar os dados da empresa.';
 
 // Erro e aviso de sucesso de cada formulário, para as mensagens aparecerem no bloco certo.
 function useMensagens() {
@@ -97,42 +97,45 @@ export default function Configuracoes() {
 
       <form className="cartao formulario" onSubmit={salvarEmpresa}>
         <h2>Dados da empresa</h2>
-        <label>
-          Nome da empresa
-          <input value={empresa.nome} onChange={(e) => setEmpresa({ ...empresa, nome: e.target.value })} required />
-        </label>
-        <label>
-          CNPJ
-          <input value={formatarCnpj(perfil.cnpj)} disabled />
-          <small className="dica-campo">
-            O CNPJ identifica a empresa no sistema e nos relatórios, por isso não pode ser alterado.
-          </small>
-        </label>
-        <div className="linha-campos">
+        {demo && <p className="dica-campo">{MENSAGEM_DEMO_EMPRESA}</p>}
+        <fieldset disabled={demo}>
           <label>
-            Setor
-            <input
-              value={empresa.setor}
-              onChange={(e) => setEmpresa({ ...empresa, setor: e.target.value })}
-              placeholder="Ex.: Alimentação"
-            />
+            Nome da empresa
+            <input value={empresa.nome} onChange={(e) => setEmpresa({ ...empresa, nome: e.target.value })} required />
           </label>
           <label>
-            Porte
-            <select value={empresa.porte} onChange={(e) => setEmpresa({ ...empresa, porte: e.target.value })}>
-              <option value="">Selecione</option>
-              <option value="micro">Micro</option>
-              <option value="pequena">Pequena</option>
-              <option value="media">Média</option>
-            </select>
+            CNPJ
+            <input value={formatarCnpj(perfil.cnpj)} disabled />
+            <small className="dica-campo">
+              O CNPJ identifica a empresa no sistema e nos relatórios, por isso não pode ser alterado.
+            </small>
           </label>
-        </div>
-        {msgEmpresa.mensagens}
-        <div className="botoes">
-          <button type="submit" className="botao">
-            Salvar dados da empresa
-          </button>
-        </div>
+          <div className="linha-campos">
+            <label>
+              Setor
+              <input
+                value={empresa.setor}
+                onChange={(e) => setEmpresa({ ...empresa, setor: e.target.value })}
+                placeholder="Ex.: Alimentação"
+              />
+            </label>
+            <label>
+              Porte
+              <select value={empresa.porte} onChange={(e) => setEmpresa({ ...empresa, porte: e.target.value })}>
+                <option value="">Selecione</option>
+                <option value="micro">Micro</option>
+                <option value="pequena">Pequena</option>
+                <option value="media">Média</option>
+              </select>
+            </label>
+          </div>
+          {msgEmpresa.mensagens}
+          <div className="botoes">
+            <button type="submit" className="botao">
+              Salvar dados da empresa
+            </button>
+          </div>
+        </fieldset>
       </form>
 
       <section className="cartao formulario">

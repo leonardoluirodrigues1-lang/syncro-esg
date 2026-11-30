@@ -23,7 +23,7 @@ export class MetasController {
 
   @Post()
   criar(@UsuarioLogado() usuario: UsuarioToken, @Body() dados: MetaDto) {
-    return this.metasService.criar(usuario.empresaId, dados);
+    return this.metasService.criar(usuario, dados);
   }
 
   @Put(':id')
@@ -32,11 +32,11 @@ export class MetasController {
     @Param('id', validarId()) id: string,
     @Body() dados: MetaValoresDto,
   ) {
-    return this.metasService.editar(usuario.empresaId, id, dados);
+    return this.metasService.editar(usuario, id, dados);
   }
 
   @Delete(':id')
   excluir(@UsuarioLogado() usuario: UsuarioToken, @Param('id', validarId()) id: string) {
-    return this.metasService.excluir(usuario.empresaId, id);
+    return this.metasService.excluir(usuario, id);
   }
 }

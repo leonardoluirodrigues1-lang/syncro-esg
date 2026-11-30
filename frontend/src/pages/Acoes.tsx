@@ -1,5 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
+import { useOutletContext } from 'react-router-dom';
 import { api, comPeriodo } from '../api';
+import type { ContextoLayout } from '../components/Layout';
 import CabecalhoPagina from '../components/CabecalhoPagina';
 import SeletorPeriodo from '../components/SeletorPeriodo';
 import { agruparPorPilar, formatarData, formatarEmissao, formatarNumero, hojeIso, periodoAtualId, PILARES } from '../formatos';
@@ -18,6 +20,8 @@ export default function Acoes() {
   const [previa, setPrevia] = useState<number | null>(null);
   const [erro, setErro] = useState('');
   const [aviso, setAviso] = useState('');
+
+  const { demo } = useOutletContext<ContextoLayout>();
 
   const indicador = indicadores.find((i) => String(i.id) === formulario.indicadorId);
 
@@ -211,6 +215,7 @@ export default function Acoes() {
           <h2>Lançamentos do trimestre</h2>
           <SeletorPeriodo periodos={periodos} valor={periodoId} aoMudar={setPeriodoId} />
         </div>
+        {demo && <p className="dica-campo">A conta de demonstração não permite excluir lançamentos.</p>}
         {acoes === null ? (
           <p className="texto-suave">Carregando...</p>
         ) : acoes.length === 0 ? (
@@ -244,9 +249,11 @@ export default function Acoes() {
                       <button type="button" className="botao-link" onClick={() => editar(a)}>
                         Editar
                       </button>
-                      <button type="button" className="botao-link perigo" onClick={() => excluir(a)}>
-                        Excluir
-                      </button>
+                      {!demo && (
+                        <button type="button" className="botao-link perigo" onClick={() => excluir(a)}>
+                          Excluir
+                        </button>
+                      )}
                     </td>
                   </tr>
                 ))}

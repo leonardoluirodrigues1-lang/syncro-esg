@@ -32,11 +32,11 @@ export class AcoesController {
     @Param('id', validarId()) id: string,
     @Body() dados: AcaoDto,
   ) {
-    return this.acoesService.atualizar(usuario.empresaId, id, dados);
+    return this.acoesService.atualizar(usuario, id, dados);
   }
 
   @Delete(':id')
   excluir(@UsuarioLogado() usuario: UsuarioToken, @Param('id', validarId()) id: string) {
-    return this.acoesService.excluir(usuario.empresaId, id);
+    return this.acoesService.excluir(usuario, id);
   }
 }

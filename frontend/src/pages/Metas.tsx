@@ -1,5 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
+import { useOutletContext } from 'react-router-dom';
 import { api, comPeriodo } from '../api';
+import type { ContextoLayout } from '../components/Layout';
 import Ajuda from '../components/Ajuda';
 import Barra from '../components/Barra';
 import SeletorPeriodo from '../components/SeletorPeriodo';
@@ -19,6 +21,8 @@ export default function Metas() {
   const [formulario, setFormulario] = useState(FORMULARIO_VAZIO);
   const [editandoId, setEditandoId] = useState<string | null>(null); // meta sendo editada (null = criando)
   const [erro, setErro] = useState('');
+
+  const { demo } = useOutletContext<ContextoLayout>();
 
   const indicador = indicadores.find((i) => String(i.id) === formulario.indicadorId);
   const nomePeriodo = periodos.find((p) => p.id === periodoId)?.nome ?? '';
@@ -179,6 +183,7 @@ export default function Metas() {
           </p>
           <p>Exemplo: com metade do trimestre passada (50%) e 30% de progresso, a meta está 20 pontos atrás: Atenção.</p>
         </Ajuda>
+        {demo && <p className="dica-campo">A conta de demonstração não permite excluir metas.</p>}
         {metas.length === 0 ? (
           <p className="texto-suave">Nenhuma meta cadastrada neste trimestre.</p>
         ) : (
@@ -223,9 +228,11 @@ export default function Metas() {
                       <button type="button" className="botao-link" onClick={() => editar(m)}>
                         Editar
                       </button>
-                      <button type="button" className="botao-link perigo" onClick={() => excluir(m)}>
-                        Excluir
-                      </button>
+                      {!demo && (
+                        <button type="button" className="botao-link perigo" onClick={() => excluir(m)}>
+                          Excluir
+                        </button>
+                      )}
                     </td>
                   </tr>
                 ))}

@@ -4,9 +4,13 @@ import { api, sair } from '../api';
 import Folhas from './Folhas';
 import type { Perfil } from '../tipos';
 
+// Conta de demonstração da feira: o backend recusa (403) trocar e-mail e senha, alterar a empresa e excluir.
+export const EMAIL_DEMO = 'demo@syncro.com';
+
 // O que o Layout entrega às páginas (lido com useOutletContext).
 export interface ContextoLayout {
   aoRenomearEmpresa: (nome: string) => void;
+  demo: boolean; // esconde o que a demo não pode fazer
 }
 
 export default function Layout() {
@@ -47,7 +51,10 @@ export default function Layout() {
         {/* Configurações avisa aqui quando o nome da empresa muda: o rodapé do menu atualiza na hora. */}
         <Outlet
           context={
-            { aoRenomearEmpresa: (nome) => setPerfil((p) => (p ? { ...p, empresa: nome } : p)) } satisfies ContextoLayout
+            {
+              aoRenomearEmpresa: (nome) => setPerfil((p) => (p ? { ...p, empresa: nome } : p)),
+              demo: perfil?.email === EMAIL_DEMO,
+            } satisfies ContextoLayout
           }
         />
       </main>

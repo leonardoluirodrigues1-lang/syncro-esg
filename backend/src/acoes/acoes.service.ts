@@ -1,5 +1,6 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
+import { recusarNaDemo, validarValoresNaDemo } from '../auth/demo';
 import type { UsuarioToken } from '../auth/usuario-logado.decorator';
 import { BancoService } from '../banco/banco.service';
 import { IndicadoresService } from '../indicadores/indicadores.service';
@@ -39,6 +40,7 @@ export class AcoesService {
     recusarDataFutura(dados.dataReferencia);
     const indicador = await this.indicadores.buscarDigitavel(dados.indicadorId);
     this.indicadores.validarPercentual(indicador, dados.valor);
+    await validarValoresNaDemo(this.banco, usuario, dados.indicadorId, [dados.valor]);
     const periodo = await this.periodos.trimestreDaData(usuario.empresaId, dados.dataReferencia);
 
     const id = randomUUID();
@@ -59,10 +61,12 @@ export class AcoesService {
     return { id, periodo_id: periodo.id };
   }
 
-  async atualizar(empresaId: string, id: string, dados: AcaoDto) {
+  async atualizar(usuario: UsuarioToken, id: string, dados: AcaoDto) {
+    const { empresaId } = usuario;
     recusarDataFutura(dados.dataReferencia);
     const indicador = await this.indicadores.buscarDigitavel(dados.indicadorId);
     this.indicadores.validarPercentual(indicador, dados.valor);
+    await validarValoresNaDemo(this.banco, usuario, dados.indicadorId, [dados.valor]);
     // Se a data mudou de trimestre, o lançamento muda de período junto.
     const periodo = await this.periodos.trimestreDaData(empresaId, dados.dataReferencia);
 
@@ -76,7 +80,8 @@ export class AcoesService {
     return { id, periodo_id: periodo.id };
   }
 
-  async excluir(empresaId: string, id: string) {
+  async excluir({ usuarioId, empresaId }: UsuarioToken, id: string) {
+    await recusarNaDemo(this.banco, usuarioId, 'excluir lançamentos');
     const excluidas = await this.banco.executar('DELETE FROM acao_esg WHERE id = ? AND empresa_id = ?', [id, empresaId]);
     if (!excluidas) throw new NotFoundException('Lançamento não encontrado.');
     return { id };

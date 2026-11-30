@@ -9,6 +9,6 @@ export class EmpresaController {
 
   @Put()
   editar(@UsuarioLogado() usuario: UsuarioToken, @Body() dados: EmpresaDto) {
-    return this.empresaService.editar(usuario.empresaId, dados);
+    return this.empresaService.editar(usuario, dados);
   }
 }

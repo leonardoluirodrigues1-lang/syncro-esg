@@ -4,6 +4,7 @@
   "description": "API do Syncro ESG",
   "scripts": {
     "build": "nest build",
+    "test": "nest build && node --test \"test/*.test.js\"",
     "start": "node dist/main",
     "start:dev": "nest start --watch",
     "db:setup": "node --env-file-if-exists=.env scripts/setup-db.mjs",
