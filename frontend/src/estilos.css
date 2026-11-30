@@ -233,6 +233,31 @@ textarea:focus-visible {
   gap: 16px;
 }
 
+/* Esqueleto do painel enquanto carrega: blocos estáticos no formato dos cards. */
+.esqueleto {
+  display: block;
+  height: 12px;
+  width: 100%;
+  border-radius: 6px;
+  background: var(--borda);
+}
+.esqueleto-rotulo { width: 45%; }
+.esqueleto-titulo { height: 18px; width: 55%; }
+.esqueleto-numero { height: 36px; width: 35%; }
+.esqueleto-linha.curta { width: 60%; }
+.esqueleto-meta { gap: 8px; }
+.esqueleto-grafico { height: 180px; }
+
+/* Texto só para leitores de tela. */
+.visualmente-oculto {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
 .rotulo {
   font-size: 13px;
   font-weight: 600;

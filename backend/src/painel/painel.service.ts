@@ -48,30 +48,40 @@ export class PainelService {
     }));
   }
 
+  // Total do trimestre e os fatores do SIN usados (pode ser mais de um, um por mês), numa consulta só:
+  // uma linha por fator, somada aqui.
   async emissoesDoPeriodo(empresaId: string, periodoId: string) {
-    const [emissoes] = await this.banco.consultar(
-      `SELECT COALESCE(SUM(kwh), 0) AS kwh, COALESCE(SUM(tco2e), 0) AS tco2e
-       FROM vw_emissoes WHERE empresa_id = ? AND periodo_id = ?`,
-      [empresaId, periodoId],
-    );
-    // Fatores do SIN usados nos lançamentos do trimestre (pode ser mais de um, um por mês).
-    const fatores = await this.banco.consultar(
-      `SELECT DISTINCT f.ano, f.mes, f.valor, f.fonte
+    const porFator = await this.banco.consultar<{ ano: number; mes: number | null; valor: number; fonte: string; kwh: number; tco2e: number }>(
+      `SELECT f.ano, f.mes, f.valor, f.fonte, SUM(e.kwh) AS kwh, SUM(e.tco2e) AS tco2e
        FROM vw_emissoes e
        JOIN fator_emissao f ON f.id = e.fator_id
        WHERE e.empresa_id = ? AND e.periodo_id = ?
+       GROUP BY f.id, f.ano, f.mes, f.valor, f.fonte
        ORDER BY f.ano, f.mes`,
       [empresaId, periodoId],
     );
-    return { ...emissoes, fatores };
+    const somar = (campo: 'kwh' | 'tco2e') => Number(porFator.reduce((total, f) => total + f[campo], 0).toFixed(4));
+    return {
+      kwh: somar('kwh'),
+      tco2e: somar('tco2e'),
+      fatores: porFator.map(({ ano, mes, valor, fonte }) => ({ ano, mes, valor, fonte })),
+    };
   }
 
   // Tudo o que a tela do painel precisa, em uma chamada só.
+  // Cada ida ao banco custa ~130 ms (a API roda nos EUA, o TiDB em São Paulo), então são só duas rodadas
+  // em sequência: o que não depende do trimestre vai junto com a busca do trimestre.
   async montar(empresaId: string, periodoId?: string) {
-    const periodo = await this.periodos.buscar(empresaId, periodoId);
-    const [periodos, historico, metas, emissoes, lancamentos] = await Promise.all([
+    let [periodo, periodos, historico] = await Promise.all([
+      this.periodos.buscar(empresaId, periodoId),
       this.periodos.listar(empresaId),
       this.scoresPorPeriodo(empresaId),
+    ]);
+    // Na virada do trimestre, o atual pode ter sido criado pela busca depois que a lista foi lida.
+    if (!periodos.some((p) => p.id === periodo.id)) {
+      [periodos, historico] = await Promise.all([this.periodos.listar(empresaId), this.scoresPorPeriodo(empresaId)]);
+    }
+    const [metas, emissoes, lancamentos] = await Promise.all([
       this.metas.listar(empresaId, periodo.id),
       this.emissoesDoPeriodo(empresaId, periodo.id),
       this.acoes.listar(empresaId, periodo.id),

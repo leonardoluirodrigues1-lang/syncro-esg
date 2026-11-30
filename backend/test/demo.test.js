@@ -111,3 +111,20 @@ test('relatório: meses decorridos do trimestre', () => {
   assert.equal(mesesDecorridos(q4, '2026-10-01'), 1);
   assert.equal(mesesDecorridos({ data_inicio: '2026-07-01', data_fim: '2026-09-30' }, '2026-11-30'), 3);
 });
+
+test('painel: na virada do trimestre, relê lista e histórico se o trimestre foi criado agora', async () => {
+  const { PainelService } = require('../dist/painel/painel.service');
+  const novo = { id: 'p-novo' };
+  let leituras = 0;
+  const periodosFalsos = {
+    buscar: async () => novo,
+    listar: async () => (++leituras === 1 ? [{ id: 'p-velho' }] : [novo, { id: 'p-velho' }]),
+  };
+  const vazio = { listar: async () => [] };
+  const painel = new PainelService(bancoFalso(), periodosFalsos, vazio, vazio);
+  painel.scoresPorPeriodo = async () => (leituras < 2 ? [] : [{ periodo_id: 'p-novo', geral: 0 }]);
+  painel.emissoesDoPeriodo = async () => ({});
+  const dados = await painel.montar('e1');
+  assert.equal(dados.periodos.length, 2);
+  assert.equal(dados.scores.periodo_id, 'p-novo');
+});

@@ -10,6 +10,54 @@ import { formatarData, formatarEmissao, formatarNumero, formatarPercentual, medi
 import type { DadosPainel } from '../tipos';
 
 const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+const DESCRICAO =
+  'Resumo do desempenho ESG da empresa no trimestre: notas, metas, emissões e últimos lançamentos. Escolha o trimestre ao lado para comparar.';
+
+// Enquanto o painel carrega: blocos cinza no formato dos cards, sem animação.
+function EsqueletoPainel() {
+  const bloco = (classe: string) => <span className={`esqueleto ${classe}`} />;
+  return (
+    <>
+      <CabecalhoPagina titulo="Painel" descricao={DESCRICAO} />
+      <div aria-busy="true">
+        <p className="visualmente-oculto" role="status">
+          Carregando o painel...
+        </p>
+        <section className="grade-scores" aria-hidden="true">
+          {[0, 1, 2, 3].map((i) => (
+            <div className="cartao" key={i}>
+              {bloco('esqueleto-rotulo')}
+              {bloco('esqueleto-numero')}
+              {bloco('esqueleto-linha')}
+            </div>
+          ))}
+        </section>
+        <section className="grade-duas-colunas" aria-hidden="true">
+          <div className="cartao coluna">
+            {bloco('esqueleto-titulo')}
+            {[0, 1, 2, 3].map((i) => (
+              <div className="coluna esqueleto-meta" key={i}>
+                {bloco('esqueleto-linha')}
+                {bloco('esqueleto-linha curta')}
+              </div>
+            ))}
+          </div>
+          <div className="coluna">
+            <div className="cartao coluna">
+              {bloco('esqueleto-titulo')}
+              {bloco('esqueleto-numero')}
+              {bloco('esqueleto-linha')}
+            </div>
+            <div className="cartao coluna">
+              {bloco('esqueleto-titulo')}
+              {bloco('esqueleto-grafico')}
+            </div>
+          </div>
+        </section>
+      </div>
+    </>
+  );
+}
 
 export default function Painel() {
   const [periodoId, setPeriodoId] = useState(''); // vazio = trimestre atual
@@ -23,7 +71,7 @@ export default function Painel() {
   }, [periodoId]);
 
   if (erro) return <p className="mensagem-erro">{erro}</p>;
-  if (!dados) return <p className="texto-suave">Carregando...</p>;
+  if (!dados) return <EsqueletoPainel />;
 
   const { scores } = dados;
   const pilares = [
@@ -34,7 +82,7 @@ export default function Painel() {
 
   return (
     <>
-      <CabecalhoPagina titulo="Painel" descricao="Resumo do desempenho ESG da empresa no trimestre: notas, metas, emissões e últimos lançamentos. Escolha o trimestre ao lado para comparar.">
+      <CabecalhoPagina titulo="Painel" descricao={DESCRICAO}>
         <SeletorPeriodo periodos={dados.periodos} valor={dados.periodo.id} aoMudar={setPeriodoId} />
       </CabecalhoPagina>
 

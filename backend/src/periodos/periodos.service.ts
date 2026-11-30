@@ -30,9 +30,22 @@ export class PeriodosService {
     );
   }
 
+  private async periodoDaData(empresaId: string, data: string): Promise<Periodo | undefined> {
+    const [periodo] = await this.banco.consultar<Periodo>(
+      `SELECT ${COLUNAS} FROM periodo p
+       WHERE p.empresa_id = ? AND p.tipo = 'trimestre' AND CAST(? AS DATE) BETWEEN p.data_inicio AND p.data_fim`,
+      [empresaId, data],
+    );
+    return periodo;
+  }
+
   // Devolve o trimestre que contém a data; cria o trimestre se ainda não existir.
   // A data já vem como 'AAAA-MM-DD' no fuso de São Paulo (hojeEmSaoPaulo ou o formulário).
+  // Quase sempre o trimestre já existe: aí é uma ida ao banco só, sem o INSERT.
   async trimestreDaData(empresaId: string, data: string): Promise<Periodo> {
+    const existente = await this.periodoDaData(empresaId, data);
+    if (existente) return existente;
+
     // Início e fim do trimestre calculados aqui, sem INTERVAL no SQL (compatível com o TiDB).
     const [ano, mes] = data.split('-').map(Number);
     const trimestre = Math.floor((mes - 1) / 3) + 1;
@@ -49,12 +62,7 @@ export class PeriodosService {
        ON DUPLICATE KEY UPDATE id = id`,
       [randomUUID(), empresaId, ano, trimestre, inicio, fim],
     );
-    const [periodo] = await this.banco.consultar<Periodo>(
-      `SELECT ${COLUNAS} FROM periodo p
-       WHERE p.empresa_id = ? AND p.tipo = 'trimestre' AND CAST(? AS DATE) BETWEEN p.data_inicio AND p.data_fim`,
-      [empresaId, data],
-    );
-    return periodo;
+    return (await this.periodoDaData(empresaId, data))!;
   }
 
   // Período pedido pelo usuário ou, se nenhum for informado, o trimestre atual.
