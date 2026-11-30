@@ -126,6 +126,10 @@ export default function Painel() {
               pontos atrás do tempo. Atenção: de 10 a 25 pontos atrás. Em risco: mais de 25 pontos atrás.
             </p>
             <p>Exemplo: com metade do trimestre passada (50%) e 30% de progresso, a meta está 20 pontos atrás: Atenção.</p>
+            <p>
+              Depois que o trimestre termina, o status vira final: Atingida, se a meta chegou a 100% de progresso, ou
+              Não atingida, se ficou abaixo disso.
+            </p>
           </Ajuda>
           {dados.metas.length === 0 && <p className="texto-suave">Nenhuma meta cadastrada neste trimestre.</p>}
           <ul className="lista-metas">

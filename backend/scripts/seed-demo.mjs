@@ -5,6 +5,7 @@
 //
 // Objetivo: o painel ficar igual em qualquer data em que o seed rodar:
 //   - 2 metas "No prazo", 1 "Atenção" e 1 "Em risco" no trimestre atual;
+//   - no trimestre anterior (encerrado), 1 meta "Atingida" e 3 "Não atingida";
 //   - score geral subindo nos três trimestres.
 // Como o status depende de quanto do trimestre já passou (ritmo_esperado da
 // view vw_meta_status), os valores do trimestre atual são calculados a partir
@@ -48,6 +49,11 @@ const STATUS_NO_TRIMESTRE_ATUAL = {
 
 // Nos trimestres anteriores, cada meta avançou só uma fração do que avança no atual.
 const FRACAO_DO_PROGRESSO = [0.3, 0.6, 1];
+
+// Trimestres encerrados mostram status final (Atingida = 100% de progresso, ou Não atingida).
+// No trimestre anterior ao atual (3º tri 2026, rodando no 4º), esta meta fecha no alvo: Atingida.
+// As demais ficam abaixo de 100%: Não atingida.
+const ATINGIDA_NO_TRIMESTRE_ANTERIOR = 'ENE-01';
 
 // Outras leituras mensais (sem meta). null = a empresa ainda não media.
 const MENSAIS = {
@@ -173,7 +179,10 @@ try {
     const valores = {};
     for (const [codigo, faixas] of Object.entries(METAS)) {
       const [base, alvo] = faixas[indice];
-      const progresso = progressoPara(STATUS_NO_TRIMESTRE_ATUAL[codigo], ritmo) * FRACAO_DO_PROGRESSO[indice];
+      const progresso =
+        indice === 1 && codigo === ATINGIDA_NO_TRIMESTRE_ANTERIOR
+          ? 1
+          : progressoPara(STATUS_NO_TRIMESTRE_ATUAL[codigo], ritmo) * FRACAO_DO_PROGRESSO[indice];
       valores[codigo] = Math.round((base + progresso * (alvo - base)) * 100) / 100;
 
       await cliente.query(

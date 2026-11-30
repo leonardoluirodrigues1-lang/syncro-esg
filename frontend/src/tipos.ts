@@ -1,7 +1,8 @@
 // Formato dos dados que chegam do backend (mesmos nomes das colunas do banco).
 
 export type Pilar = 'E' | 'S' | 'G';
-export type Status = 'no_prazo' | 'atencao' | 'em_risco';
+// Os três primeiros valem no trimestre em andamento; os dois últimos, depois que ele termina.
+export type Status = 'no_prazo' | 'atencao' | 'em_risco' | 'atingida' | 'nao_atingida';
 
 export interface Periodo {
   id: string;

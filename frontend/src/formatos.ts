@@ -10,6 +10,8 @@ export const STATUS: Record<Status, string> = {
   no_prazo: 'No prazo',
   atencao: 'Atenção',
   em_risco: 'Em risco',
+  atingida: 'Atingida',
+  nao_atingida: 'Não atingida',
 };
 
 // 4120 -> "4.120"; 0.1191 -> "0,1191"

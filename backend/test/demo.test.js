@@ -128,3 +128,29 @@ test('painel: na virada do trimestre, relê lista e histórico se o trimestre fo
   assert.equal(dados.periodos.length, 2);
   assert.equal(dados.scores.periodo_id, 'p-novo');
 });
+
+test('metas: status do trimestre em andamento e do encerrado', async () => {
+  const { statusFinal } = require('../dist/metas/metas.service');
+  const hoje = '2026-11-30';
+  // Em andamento (inclusive no último dia): mantém o status da view.
+  assert.equal(statusFinal({ progresso: 0.4, status: 'atencao' }, '2026-12-31', hoje), 'atencao');
+  assert.equal(statusFinal({ progresso: 1, status: 'no_prazo' }, '2026-11-30', hoje), 'no_prazo');
+  // Encerrado: só atingida (100%) ou não atingida.
+  assert.equal(statusFinal({ progresso: 1, status: 'no_prazo' }, '2026-09-30', hoje), 'atingida');
+  assert.equal(statusFinal({ progresso: 0.95, status: 'no_prazo' }, '2026-09-30', hoje), 'nao_atingida');
+  assert.equal(statusFinal({ progresso: 0, status: 'em_risco' }, '2026-09-30', hoje), 'nao_atingida');
+
+  // listar aplica a regra e não devolve a data de fim.
+  const banco = {
+    async consultar() {
+      return [
+        { id: 'a', progresso: 1, status: 'em_risco', data_fim: '2020-03-31' },
+        { id: 'b', progresso: 0.5, status: 'em_risco', data_fim: '2020-03-31' },
+        { id: 'c', progresso: 0.5, status: 'atencao', data_fim: '2999-12-31' },
+      ];
+    },
+  };
+  const metas = await new MetasService(banco, indicadores, periodos).listar('e1', 'p1');
+  assert.deepEqual(metas.map((m) => m.status), ['atingida', 'nao_atingida', 'atencao']);
+  assert.equal('data_fim' in metas[0], false);
+});

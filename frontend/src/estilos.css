@@ -309,7 +309,8 @@ textarea:focus-visible {
   white-space: nowrap;
 }
 
-.selo-no_prazo {
+.selo-no_prazo,
+.selo-atingida {
   background: var(--ok-fundo);
   color: var(--ok);
 }
@@ -319,7 +320,8 @@ textarea:focus-visible {
   color: var(--atencao);
 }
 
-.selo-em_risco {
+.selo-em_risco,
+.selo-nao_atingida {
   background: var(--risco-fundo);
   color: var(--risco);
 }

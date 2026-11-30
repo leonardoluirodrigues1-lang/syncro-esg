@@ -4,8 +4,15 @@ import { recusarNaDemo, validarValoresNaDemo } from '../auth/demo';
 import type { UsuarioToken } from '../auth/usuario-logado.decorator';
 import { BancoService } from '../banco/banco.service';
 import { IndicadoresService } from '../indicadores/indicadores.service';
-import { PeriodosService } from '../periodos/periodos.service';
+import { hojeEmSaoPaulo, PeriodosService } from '../periodos/periodos.service';
 import { MetaDto, MetaValoresDto } from './dto/meta.dto';
+
+// Trimestre em andamento: o status da view (no_prazo, atencao, em_risco), que compara progresso e tempo.
+// Trimestre encerrado: atingida (progresso de 100%; a view limita o progresso a 1) ou nao_atingida.
+export function statusFinal(meta: { progresso: number; status: string }, dataFim: string, hoje: string) {
+  if (hoje <= dataFim) return meta.status;
+  return meta.progresso >= 1 ? 'atingida' : 'nao_atingida';
+}
 
 @Injectable()
 export class MetasService {
@@ -16,15 +23,20 @@ export class MetasService {
   ) {}
 
   // Progresso, ritmo esperado e status vêm prontos da view vw_meta_status.
-  listar(empresaId: string, periodoId: string) {
-    return this.banco.consultar(
-      `SELECT meta_id AS id, indicador_id, codigo, indicador, pilar, unidade, direcao,
-              valor_base, valor_alvo, valor_atual, lancamentos, ritmo_esperado, progresso, status
-       FROM vw_meta_status
-       WHERE empresa_id = ? AND periodo_id = ?
-       ORDER BY pilar, codigo`,
+  // Trimestre encerrado (hoje depois do fim) não tem mais ritmo: o status vira final (ver statusFinal).
+  async listar(empresaId: string, periodoId: string) {
+    const metas = await this.banco.consultar<{ progresso: number; status: string; data_fim: string }>(
+      `SELECT m.meta_id AS id, m.indicador_id, m.codigo, m.indicador, m.pilar, m.unidade, m.direcao,
+              m.valor_base, m.valor_alvo, m.valor_atual, m.lancamentos, m.ritmo_esperado, m.progresso, m.status,
+              p.data_fim
+       FROM vw_meta_status m
+       JOIN periodo p ON p.id = m.periodo_id
+       WHERE m.empresa_id = ? AND m.periodo_id = ?
+       ORDER BY m.pilar, m.codigo`,
       [empresaId, periodoId],
     );
+    const hoje = hojeEmSaoPaulo();
+    return metas.map(({ data_fim, ...meta }) => ({ ...meta, status: statusFinal(meta, data_fim, hoje) }));
   }
 
   async criar(usuario: UsuarioToken, dados: MetaDto) {
