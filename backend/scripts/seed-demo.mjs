@@ -8,13 +8,23 @@
 //   - score geral subindo nos três trimestres.
 // Como o status depende de quanto do trimestre já passou (ritmo_esperado da
 // view vw_meta_status), os valores do trimestre atual são calculados a partir
-// dessa fração. Por isso, rode o seed de novo perto da apresentação.
+// dessa fração. Os valores ficam fixos depois do seed, e o tempo continua passando:
+// por isso, informe a data em que a demo vai ser mostrada (deve estar no trimestre atual):
+//   npm run db:seed -- 2026-12-09
+// Sem data, os status valem para hoje. "Atenção" aguenta ~2 dias antes e ~12 dias depois da data.
 //
 // Limite matemático: "Em risco" exige estar mais de 25 pontos atrás do ritmo,
 // o que só é possível depois de ~25% do trimestre (por volta do dia 23).
 import bcrypt from 'bcryptjs';
 import { randomUUID } from 'node:crypto';
 import mysql from 'mysql2/promise';
+
+// Data da apresentação (opcional), no formato AAAA-MM-DD.
+const dataDaDemo = process.argv[2];
+if (dataDaDemo && !/^d{4}-d{2}-d{2}$/.test(dataDaDemo)) {
+  console.error('Data inválida. Use AAAA-MM-DD, ex.: npm run db:seed -- 2026-12-09');
+  process.exit(1);
+}
 
 const CNPJ_DEMO = '12345678000190';
 const EMAIL_DEMO = 'demo@syncro.com';
@@ -139,11 +149,16 @@ try {
 
   const trimestres = calcularTrimestres(hoje);
 
-  // Fração do trimestre atual já decorrida: a mesma conta do ritmo_esperado da view.
+  // Fração do trimestre atual decorrida na data da demo: a mesma conta do ritmo_esperado da view
+  // (com a data de São Paulo, como a view; CURRENT_DATE do TiDB é em UTC).
   const atual = trimestres[2];
+  const dataDoStatus = dataDaDemo ?? hoje;
+  if (dataDoStatus < atual.inicio || dataDoStatus > atual.fim) {
+    throw new Error(`A data da demo (${dataDoStatus}) precisa estar no trimestre atual (${atual.inicio} a ${atual.fim}).`);
+  }
   const [[{ ritmo }]] = await cliente.query(
-    'SELECT LEAST(GREATEST(DATEDIFF(CURRENT_DATE, ?) / DATEDIFF(?, ?), 0), 1) AS ritmo',
-    [atual.inicio, atual.fim, atual.inicio],
+    'SELECT LEAST(GREATEST(DATEDIFF(?, ?) / DATEDIFF(?, ?), 0), 1) AS ritmo',
+    [dataDoStatus, atual.inicio, atual.fim, atual.inicio],
   );
 
   for (const [indice, t] of trimestres.entries()) {
@@ -208,8 +223,12 @@ try {
     [empresaId],
   );
 
-  console.log(`Demo criada: Padaria Estrela. Hoje ${hoje}, ${Math.round(ritmo * 100)}% do trimestre decorrido.`);
-  console.log('Metas do trimestre atual:', metas.map((m) => `${m.codigo} ${m.status}`).join(', '));
+  // Status na data da demo: mesma regra da view, com o ritmo daquele dia.
+  const statusNaData = (progresso) =>
+    progresso - ritmo >= -0.1 ? 'no_prazo' : progresso - ritmo >= -0.25 ? 'atencao' : 'em_risco';
+  console.log(`Demo criada: Padaria Estrela. Hoje ${hoje}; status calculados para ${dataDoStatus} (${Math.round(ritmo * 100)}% do trimestre).`);
+  console.log('Metas hoje:', metas.map((m) => `${m.codigo} ${m.status}`).join(', '));
+  console.log(`Metas em ${dataDoStatus}:`, metas.map((m) => `${m.codigo} ${statusNaData(m.progresso)}`).join(', '));
   console.log('Scores por pilar:', scores.map((s) => `${s.nome}: ${s.pilares}`).join(' | '));
   console.log(`Login: ${EMAIL_DEMO} / demo1234`);
 } catch (erro) {
