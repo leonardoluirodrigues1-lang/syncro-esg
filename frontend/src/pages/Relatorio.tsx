@@ -24,8 +24,9 @@ function variacao(linha: LinhaRelatorio) {
 }
 
 // Sem valor no trimestre, a célula diz isso por extenso.
-function valorOuSemDado(valor: number | null, unidade: string, codigo: string) {
-  return valor === null ? 'sem dado' : `${formatarNumero(valor, 4)} ${unidade}${mediaMensal(codigo)}`;
+function valorOuSemDado(valor: number | null, linha: LinhaRelatorio) {
+  if (valor === null) return 'sem dado';
+  return `${formatarNumero(valor, 4)} ${linha.unidade}${linha.media_mensal ? ' (média mensal)' : ''}`;
 }
 
 export default function Relatorio() {
@@ -102,6 +103,10 @@ export default function Relatorio() {
             que faltou lançamento em um dos dois trimestres.
           </p>
           <p>
+            Indicadores que se acumulam no trimestre (emissões, horas de treinamento, ações e políticas) aparecem como
+            média mensal. Assim, um trimestre ainda em andamento é comparado de forma justa com um trimestre completo.
+          </p>
+          <p>
             As referências abaixo de cada indicador vêm do GRI (Global Reporting Initiative, padrão internacional de
             relatórios de sustentabilidade) e dos ODS (Objetivos de Desenvolvimento Sustentável da ONU).
           </p>
@@ -128,8 +133,8 @@ export default function Relatorio() {
                       {linha.nome}
                       <small className="referencia">{linha.referencia}</small>
                     </td>
-                    <td className="numero">{valorOuSemDado(linha.atual, linha.unidade, linha.codigo)}</td>
-                    <td className="numero">{valorOuSemDado(linha.anterior, linha.unidade, linha.codigo)}</td>
+                    <td className="numero">{valorOuSemDado(linha.atual, linha)}</td>
+                    <td className="numero">{valorOuSemDado(linha.anterior, linha)}</td>
                     <td className={`numero ${v?.classe ?? ''}`}>{v?.texto ?? (semDado ? 'sem dado' : '—')}</td>
                   </tr>
                 );

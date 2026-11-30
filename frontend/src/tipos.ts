@@ -95,6 +95,7 @@ export interface LinhaRelatorio {
   direcao: 'reduzir' | 'aumentar';
   atual: number | null;
   anterior: number | null;
+  media_mensal: boolean; // valor dividido pelos meses (energia e indicadores somados no trimestre)
   referencia: string;
 }
 

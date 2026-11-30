@@ -2,8 +2,16 @@ import { Injectable } from '@nestjs/common';
 import { BancoService } from '../banco/banco.service';
 import { comReferencia } from '../indicadores/referencias';
 import { MetasService } from '../metas/metas.service';
-import { PeriodosService } from '../periodos/periodos.service';
+import { hojeEmSaoPaulo, PeriodosService } from '../periodos/periodos.service';
 import { PainelService } from './painel.service';
+
+// Meses do trimestre que já começaram até hoje (3 num trimestre encerrado).
+export function mesesDecorridos(periodo: { data_inicio: string; data_fim: string }, hoje = hojeEmSaoPaulo()) {
+  const fim = hoje < periodo.data_fim ? hoje : periodo.data_fim;
+  const [anoInicio, mesInicio] = periodo.data_inicio.split('-').map(Number);
+  const [anoFim, mesFim] = fim.split('-').map(Number);
+  return Math.max(1, (anoFim - anoInicio) * 12 + mesFim - mesInicio + 1);
+}
 
 @Injectable()
 export class RelatorioService {
@@ -22,7 +30,7 @@ export class RelatorioService {
       this.banco.consultar('SELECT nome, cnpj, setor, porte FROM empresa WHERE id = ?', [empresaId]),
       this.painel.scoresPorPeriodo(empresaId),
       this.metas.listar(empresaId, periodo.id),
-      this.tabelaDeIndicadores(periodo.id, periodoAnterior?.id ?? null),
+      this.tabelaDeIndicadores(periodo, periodoAnterior),
     ]);
 
     return {
@@ -36,15 +44,24 @@ export class RelatorioService {
   }
 
   // Valor de cada indicador no período atual e no anterior.
-  // As emissões (indicador calculado) vêm da vw_emissoes e entram como mais uma linha.
-  private async tabelaDeIndicadores(periodoId: string, periodoAnteriorId: string | null) {
-    const linhas = await this.banco.consultar<{ codigo: string }>(
-      `SELECT i.codigo, i.nome, i.pilar, i.unidade, i.direcao,
-              CASE WHEN i.calculado
-                   THEN (SELECT SUM(e.tco2e) FROM vw_emissoes e WHERE e.periodo_id = ?)
+  // Indicadores somados no trimestre viram média mensal, senão um trimestre em andamento
+  // (ex.: out+nov) sairia sempre "melhor" que um completo na comparação:
+  //   - emissões: total ÷ meses com lançamento de energia (as emissões vêm da vw_emissoes);
+  //   - demais somas (horas, ações, políticas): total ÷ meses decorridos do trimestre.
+  // A energia (ENE-01) já é média dos meses. O painel e as metas continuam com o total.
+  private async tabelaDeIndicadores(
+    periodo: { id: string; data_inicio: string; data_fim: string },
+    anterior: { id: string; data_inicio: string; data_fim: string } | null,
+  ) {
+    const emissoesPorMes = `(SELECT SUM(e.tco2e) / COUNT(DISTINCT YEAR(e.data_referencia) * 100 + MONTH(e.data_referencia))
+                             FROM vw_emissoes e WHERE e.periodo_id = ?)`;
+    const linhas = await this.banco.consultar<{ codigo: string; agregacao: string }>(
+      `SELECT i.codigo, i.nome, i.pilar, i.unidade, i.direcao, i.agregacao,
+              CASE WHEN i.calculado THEN ${emissoesPorMes}
+                   WHEN i.agregacao = 'soma' THEN atual.valor / ?
                    ELSE atual.valor END AS atual,
-              CASE WHEN i.calculado
-                   THEN (SELECT SUM(e.tco2e) FROM vw_emissoes e WHERE e.periodo_id = ?)
+              CASE WHEN i.calculado THEN ${emissoesPorMes}
+                   WHEN i.agregacao = 'soma' THEN anterior.valor / ?
                    ELSE anterior.valor END AS anterior
        FROM indicador i
        LEFT JOIN vw_indicador_periodo atual
@@ -53,8 +70,17 @@ export class RelatorioService {
               ON anterior.indicador_id = i.id AND anterior.periodo_id = ?
        ORDER BY i.pilar, i.codigo`,
       // Cada ? recebe um valor, na ordem em que aparece no SQL.
-      [periodoId, periodoAnteriorId, periodoId, periodoAnteriorId],
+      [
+        periodo.id,
+        mesesDecorridos(periodo),
+        anterior?.id ?? null,
+        anterior ? mesesDecorridos(anterior) : 1,
+        periodo.id,
+        anterior?.id ?? null,
+      ],
     );
-    return comReferencia(linhas);
+    return comReferencia(
+      linhas.map((l) => ({ ...l, media_mensal: l.agregacao === 'soma' || l.codigo === 'ENE-01' })),
+    );
   }
 }
