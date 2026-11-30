@@ -2,7 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { api, comPeriodo } from '../api';
 import CabecalhoPagina from '../components/CabecalhoPagina';
 import SeletorPeriodo from '../components/SeletorPeriodo';
-import { agruparPorPilar, formatarData, formatarNumero, hojeIso, periodoAtualId, PILARES } from '../formatos';
+import { agruparPorPilar, formatarData, formatarEmissao, formatarNumero, hojeIso, periodoAtualId, PILARES } from '../formatos';
 import type { Acao, Indicador, Periodo } from '../tipos';
 
 const FORMULARIO_VAZIO = { indicadorId: '', valor: '', data: hojeIso(), descricao: '' };
@@ -182,7 +182,7 @@ export default function Acoes() {
 
         {previa !== null && (
           <p className="previa-emissao">
-            Emissão estimada: <strong>{formatarNumero(previa, 4)} tCO₂e</strong> (GHG Protocol – escopo 2, fator
+            Emissão estimada: <strong>{formatarEmissao(previa)} tCO₂e</strong> (GHG Protocol – escopo 2, fator
             médio do SIN/MCTI)
           </p>
         )}

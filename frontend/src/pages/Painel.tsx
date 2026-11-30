@@ -6,7 +6,7 @@ import Barra from '../components/Barra';
 import SeletorPeriodo from '../components/SeletorPeriodo';
 import CabecalhoPagina from '../components/CabecalhoPagina';
 import SeloStatus from '../components/SeloStatus';
-import { formatarData, formatarNumero, formatarPercentual, mediaMensal, PILARES } from '../formatos';
+import { formatarData, formatarEmissao, formatarNumero, formatarPercentual, mediaMensal, PILARES } from '../formatos';
 import type { DadosPainel } from '../tipos';
 
 const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
@@ -108,7 +108,7 @@ export default function Painel() {
                 publicado pelo MCTI (Ministério da Ciência, Tecnologia e Inovação).
               </p>
             </Ajuda>
-            <strong className="score-medio">{formatarNumero(dados.emissoes.tco2e, 4)} tCO₂e</strong>
+            <strong className="score-medio">{formatarEmissao(dados.emissoes.tco2e)} tCO₂e</strong>
             <p className="texto-suave">
               Toneladas de CO₂ equivalente (tCO₂e), calculadas a partir de {formatarNumero(dados.emissoes.kwh)} kWh de energia elétrica lançados no trimestre.
             </p>

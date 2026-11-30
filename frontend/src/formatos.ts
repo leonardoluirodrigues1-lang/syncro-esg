@@ -17,6 +17,11 @@ export function formatarNumero(valor: number, casas = 2) {
   return valor.toLocaleString('pt-BR', { maximumFractionDigits: casas });
 }
 
+// Emissões em tCO₂e, sempre com 3 casas: 0.6542 -> "0,654"; 0.38 -> "0,380"
+export function formatarEmissao(tco2e: number) {
+  return tco2e.toLocaleString('pt-BR', { minimumFractionDigits: 3, maximumFractionDigits: 3 });
+}
+
 // 0.657 -> "66%"
 export function formatarPercentual(fracao: number) {
   return `${Math.round(fracao * 100)}%`;

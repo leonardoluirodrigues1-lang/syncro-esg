@@ -4,7 +4,7 @@ import Ajuda from '../components/Ajuda';
 import SeletorPeriodo from '../components/SeletorPeriodo';
 import CabecalhoPagina from '../components/CabecalhoPagina';
 import SeloStatus from '../components/SeloStatus';
-import { formatarCnpj, formatarNumero, formatarPercentual, mediaMensal, PILARES } from '../formatos';
+import { formatarCnpj, formatarEmissao, formatarNumero, formatarPercentual, mediaMensal, PILARES } from '../formatos';
 import type { DadosRelatorio, LinhaRelatorio, Periodo } from '../tipos';
 
 // Variação do trimestre anterior para o atual e se isso foi melhora ou piora
@@ -26,7 +26,8 @@ function variacao(linha: LinhaRelatorio) {
 // Sem valor no trimestre, a célula diz isso por extenso.
 function valorOuSemDado(valor: number | null, linha: LinhaRelatorio) {
   if (valor === null) return 'sem dado';
-  return `${formatarNumero(valor, 4)} ${linha.unidade}${linha.media_mensal ? ' (média mensal)' : ''}`;
+  const numero = linha.unidade === 'tCO₂e' ? formatarEmissao(valor) : formatarNumero(valor, 4);
+  return `${numero} ${linha.unidade}${linha.media_mensal ? ' (média mensal)' : ''}`;
 }
 
 export default function Relatorio() {
