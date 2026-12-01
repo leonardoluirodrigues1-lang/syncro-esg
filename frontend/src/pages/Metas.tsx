@@ -3,6 +3,7 @@ import { useOutletContext } from 'react-router-dom';
 import { api, comPeriodo } from '../api';
 import type { ContextoLayout } from '../components/Layout';
 import Ajuda from '../components/Ajuda';
+import AlertaMetas from '../components/AlertaMetas';
 import Barra from '../components/Barra';
 import SeletorPeriodo from '../components/SeletorPeriodo';
 import CabecalhoPagina from '../components/CabecalhoPagina';
@@ -102,6 +103,8 @@ export default function Metas() {
       <CabecalhoPagina titulo="Metas" descricao="Defina aonde a empresa quer chegar em cada indicador no trimestre. O sistema compara o progresso com o tempo que já passou.">
         <SeletorPeriodo periodos={periodos} valor={periodoId} aoMudar={setPeriodoId} />
       </CabecalhoPagina>
+
+      <AlertaMetas metas={metas} comLink={false} />
 
       <form className="cartao formulario" onSubmit={salvar}>
         <h2>{editandoId ? `Editar meta do ${nomePeriodo}` : `Nova meta para o ${nomePeriodo}`}</h2>

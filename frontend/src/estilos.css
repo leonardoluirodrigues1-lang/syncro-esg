@@ -975,3 +975,30 @@ select:disabled {
   color: var(--ok);
   text-decoration: none;
 }
+
+/* ----- Aviso de metas em risco ou atenção (Painel e Metas) ----- */
+
+.alerta-metas {
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  align-items: baseline;
+}
+
+.alerta-atencao {
+  background: var(--atencao-fundo);
+  color: var(--atencao);
+}
+
+.alerta-risco {
+  background: var(--risco-fundo);
+  color: var(--risco);
+}
+
+.alerta-metas a {
+  color: inherit;
+  font-weight: 600;
+}

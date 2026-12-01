@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { api, comPeriodo } from '../api';
 import Ajuda from '../components/Ajuda';
+import AlertaMetas from '../components/AlertaMetas';
 import Barra from '../components/Barra';
 import SeletorPeriodo from '../components/SeletorPeriodo';
 import CabecalhoPagina from '../components/CabecalhoPagina';
@@ -87,6 +88,7 @@ export default function Painel() {
         <SeletorPeriodo periodos={dados.periodos} valor={dados.periodo.id} aoMudar={setPeriodoId} />
       </CabecalhoPagina>
 
+      <AlertaMetas metas={dados.metas} />
       <PrimeirosPassos passos={dados.primeirosPassos} />
 
       <section className="grade-scores">
