@@ -40,9 +40,11 @@ export default function Privacidade() {
 
         <h3>Onde ficam</h3>
         <p>
-          O banco de dados fica no TiDB Cloud (servidores em São Paulo) e a aplicação roda na Vercel (servidores nos
-          Estados Unidos). Toda comunicação é criptografada (HTTPS e TLS). No seu navegador fica só o token de login,
-          apagado quando você clica em Sair.
+          Os dados ficam guardados no Brasil: o banco de dados é o TiDB Cloud, na região AWS São Paulo (sa-east-1).
+          A aplicação roda na Vercel, com servidores nos Estados Unidos, por onde os dados passam a cada uso. Essa
+          transferência internacional segue a LGPD (art. 33): é feita só para executar o serviço que você contratou,
+          com um fornecedor que adota padrões de segurança reconhecidos. Toda comunicação é criptografada (HTTPS e
+          TLS). No seu navegador fica só o token de login, apagado quando você clica em Sair.
         </p>
 
         <h3>Seus direitos e como pedir a exclusão</h3>
