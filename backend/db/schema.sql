@@ -94,6 +94,7 @@ CREATE TABLE acao_esg (
     valor            DECIMAL(14,4) NOT NULL,
     data_referencia  DATE NOT NULL,
     descricao        TEXT,
+    evidencia_url    VARCHAR(500),  -- link https da evidência (Drive, foto, nota fiscal); upload fica para depois
     criado_em        TIMESTAMP(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
     CONSTRAINT fk_acao_empresa   FOREIGN KEY (empresa_id)   REFERENCES empresa(id)   ON DELETE CASCADE,
     CONSTRAINT fk_acao_periodo   FOREIGN KEY (periodo_id)   REFERENCES periodo(id)   ON DELETE RESTRICT,

@@ -1,4 +1,4 @@
-import { IsDateString, IsInt, IsNumber, IsOptional, IsString, MaxLength, Min } from 'class-validator';
+import { IsDateString, IsInt, IsNumber, IsOptional, IsString, IsUrl, MaxLength, Min } from 'class-validator';
 
 // Usado para criar e para editar um lançamento.
 export class AcaoDto {
@@ -17,4 +17,13 @@ export class AcaoDto {
   @IsString()
   @MaxLength(500, { message: 'A observação pode ter no máximo 500 caracteres.' })
   descricao?: string;
+
+  // Evidência mínima (RF005 parcial): só link https; vazio ou ausente = sem evidência.
+  @IsOptional()
+  @IsUrl(
+    { protocols: ['https'], require_protocol: true },
+    { message: 'O link da evidência deve ser um endereço https:// válido.' },
+  )
+  @MaxLength(500, { message: 'O link da evidência pode ter no máximo 500 caracteres.' })
+  evidenciaUrl?: string;
 }

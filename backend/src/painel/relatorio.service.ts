@@ -28,13 +28,20 @@ export class RelatorioService {
     const periodo = await this.periodos.buscar(empresaId, periodoId);
     const periodoAnterior = await this.periodos.anterior(empresaId, periodo);
 
-    const [empresas, historico, metas, indicadores, links] = await Promise.all([
+    const [empresas, historico, metas, indicadores, links, evidencias] = await Promise.all([
       this.banco.consultar('SELECT nome, cnpj, setor, porte FROM empresa WHERE id = ?', [empresaId]),
       this.painel.scoresPorPeriodo(empresaId),
       this.metas.listar(empresaId, periodo.id),
       this.tabelaDeIndicadores(periodo, periodoAnterior),
       this.banco.consultar<{ token: string }>(
         'SELECT token FROM relatorio_link WHERE empresa_id = ? AND periodo_id = ?',
+        [empresaId, periodo.id],
+      ),
+      this.banco.consultar(
+        `SELECT a.id, a.data_referencia, i.nome AS indicador, a.evidencia_url
+         FROM acao_esg a JOIN indicador i ON i.id = a.indicador_id
+         WHERE a.empresa_id = ? AND a.periodo_id = ? AND a.evidencia_url IS NOT NULL
+         ORDER BY a.data_referencia, i.nome`,
         [empresaId, periodo.id],
       ),
       // Abrir o relatório é o passo 4 dos "Primeiros passos" do painel; grava só na primeira vez.
@@ -52,6 +59,7 @@ export class RelatorioService {
       scores: historico.find((h) => h.periodo_id === periodo.id),
       metas,
       indicadores,
+      evidencias,
       linkPublico: publico ? null : (links[0]?.token ?? null),
     };
   }

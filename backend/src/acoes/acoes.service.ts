@@ -25,7 +25,7 @@ export class AcoesService {
   async listar(empresaId: string, periodoId: string) {
     const acoes = await this.banco.consultar<{ codigo: string }>(
       `SELECT a.id, a.indicador_id, i.codigo, i.nome AS indicador, i.pilar, i.unidade,
-              a.valor, a.data_referencia, a.descricao, e.tco2e
+              a.valor, a.data_referencia, a.descricao, a.evidencia_url, e.tco2e
        FROM acao_esg a
        JOIN indicador i ON i.id = a.indicador_id
        LEFT JOIN vw_emissoes e ON e.acao_id = a.id
@@ -45,8 +45,8 @@ export class AcoesService {
 
     const id = randomUUID();
     await this.banco.executar(
-      `INSERT INTO acao_esg (id, empresa_id, periodo_id, usuario_id, indicador_id, valor, data_referencia, descricao)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+      `INSERT INTO acao_esg (id, empresa_id, periodo_id, usuario_id, indicador_id, valor, data_referencia, descricao, evidencia_url)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [
         id,
         usuario.empresaId,
@@ -56,6 +56,7 @@ export class AcoesService {
         dados.valor,
         dados.dataReferencia,
         dados.descricao || null,
+        dados.evidenciaUrl || null,
       ],
     );
     return { id, periodo_id: periodo.id };
@@ -72,9 +73,18 @@ export class AcoesService {
 
     const alteradas = await this.banco.executar(
       `UPDATE acao_esg
-       SET periodo_id = ?, indicador_id = ?, valor = ?, data_referencia = ?, descricao = ?
+       SET periodo_id = ?, indicador_id = ?, valor = ?, data_referencia = ?, descricao = ?, evidencia_url = ?
        WHERE id = ? AND empresa_id = ?`,
-      [periodo.id, dados.indicadorId, dados.valor, dados.dataReferencia, dados.descricao || null, id, empresaId],
+      [
+        periodo.id,
+        dados.indicadorId,
+        dados.valor,
+        dados.dataReferencia,
+        dados.descricao || null,
+        dados.evidenciaUrl || null, // apagar o campo na edição remove a evidência
+        id,
+        empresaId,
+      ],
     );
     if (!alteradas) throw new NotFoundException('Lançamento não encontrado.');
     return { id, periodo_id: periodo.id };

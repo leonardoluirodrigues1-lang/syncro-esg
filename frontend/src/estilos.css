@@ -1097,3 +1097,40 @@ select:disabled {
     max-width: none;
   }
 }
+
+/* ----- Evidência do lançamento (clipe) ----- */
+
+.link-evidencia {
+  display: inline-flex;
+  gap: 6px;
+  align-items: baseline;
+  margin-left: 6px;
+  text-decoration: none;
+}
+
+.lista-evidencias {
+  margin: 0 0 16px;
+  padding-left: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.lista-evidencias .link-evidencia {
+  margin-left: 0;
+  text-decoration: underline;
+}
+
+/* O endereço só aparece no PDF, onde o link não é clicável. */
+.url-evidencia {
+  display: none;
+}
+
+@media print {
+  .url-evidencia {
+    display: block;
+    color: var(--texto-suave);
+    word-break: break-all;
+  }
+}

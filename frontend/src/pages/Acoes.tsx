@@ -3,11 +3,12 @@ import { useOutletContext } from 'react-router-dom';
 import { api, comPeriodo } from '../api';
 import type { ContextoLayout } from '../components/Layout';
 import CabecalhoPagina from '../components/CabecalhoPagina';
+import LinkEvidencia from '../components/LinkEvidencia';
 import SeletorPeriodo from '../components/SeletorPeriodo';
 import { agruparPorPilar, formatarData, formatarValor, hojeIso, periodoAtualId, PILARES } from '../formatos';
 import type { Acao, Indicador, Periodo } from '../tipos';
 
-const FORMULARIO_VAZIO = { indicadorId: '', valor: '', data: hojeIso(), descricao: '' };
+const FORMULARIO_VAZIO = { indicadorId: '', valor: '', data: hojeIso(), descricao: '', evidencia: '' };
 
 export default function Acoes() {
   const [indicadores, setIndicadores] = useState<Indicador[]>([]);
@@ -78,6 +79,7 @@ export default function Acoes() {
       valor: Number(formulario.valor),
       dataReferencia: formulario.data,
       descricao: formulario.descricao || undefined,
+      evidenciaUrl: formulario.evidencia.trim() || undefined,
     };
     try {
       const resposta = editandoId
@@ -101,6 +103,7 @@ export default function Acoes() {
       valor: String(acao.valor),
       data: acao.data_referencia,
       descricao: acao.descricao ?? '',
+      evidencia: acao.evidencia_url ?? '',
     });
     setAviso('');
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -200,6 +203,21 @@ export default function Acoes() {
           <textarea value={formulario.descricao} onChange={(e) => alterar('descricao', e.target.value)} rows={2} />
         </label>
 
+        <label>
+          Link da evidência (Drive, foto, nota fiscal) (opcional)
+          <input
+            type="url"
+            inputMode="url"
+            pattern="https://.+"
+            maxLength={500}
+            placeholder="https://"
+            value={formulario.evidencia}
+            onChange={(e) => alterar('evidencia', e.target.value)}
+            title="Endereço começando com https://"
+          />
+          <small className="dica-campo">Cole o link de um arquivo já publicado (começando com https://).</small>
+        </label>
+
         {erro && <p className="mensagem-erro">{erro}</p>}
         {aviso && <p className="mensagem-sucesso">{aviso}</p>}
         <div className="botoes">
@@ -249,7 +267,10 @@ export default function Acoes() {
                     <td className="numero">
                       {formatarValor(a.valor, a.unidade)} {a.unidade}
                     </td>
-                    <td className="texto-suave">{a.descricao}</td>
+                    <td className="texto-suave">
+                      {a.descricao}
+                      {a.evidencia_url && <LinkEvidencia url={a.evidencia_url} />}
+                    </td>
                     <td className="acoes-linha">
                       {podeEditar && (
                         <button type="button" className="botao-link" onClick={() => editar(a)}>

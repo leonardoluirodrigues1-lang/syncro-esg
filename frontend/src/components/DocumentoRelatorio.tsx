@@ -1,6 +1,7 @@
 import Ajuda from './Ajuda';
+import LinkEvidencia from './LinkEvidencia';
 import SeloStatus from './SeloStatus';
-import { formatarCnpj, formatarPercentual, formatarValor, mediaMensal, PILARES } from '../formatos';
+import { formatarCnpj, formatarData, formatarPercentual, formatarValor, mediaMensal, PILARES } from '../formatos';
 import type { DadosRelatorio, LinhaRelatorio } from '../tipos';
 
 // Variação do trimestre anterior para o atual e se isso foi melhora ou piora
@@ -146,6 +147,20 @@ export default function DocumentoRelatorio({ dados }: { dados: DadosRelatorio })
             </tbody>
           </table>
         </div>
+      )}
+
+      {dados.evidencias.length > 0 && (
+        <>
+          <h3>Evidências</h3>
+          <ul className="lista-evidencias">
+            {dados.evidencias.map((e) => (
+              <li key={e.id}>
+                <LinkEvidencia url={e.evidencia_url} texto={`${formatarData(e.data_referencia)} · ${e.indicador}`} />
+                <small className="url-evidencia">{e.evidencia_url}</small>
+              </li>
+            ))}
+          </ul>
+        </>
       )}
 
       <p className="texto-suave relatorio-rodape">

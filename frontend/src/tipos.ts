@@ -32,6 +32,7 @@ export interface Acao {
   valor: number;
   data_referencia: string;
   descricao: string | null;
+  evidencia_url: string | null;
   referencia: string;
 }
 
@@ -129,4 +130,5 @@ export interface DadosRelatorio {
   metas: Meta[];
   indicadores: LinhaRelatorio[];
   linkPublico: string | null; // token do link compartilhado deste trimestre (null = sem link)
+  evidencias: { id: string; data_referencia: string; indicador: string; evidencia_url: string }[];
 }
