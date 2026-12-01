@@ -936,3 +936,42 @@ select:disabled {
     display: none;
   }
 }
+
+/* ----- Primeiros passos (onboarding do painel) ----- */
+
+.primeiros-passos {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  border-color: var(--verde);
+}
+
+.primeiros-passos h2 {
+  margin: 0;
+}
+
+.lista-passos {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.lista-passos li {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  flex-wrap: wrap;
+}
+
+.lista-passos .passo-feito {
+  color: var(--texto-suave);
+  text-decoration: line-through;
+}
+
+.lista-passos .passo-feito > span:first-child {
+  color: var(--ok);
+  text-decoration: none;
+}

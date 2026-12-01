@@ -5,6 +5,7 @@ import Ajuda from '../components/Ajuda';
 import Barra from '../components/Barra';
 import SeletorPeriodo from '../components/SeletorPeriodo';
 import CabecalhoPagina from '../components/CabecalhoPagina';
+import PrimeirosPassos from '../components/PrimeirosPassos';
 import SeloStatus from '../components/SeloStatus';
 import { formatarData, formatarPercentual, formatarValor, mediaMensal, PILARES } from '../formatos';
 import type { DadosPainel } from '../tipos';
@@ -85,6 +86,8 @@ export default function Painel() {
       <CabecalhoPagina titulo="Painel" descricao={DESCRICAO}>
         <SeletorPeriodo periodos={dados.periodos} valor={dados.periodo.id} aoMudar={setPeriodoId} />
       </CabecalhoPagina>
+
+      <PrimeirosPassos passos={dados.primeirosPassos} />
 
       <section className="grade-scores">
         <div className="cartao cartao-score-geral">

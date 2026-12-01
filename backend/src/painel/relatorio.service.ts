@@ -31,6 +31,11 @@ export class RelatorioService {
       this.painel.scoresPorPeriodo(empresaId),
       this.metas.listar(empresaId, periodo.id),
       this.tabelaDeIndicadores(periodo, periodoAnterior),
+      // Abrir o relatório é o passo 4 dos "Primeiros passos" do painel; grava só na primeira vez.
+      this.banco.executar(
+        'UPDATE empresa SET relatorio_visto_em = CURRENT_TIMESTAMP(6) WHERE id = ? AND relatorio_visto_em IS NULL',
+        [empresaId],
+      ),
     ]);
 
     return {

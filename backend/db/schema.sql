@@ -18,6 +18,7 @@ CREATE TABLE empresa (
     cnpj        CHAR(14)     NOT NULL UNIQUE,
     setor       VARCHAR(100),
     porte       ENUM('micro', 'pequena', 'media'),
+    relatorio_visto_em TIMESTAMP(6) NULL,  -- onboarding: relatório aberto pela primeira vez
     criado_em   TIMESTAMP(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
     CONSTRAINT chk_cnpj CHECK (cnpj REGEXP '^[0-9]{14}$')
 ) DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_bin;

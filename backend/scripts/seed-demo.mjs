@@ -130,8 +130,8 @@ try {
 
   const empresaId = randomUUID();
   await cliente.query(
-    `INSERT INTO empresa (id, nome, cnpj, setor, porte)
-     VALUES (?, 'Padaria Estrela', ?, 'Alimentação', 'micro')`,
+    `INSERT INTO empresa (id, nome, cnpj, setor, porte, relatorio_visto_em)
+     VALUES (?, 'Padaria Estrela', ?, 'Alimentação', 'micro', CURRENT_TIMESTAMP(6))`,
     [empresaId, CNPJ_DEMO],
   );
 

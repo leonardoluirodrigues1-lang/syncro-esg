@@ -78,6 +78,15 @@ export interface DadosPainel {
   emissoes: { kwh: number; tco2e: number; fatores: FatorEmissao[] };
   ultimosLancamentos: Acao[];
   historico: Scores[];
+  primeirosPassos: PrimeirosPassos;
+}
+
+// Onboarding do painel: true = passo feito.
+export interface PrimeirosPassos {
+  empresa: boolean;
+  meta: boolean;
+  lancamento: boolean;
+  relatorio: boolean;
 }
 
 // Fator médio do SIN (MCTI) usado no cálculo. mes null = fator anual.

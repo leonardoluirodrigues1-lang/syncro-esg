@@ -68,6 +68,20 @@ export class PainelService {
     };
   }
 
+  // Onboarding: o que a empresa já fez. O cartão "Primeiros passos" some quando os quatro são true.
+  async primeirosPassos(empresaId: string) {
+    const [passos] = await this.banco.consultar(
+      `SELECT (e.setor IS NOT NULL AND e.porte IS NOT NULL) AS empresa,
+              EXISTS (SELECT 1 FROM meta_esg m WHERE m.empresa_id = e.id) AS meta,
+              EXISTS (SELECT 1 FROM acao_esg a WHERE a.empresa_id = e.id) AS lancamento,
+              e.relatorio_visto_em IS NOT NULL AS relatorio
+       FROM empresa e WHERE e.id = ?`,
+      [empresaId],
+    );
+    // 0/1 do MySQL viram true/false.
+    return Object.fromEntries(Object.entries(passos ?? {}).map(([passo, feito]) => [passo, Boolean(feito)]));
+  }
+
   // Tudo o que a tela do painel precisa, em uma chamada só.
   // Cada ida ao banco custa ~130 ms (a API roda nos EUA, o TiDB em São Paulo), então são só duas rodadas
   // em sequência: o que não depende do trimestre vai junto com a busca do trimestre.
@@ -81,10 +95,11 @@ export class PainelService {
     if (!periodos.some((p) => p.id === periodo.id)) {
       [periodos, historico] = await Promise.all([this.periodos.listar(empresaId), this.scoresPorPeriodo(empresaId)]);
     }
-    const [metas, emissoes, lancamentos] = await Promise.all([
+    const [metas, emissoes, lancamentos, primeirosPassos] = await Promise.all([
       this.metas.listar(empresaId, periodo.id),
       this.emissoesDoPeriodo(empresaId, periodo.id),
       this.acoes.listar(empresaId, periodo.id),
+      this.primeirosPassos(empresaId),
     ]);
 
     return {
@@ -95,6 +110,7 @@ export class PainelService {
       emissoes,
       ultimosLancamentos: lancamentos.slice(0, 5),
       historico,
+      primeirosPassos,
     };
   }
 }

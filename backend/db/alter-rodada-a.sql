@@ -1,0 +1,10 @@
+-- =====================================================================
+-- Rodada A (dez/2026): colunas novas para um banco que já existe.
+-- Aplicar UMA vez (o schema.sql já traz estas colunas para bancos novos).
+-- Só acrescenta colunas e acerta a conta demo: não apaga nada.
+-- =====================================================================
+
+-- A1. Onboarding: quando o relatório foi aberto pela primeira vez (passo 4 dos "Primeiros passos").
+ALTER TABLE empresa ADD COLUMN relatorio_visto_em TIMESTAMP(6) NULL;
+-- A demo já tem tudo feito: não mostra o cartão.
+UPDATE empresa SET relatorio_visto_em = CURRENT_TIMESTAMP(6) WHERE cnpj = '12345678000190';
