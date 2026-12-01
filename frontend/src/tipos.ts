@@ -128,4 +128,5 @@ export interface DadosRelatorio {
   scores: Scores;
   metas: Meta[];
   indicadores: LinhaRelatorio[];
+  linkPublico: string | null; // token do link compartilhado deste trimestre (null = sem link)
 }

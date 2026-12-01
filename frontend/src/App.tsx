@@ -9,6 +9,7 @@ import Login from "./pages/Login";
 import Metas from "./pages/Metas";
 import Painel from "./pages/Painel";
 import Privacidade from "./pages/Privacidade";
+import RelatorioPublico from "./pages/RelatorioPublico";
 import Relatorio from "./pages/Relatorio";
 
 // A landing vem num chunk separado: o CSS e as fontes dela não pesam nas telas internas.
@@ -50,6 +51,7 @@ export default function App() {
         }
       />
       <Route path="/privacidade" element={<Privacidade />} />
+      <Route path="/r/:token" element={<RelatorioPublico />} />
       {/* A landing fica sempre em "/", logado ou não. */}
       <Route
         path="/"

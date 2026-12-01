@@ -1,32 +1,66 @@
 import { useEffect, useState } from 'react';
+import { useOutletContext } from 'react-router-dom';
 import { api, comPeriodo } from '../api';
-import Ajuda from '../components/Ajuda';
-import SeletorPeriodo from '../components/SeletorPeriodo';
 import CabecalhoPagina from '../components/CabecalhoPagina';
-import SeloStatus from '../components/SeloStatus';
-import { formatarCnpj, formatarPercentual, formatarValor, mediaMensal, PILARES } from '../formatos';
-import type { DadosRelatorio, LinhaRelatorio, Periodo } from '../tipos';
+import DocumentoRelatorio from '../components/DocumentoRelatorio';
+import type { ContextoLayout } from '../components/Layout';
+import SeletorPeriodo from '../components/SeletorPeriodo';
+import type { DadosRelatorio, Periodo } from '../tipos';
 
-// Variação do trimestre anterior para o atual e se isso foi melhora ou piora
-// (para indicadores "reduzir", cair é bom).
-function variacao(linha: LinhaRelatorio) {
-  const { atual, anterior } = linha;
-  if (atual === null || anterior === null || anterior === 0) return null;
-  const melhorou = linha.direcao === 'reduzir' ? atual < anterior : atual > anterior;
-  return {
-    texto: ((atual - anterior) / anterior).toLocaleString('pt-BR', {
-      style: 'percent',
-      maximumFractionDigits: 1,
-      signDisplay: 'exceptZero',
-    }),
-    classe: atual === anterior ? '' : melhorou ? 'melhorou' : 'piorou',
-  };
-}
+// "Gerar link para compartilhar" (RF012): quem tem o link vê este trimestre sem login, só leitura.
+function LinkPublico({ dados, aoMudar }: { dados: DadosRelatorio; aoMudar: (token: string | null) => void }) {
+  const { podeEditar } = useOutletContext<ContextoLayout>();
+  const [erro, setErro] = useState('');
+  const [copiado, setCopiado] = useState(false);
+  const url = dados.linkPublico ? `${window.location.origin}/r/${dados.linkPublico}` : '';
+  if (!podeEditar && !url) return null;
 
-// Sem valor no trimestre, a célula diz isso por extenso.
-function valorOuSemDado(valor: number | null, linha: LinhaRelatorio) {
-  if (valor === null) return 'sem dado';
-  return `${formatarValor(valor, linha.unidade)} ${linha.unidade}${linha.media_mensal ? ' (média mensal)' : ''}`;
+  async function mudar(metodo: 'POST' | 'DELETE') {
+    if (metodo === 'DELETE' && !window.confirm('Desativar o link? Quem tiver o endereço deixa de ver o relatório.')) return;
+    setErro('');
+    setCopiado(false);
+    try {
+      const r = await api<{ token: string | null }>(comPeriodo('/relatorio/link', dados.periodo.id), { metodo });
+      aoMudar(r.token);
+    } catch (e) {
+      setErro((e as Error).message);
+    }
+  }
+
+  return (
+    <section className="cartao link-publico nao-imprimir">
+      <h2>Compartilhar</h2>
+      {url ? (
+        <>
+          <p className="dica-campo">
+            Quem tiver este link vê o relatório do {dados.periodo.nome}, só para leitura e sem precisar de login.
+          </p>
+          <div className="linha-link">
+            <input value={url} readOnly aria-label="Link público do relatório" onFocus={(e) => e.target.select()} />
+            <button
+              type="button"
+              className="botao"
+              onClick={() => navigator.clipboard.writeText(url).then(() => setCopiado(true), () => setCopiado(false))}
+            >
+              {copiado ? 'Copiado' : 'Copiar link'}
+            </button>
+            {podeEditar && (
+              <button type="button" className="botao botao-secundario" onClick={() => mudar('DELETE')}>
+                Desativar link
+              </button>
+            )}
+          </div>
+        </>
+      ) : (
+        <div className="botoes">
+          <button type="button" className="botao botao-secundario" onClick={() => mudar('POST')}>
+            Gerar link para compartilhar
+          </button>
+        </div>
+      )}
+      {erro && <p className="mensagem-erro">{erro}</p>}
+    </section>
+  );
 }
 
 export default function Relatorio() {
@@ -48,8 +82,6 @@ export default function Relatorio() {
   if (erro) return <p className="mensagem-erro">{erro}</p>;
   if (!dados) return <p className="texto-suave">Carregando...</p>;
 
-  const { empresa, scores } = dados;
-
   return (
     <>
       <CabecalhoPagina titulo="Relatório" descricao="Resumo do trimestre pronto para apresentar ou enviar. Confira os números e clique em Baixar PDF para salvar." classe="nao-imprimir">
@@ -62,131 +94,9 @@ export default function Relatorio() {
         </div>
       </CabecalhoPagina>
 
-      <article className="cartao relatorio">
-        <header className="relatorio-cabecalho">
-          <div>
-            <p className="marca">
-              Syncro <span>ESG</span>
-            </p>
-            <h2>Relatório ESG · {dados.periodo.nome}</h2>
-            <p>
-              <strong>{empresa.nome}</strong> · CNPJ {formatarCnpj(empresa.cnpj)}
-              {empresa.setor && ` · ${empresa.setor}`}
-            </p>
-          </div>
-          <div className="relatorio-score">
-            <span className="rotulo">Score geral</span>
-            <strong className="score-grande">{scores.geral}</strong>
-          </div>
-        </header>
+      <LinkPublico dados={dados} aoMudar={(linkPublico) => setDados({ ...dados, linkPublico })} />
 
-        <section className="relatorio-pilares">
-          {[
-            { ...PILARES.E, score: scores.ambiental },
-            { ...PILARES.S, score: scores.social },
-            { ...PILARES.G, score: scores.governanca },
-          ].map((p) => (
-            <div key={p.nome} style={{ borderColor: p.cor }}>
-              <span className="rotulo" style={{ color: p.cor }}>
-                {p.nome}
-              </span>
-              <strong>{p.score}</strong>
-            </div>
-          ))}
-        </section>
-
-        <h3>Indicadores</h3>
-        <Ajuda pergunta="Como ler a variação?">
-          <p>
-            A variação mostra quanto o indicador mudou em relação ao trimestre anterior. Verde é melhora e vermelho é
-            piora. Nos indicadores que devem diminuir (como o consumo de energia), cair é bom. "sem dado" quer dizer
-            que faltou lançamento em um dos dois trimestres.
-          </p>
-          <p>
-            Indicadores que se acumulam no trimestre (emissões, horas de treinamento, ações e políticas) aparecem como
-            média mensal. Assim, um trimestre ainda em andamento é comparado de forma justa com um trimestre completo.
-          </p>
-          <p>
-            As referências abaixo de cada indicador vêm do GRI (Global Reporting Initiative, padrão internacional de
-            relatórios de sustentabilidade) e dos ODS (Objetivos de Desenvolvimento Sustentável da ONU).
-          </p>
-        </Ajuda>
-        <div className="tabela-rolavel">
-          <table>
-            <thead>
-              <tr>
-                <th>Indicador</th>
-                <th className="numero">{dados.periodo.nome}</th>
-                <th className="numero">{dados.periodoAnterior?.nome ?? 'Trimestre anterior'}</th>
-                <th className="numero">Variação</th>
-              </tr>
-            </thead>
-            <tbody>
-              {dados.indicadores.map((linha) => {
-                const v = variacao(linha);
-                // Falta valor em um dos trimestres: a variação também mostra "sem dado".
-                const semDado = linha.atual === null || linha.anterior === null;
-                return (
-                  <tr key={linha.codigo}>
-                    <td>
-                      <span className="ponto-pilar" style={{ background: PILARES[linha.pilar].cor }} />
-                      {linha.nome}
-                      <small className="referencia">{linha.referencia}</small>
-                    </td>
-                    <td className="numero">{valorOuSemDado(linha.atual, linha)}</td>
-                    <td className="numero">{valorOuSemDado(linha.anterior, linha)}</td>
-                    <td className={`numero ${v?.classe ?? ''}`}>{v?.texto ?? (semDado ? 'sem dado' : '—')}</td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
-
-        <h3>Metas</h3>
-        {dados.metas.length === 0 ? (
-          <p className="texto-suave">Nenhuma meta cadastrada neste trimestre.</p>
-        ) : (
-          <div className="tabela-rolavel">
-            <table>
-              <thead>
-                <tr>
-                  <th>Indicador</th>
-                  <th className="numero">Base → Alvo</th>
-                  <th className="numero">Atual</th>
-                  <th className="numero">Progresso</th>
-                  <th>Status</th>
-                </tr>
-              </thead>
-              <tbody>
-                {dados.metas.map((m) => (
-                  <tr key={m.id}>
-                    <td>{m.indicador}</td>
-                    <td className="numero">
-                      {formatarValor(m.valor_base, m.unidade)} → {formatarValor(m.valor_alvo, m.unidade)} {m.unidade}
-                      {mediaMensal(m.codigo)}
-                    </td>
-                    <td className="numero">
-                      {formatarValor(m.valor_atual, m.unidade)} {m.unidade}
-                      {mediaMensal(m.codigo)}
-                    </td>
-                    <td className="numero">{formatarPercentual(m.progresso)}</td>
-                    <td>
-                      <SeloStatus status={m.status} />
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-
-        <p className="texto-suave relatorio-rodape">
-          Emitido em {new Date().toLocaleDateString('pt-BR')} pelo Syncro ESG. Emissões calculadas pelo GHG Protocol –
-          escopo 2 (abordagem por localização), com o fator médio do SIN (MCTI). Referências dos indicadores: GRI
-          Standards e Objetivos de Desenvolvimento Sustentável (ODS/ONU).
-        </p>
-      </article>
+      <DocumentoRelatorio dados={dados} />
     </>
   );
 }

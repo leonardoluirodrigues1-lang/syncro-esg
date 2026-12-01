@@ -125,6 +125,17 @@ CREATE TABLE meta_esg (
 -- CATALOGO DE INDICADORES (11)
 -- Ids fixos: no TiDB o AUTO_INCREMENT pode pular numeros.
 -- =====================================================================
+-- Link público do relatório (RF012): um token aleatório por empresa e trimestre.
+CREATE TABLE relatorio_link (
+    token       CHAR(43)     NOT NULL PRIMARY KEY,  -- 32 bytes aleatórios em base64url
+    empresa_id  CHAR(36)     NOT NULL,
+    periodo_id  CHAR(36)     NOT NULL,
+    criado_em   TIMESTAMP(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+    CONSTRAINT fk_link_empresa FOREIGN KEY (empresa_id) REFERENCES empresa(id) ON DELETE CASCADE,
+    CONSTRAINT fk_link_periodo FOREIGN KEY (periodo_id) REFERENCES periodo(id) ON DELETE CASCADE,
+    CONSTRAINT uq_link UNIQUE (empresa_id, periodo_id)
+) DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_bin;
+
 INSERT INTO indicador (id, codigo, nome, pilar, unidade, direcao, agregacao, obrigatorio, calculado) VALUES
 ( 1,'ENE-01','Consumo de energia elétrica',           'E','kWh',  'reduzir',  'media', TRUE,  FALSE),
 ( 2,'AGU-01','Consumo de água',                       'E','m³',   'reduzir',  'media', TRUE,  FALSE),

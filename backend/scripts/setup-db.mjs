@@ -24,7 +24,7 @@ try {
     // Views primeiro; tabelas na ordem inversa das chaves estrangeiras.
     await conexao.query(`
       DROP VIEW IF EXISTS vw_score_pilar, vw_meta_status, vw_indicador_periodo, vw_emissoes;
-      DROP TABLE IF EXISTS meta_esg, acao_esg, fator_emissao, indicador, periodo, usuario, empresa;`);
+      DROP TABLE IF EXISTS relatorio_link, meta_esg, acao_esg, fator_emissao, indicador, periodo, usuario, empresa;`);
     console.log('Banco apagado.');
   }
   await conexao.query(schema);

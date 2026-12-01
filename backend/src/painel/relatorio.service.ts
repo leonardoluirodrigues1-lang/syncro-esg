@@ -1,4 +1,5 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
+import { randomBytes } from 'node:crypto';
 import { BancoService } from '../banco/banco.service';
 import { comReferencia } from '../indicadores/referencias';
 import { MetasService } from '../metas/metas.service';
@@ -22,20 +23,26 @@ export class RelatorioService {
     private painel: PainelService,
   ) {}
 
-  async montar(empresaId: string, periodoId?: string) {
+  // publico = aberto pelo link compartilhado (/r/:token): não conta como "relatório visto" e não devolve o link.
+  async montar(empresaId: string, periodoId?: string, publico = false) {
     const periodo = await this.periodos.buscar(empresaId, periodoId);
     const periodoAnterior = await this.periodos.anterior(empresaId, periodo);
 
-    const [empresas, historico, metas, indicadores] = await Promise.all([
+    const [empresas, historico, metas, indicadores, links] = await Promise.all([
       this.banco.consultar('SELECT nome, cnpj, setor, porte FROM empresa WHERE id = ?', [empresaId]),
       this.painel.scoresPorPeriodo(empresaId),
       this.metas.listar(empresaId, periodo.id),
       this.tabelaDeIndicadores(periodo, periodoAnterior),
-      // Abrir o relatório é o passo 4 dos "Primeiros passos" do painel; grava só na primeira vez.
-      this.banco.executar(
-        'UPDATE empresa SET relatorio_visto_em = CURRENT_TIMESTAMP(6) WHERE id = ? AND relatorio_visto_em IS NULL',
-        [empresaId],
+      this.banco.consultar<{ token: string }>(
+        'SELECT token FROM relatorio_link WHERE empresa_id = ? AND periodo_id = ?',
+        [empresaId, periodo.id],
       ),
+      // Abrir o relatório é o passo 4 dos "Primeiros passos" do painel; grava só na primeira vez.
+      publico ||
+        this.banco.executar(
+          'UPDATE empresa SET relatorio_visto_em = CURRENT_TIMESTAMP(6) WHERE id = ? AND relatorio_visto_em IS NULL',
+          [empresaId],
+        ),
     ]);
 
     return {
@@ -45,7 +52,46 @@ export class RelatorioService {
       scores: historico.find((h) => h.periodo_id === periodo.id),
       metas,
       indicadores,
+      linkPublico: publico ? null : (links[0]?.token ?? null),
     };
+  }
+
+  // Cria o link do trimestre, ou devolve o que já existe (um por empresa e trimestre).
+  async gerarLink(empresaId: string, periodoId?: string) {
+    const periodo = await this.periodos.buscar(empresaId, periodoId); // confere que o trimestre é da empresa
+    // ON DUPLICATE KEY: se já havia link (ou dois cliques ao mesmo tempo), mantém o primeiro token.
+    await this.banco.executar(
+      `INSERT INTO relatorio_link (token, empresa_id, periodo_id) VALUES (?, ?, ?)
+       ON DUPLICATE KEY UPDATE token = token`,
+      [randomBytes(32).toString('base64url'), empresaId, periodo.id],
+    );
+    const [link] = await this.banco.consultar<{ token: string }>(
+      'SELECT token FROM relatorio_link WHERE empresa_id = ? AND periodo_id = ?',
+      [empresaId, periodo.id],
+    );
+    return { token: link.token };
+  }
+
+  // Desativar = apagar: o token antigo para de funcionar na hora; gerar de novo cria outro.
+  async desativarLink(empresaId: string, periodoId?: string) {
+    const periodo = await this.periodos.buscar(empresaId, periodoId);
+    await this.banco.executar('DELETE FROM relatorio_link WHERE empresa_id = ? AND periodo_id = ?', [
+      empresaId,
+      periodo.id,
+    ]);
+    return { token: null };
+  }
+
+  // Relatório aberto pelo link, sem login. Token inválido ou desativado: 404, sem dizer qual dos dois.
+  async publico(token: string) {
+    const [link] = /^[\w-]{43}$/.test(token)
+      ? await this.banco.consultar<{ empresa_id: string; periodo_id: string }>(
+          'SELECT empresa_id, periodo_id FROM relatorio_link WHERE token = ?',
+          [token],
+        )
+      : [];
+    if (!link) throw new NotFoundException('Link inválido ou desativado.');
+    return this.montar(link.empresa_id, link.periodo_id, true);
   }
 
   // Valor de cada indicador no período atual e no anterior.

@@ -1058,3 +1058,42 @@ select:disabled {
   width: auto;
   margin-top: 3px;
 }
+
+/* ----- Link público do relatório ----- */
+
+.link-publico {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.link-publico h2 {
+  margin: 0;
+}
+
+.linha-link {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.linha-link input {
+  flex: 1 1 320px;
+  min-width: 0;
+}
+
+.pagina-publica {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 24px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+@media print {
+  .pagina-publica {
+    padding: 0;
+    max-width: none;
+  }
+}
