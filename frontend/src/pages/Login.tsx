@@ -1,6 +1,6 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { api, salvarToken } from '../api';
+import { aquecerServidor, api, salvarToken } from '../api';
 import Folhas from '../components/Folhas';
 
 export default function Login() {
@@ -12,6 +12,7 @@ export default function Login() {
   const [senha, setSenha] = useState(demo ? 'demo1234' : '');
   const [erro, setErro] = useState('');
   const [enviando, setEnviando] = useState(false);
+  useEffect(aquecerServidor, []);
 
   async function entrar(evento: FormEvent) {
     evento.preventDefault();

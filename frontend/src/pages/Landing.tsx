@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { lerToken } from '../api';
+import { aquecerServidor, lerToken } from '../api';
 // Fontes self-hosted (sem Google Fonts), só neste chunk. O Fontsource já usa font-display: swap.
 import '@fontsource/newsreader/400.css';
 import '@fontsource/newsreader/400-italic.css';
@@ -31,6 +31,7 @@ function BotaoDemo({ texto, classe = 'l-botao' }: { texto: string; classe?: stri
 // Página pública de apresentação, sempre em "/" (logado ou não).
 export default function Landing() {
   // Só o <title> muda na landing; as metatags (description, og:*) ficam fixas no index.html.
+  useEffect(aquecerServidor, []);
   useEffect(() => {
     const tituloAnterior = document.title;
     document.title = TITULO;

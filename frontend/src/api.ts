@@ -30,6 +30,15 @@ export function sair(destino = '/') {
   window.location.href = destino;
 }
 
+// Acorda a API (função e banco) em segundo plano, uma vez por visita: quando a pessoa clicar em
+// "Testar a demo" ou "Entrar", o servidor já respondeu. Sem esperar a resposta e sem mostrar erro.
+let aquecido = false;
+export function aquecerServidor() {
+  if (aquecido) return;
+  aquecido = true;
+  fetch(URL_API + '/health').catch(() => {});
+}
+
 export function comPeriodo(caminho: string, periodoId: string) {
   return periodoId ? `${caminho}?periodoId=${periodoId}` : caminho;
 }
