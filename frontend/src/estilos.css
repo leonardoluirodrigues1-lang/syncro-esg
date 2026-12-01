@@ -1030,3 +1030,31 @@ select:disabled {
   border-radius: 6px;
   user-select: all;
 }
+
+/* ----- Política de privacidade e aceite no cadastro ----- */
+
+.privacidade {
+  max-width: 720px;
+  line-height: 1.55;
+}
+
+.privacidade h3 {
+  margin: 20px 0 6px;
+}
+
+.privacidade p,
+.privacidade ul {
+  margin: 0 0 10px;
+}
+
+.campo-aceite {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.campo-aceite input {
+  width: auto;
+  margin-top: 3px;
+}

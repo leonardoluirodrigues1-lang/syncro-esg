@@ -60,6 +60,9 @@ export default function Login() {
           Ainda não tem conta? <Link to="/cadastro">Cadastre sua empresa</Link>
         </p>
         <p className="texto-suave dica-demo">Demonstração: demo@syncro.com / demo1234</p>
+        <p className="texto-suave">
+          <Link to="/privacidade">Política de privacidade</Link>
+        </p>
       </form>
     </div>
   );

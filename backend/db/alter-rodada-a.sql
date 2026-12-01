@@ -13,3 +13,7 @@ UPDATE empresa SET relatorio_visto_em = CURRENT_TIMESTAMP(6) WHERE cnpj = '12345
 ALTER TABLE usuario ADD COLUMN trocar_senha BOOLEAN NOT NULL DEFAULT FALSE;
 -- Até aqui cada empresa tinha um único usuário, o que fez o cadastro (inclusive a demo): ele vira gestor.
 UPDATE usuario SET papel = 'gestor';
+
+-- A4. LGPD: data em que o usuário aceitou a Política de privacidade no cadastro.
+-- Fica NULL para quem se cadastrou antes da política existir.
+ALTER TABLE usuario ADD COLUMN privacidade_aceita_em TIMESTAMP(6) NULL;

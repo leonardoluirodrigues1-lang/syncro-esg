@@ -1,4 +1,4 @@
-import { IsEmail, IsIn, IsNotEmpty, IsOptional, IsString, MaxLength, MinLength } from 'class-validator';
+import { Equals, IsEmail, IsIn, IsNotEmpty, IsOptional, IsString, MaxLength, MinLength } from 'class-validator';
 
 export class CadastroDto {
   @IsString()
@@ -30,4 +30,8 @@ export class CadastroDto {
   @IsString()
   @MinLength(6, { message: 'A senha deve ter pelo menos 6 caracteres.' })
   senha: string;
+
+  // LGPD: sem o aceite da Política de privacidade não há cadastro.
+  @Equals(true, { message: 'Para criar a conta, aceite a Política de privacidade.' })
+  aceitePrivacidade: boolean;
 }

@@ -346,6 +346,9 @@ function Rodape() {
       <div className="l-caixa l-rodape-linha">
         <p>Syncro ESG · Projeto Integrador 2 · IFSP São José do Rio Preto, 2026</p>
         <p>Leonardo Luís Rodrigues e Cauê Alberto André · Orientação: Profa. Dra. Lairce Castanhera</p>
+        <p>
+          <Link to="/privacidade">Política de privacidade</Link>
+        </p>
       </div>
     </footer>
   );

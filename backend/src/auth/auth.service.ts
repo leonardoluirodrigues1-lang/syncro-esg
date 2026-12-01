@@ -50,7 +50,8 @@ export class AuthService {
       ],
       [
         // Quem cria a empresa é o gestor dela.
-        "INSERT INTO usuario (id, empresa_id, nome, email, senha_hash, papel) VALUES (?, ?, ?, ?, ?, 'gestor')",
+        `INSERT INTO usuario (id, empresa_id, nome, email, senha_hash, papel, privacidade_aceita_em)
+         VALUES (?, ?, ?, ?, ?, 'gestor', CURRENT_TIMESTAMP(6))`,
         [usuarioId, empresaId, dados.nome.trim(), email, senhaHash],
       ],
     ]);

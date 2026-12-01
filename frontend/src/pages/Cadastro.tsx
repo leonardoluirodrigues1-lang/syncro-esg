@@ -15,6 +15,7 @@ export default function Cadastro() {
     email: '',
     senha: '',
   });
+  const [aceite, setAceite] = useState(false);
   const [erro, setErro] = useState('');
   const [enviando, setEnviando] = useState(false);
 
@@ -27,7 +28,7 @@ export default function Cadastro() {
     setErro('');
     setEnviando(true);
     try {
-      const corpo = { ...dados, setor: dados.setor || undefined, porte: dados.porte || undefined };
+      const corpo = { ...dados, setor: dados.setor || undefined, porte: dados.porte || undefined, aceitePrivacidade: aceite };
       const resposta = await api<{ token: string }>('/auth/cadastro', { metodo: 'POST', corpo });
       salvarToken(resposta.token);
       navegar('/painel');
@@ -105,12 +106,25 @@ export default function Cadastro() {
           </label>
         </fieldset>
 
+        <label className="campo-aceite">
+          <input type="checkbox" checked={aceite} onChange={(e) => setAceite(e.target.checked)} required />
+          <span>
+            Li e aceito a{' '}
+            <Link to="/privacidade" target="_blank">
+              Política de privacidade
+            </Link>
+          </span>
+        </label>
+
         {erro && <p className="mensagem-erro">{erro}</p>}
         <button type="submit" className="botao" disabled={enviando}>
           {enviando ? 'Cadastrando...' : 'Criar conta'}
         </button>
         <p className="texto-suave">
           Já tem conta? <Link to="/login">Entrar</Link>
+        </p>
+        <p className="texto-suave">
+          <Link to="/privacidade">Política de privacidade</Link>
         </p>
       </form>
     </div>
