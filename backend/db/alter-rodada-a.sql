@@ -8,3 +8,8 @@
 ALTER TABLE empresa ADD COLUMN relatorio_visto_em TIMESTAMP(6) NULL;
 -- A demo já tem tudo feito: não mostra o cartão.
 UPDATE empresa SET relatorio_visto_em = CURRENT_TIMESTAMP(6) WHERE cnpj = '12345678000190';
+
+-- A3. Usuários e papéis: quem recebe senha provisória precisa trocá-la no primeiro acesso.
+ALTER TABLE usuario ADD COLUMN trocar_senha BOOLEAN NOT NULL DEFAULT FALSE;
+-- Até aqui cada empresa tinha um único usuário, o que fez o cadastro (inclusive a demo): ele vira gestor.
+UPDATE usuario SET papel = 'gestor';

@@ -137,8 +137,8 @@ try {
 
   const usuarioId = randomUUID();
   await cliente.query(
-    `INSERT INTO usuario (id, empresa_id, nome, email, senha_hash)
-     VALUES (?, ?, 'Responsável Demo', ?, ?)`,
+    `INSERT INTO usuario (id, empresa_id, nome, email, senha_hash, papel)
+     VALUES (?, ?, 'Responsável Demo', ?, ?, 'gestor')`,
     [usuarioId, empresaId, EMAIL_DEMO, await bcrypt.hash('demo1234', 10)],
   );
 

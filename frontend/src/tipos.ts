@@ -59,11 +59,23 @@ export interface Scores {
   geral: number;
 }
 
+export type Papel = 'gestor' | 'responsavel_esg' | 'visualizador';
+
+// Usuário da empresa (GET /usuarios).
+export interface Usuario {
+  id: string;
+  nome: string;
+  email: string;
+  papel: Papel;
+}
+
 // Usuário logado e a empresa dele (GET /auth/perfil).
 export interface Perfil {
   id: string;
   nome: string;
   email: string;
+  papel: Papel;
+  trocar_senha: boolean; // entrou com senha provisória: precisa trocar antes de usar o sistema
   empresa: string;
   cnpj: string;
   setor: string | null;

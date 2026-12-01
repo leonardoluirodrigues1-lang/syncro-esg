@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { useOutletContext } from 'react-router-dom';
 import { api } from '../api';
 import CabecalhoPagina from '../components/CabecalhoPagina';
+import UsuariosEmpresa from '../components/UsuariosEmpresa';
 import { EMAIL_DEMO, type ContextoLayout } from '../components/Layout';
 import { formatarCnpj } from '../formatos';
 import type { Perfil } from '../tipos';
@@ -61,6 +62,7 @@ export default function Configuracoes() {
   if (erroCarga) return <p className="mensagem-erro">{erroCarga}</p>;
   if (!perfil) return <p className="texto-suave">Carregando...</p>;
   const demo = perfil.email === EMAIL_DEMO;
+  const gestor = perfil.papel === 'gestor';
 
   function salvarEmpresa(evento: FormEvent) {
     evento.preventDefault();
@@ -98,7 +100,8 @@ export default function Configuracoes() {
       <form className="cartao formulario" onSubmit={salvarEmpresa}>
         <h2>Dados da empresa</h2>
         {demo && <p className="dica-campo">{MENSAGEM_DEMO_EMPRESA}</p>}
-        <fieldset disabled={demo}>
+        {!demo && !gestor && <p className="dica-campo">Só o gestor da empresa altera estes dados.</p>}
+        <fieldset disabled={demo || !gestor}>
           <label>
             Nome da empresa
             <input value={empresa.nome} onChange={(e) => setEmpresa({ ...empresa, nome: e.target.value })} required />
@@ -137,6 +140,8 @@ export default function Configuracoes() {
           </div>
         </fieldset>
       </form>
+
+      {perfil.papel !== 'visualizador' && <UsuariosEmpresa meuId={perfil.id} gerencia={gestor} demo={demo} />}
 
       <section className="cartao formulario">
         <h2>Meus dados</h2>

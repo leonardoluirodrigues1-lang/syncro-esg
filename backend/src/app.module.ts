@@ -8,6 +8,7 @@ import { IndicadoresModule } from './indicadores/indicadores.module';
 import { MetasModule } from './metas/metas.module';
 import { PainelModule } from './painel/painel.module';
 import { PeriodosModule } from './periodos/periodos.module';
+import { UsuariosModule } from './usuarios/usuarios.module';
 
 @Module({
   imports: [
@@ -19,6 +20,7 @@ import { PeriodosModule } from './periodos/periodos.module';
     AcoesModule,
     MetasModule,
     PainelModule,
+    UsuariosModule,
   ],
   controllers: [AppController],
 })

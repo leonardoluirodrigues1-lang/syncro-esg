@@ -2,7 +2,9 @@ import { useEffect, useState } from 'react';
 import { NavLink, Outlet } from 'react-router-dom';
 import { api, sair } from '../api';
 import Folhas from './Folhas';
-import type { Perfil } from '../tipos';
+import SenhaProvisoria from './SenhaProvisoria';
+import { PAPEIS } from '../formatos';
+import type { Papel, Perfil } from '../tipos';
 
 // Conta de demonstração da feira: o backend recusa (403) trocar e-mail e senha, alterar a empresa e excluir.
 export const EMAIL_DEMO = 'demo@syncro.com';
@@ -11,6 +13,8 @@ export const EMAIL_DEMO = 'demo@syncro.com';
 export interface ContextoLayout {
   aoRenomearEmpresa: (nome: string) => void;
   demo: boolean; // esconde o que a demo não pode fazer
+  papel: Papel | undefined; // undefined enquanto o perfil carrega
+  podeEditar: boolean; // cria, edita e exclui ações e metas (gestor e responsável ESG)
 }
 
 export default function Layout() {
@@ -42,6 +46,11 @@ export default function Layout() {
         <div className="menu-rodape">
           <Folhas lugar="menu" />
           <span className="menu-empresa">{perfil?.empresa ?? ''}</span>
+          {perfil && (
+            <span className="menu-usuario">
+              {perfil.nome} · {PAPEIS[perfil.papel]}
+            </span>
+          )}
           <button type="button" className="botao-sair" onClick={() => sair()}>
             Sair
           </button>
@@ -49,14 +58,22 @@ export default function Layout() {
       </aside>
       <main id="conteudo" className="conteudo" tabIndex={-1}>
         {/* Configurações avisa aqui quando o nome da empresa muda: o rodapé do menu atualiza na hora. */}
-        <Outlet
-          context={
-            {
-              aoRenomearEmpresa: (nome) => setPerfil((p) => (p ? { ...p, empresa: nome } : p)),
-              demo: perfil?.email === EMAIL_DEMO,
-            } satisfies ContextoLayout
-          }
-        />
+        {/* Senha provisória: o backend recusa (403) o resto até a troca, então a tela pede só isso. */}
+        {perfil?.trocar_senha ? (
+          <SenhaProvisoria aoTrocar={() => setPerfil({ ...perfil, trocar_senha: false })} />
+        ) : (
+          <Outlet
+            context={
+              {
+                aoRenomearEmpresa: (nome) => setPerfil((p) => (p ? { ...p, empresa: nome } : p)),
+                demo: perfil?.email === EMAIL_DEMO,
+                papel: perfil?.papel,
+                // Enquanto o perfil carrega, mostra os botões (o caso comum); o backend barra de qualquer jeito.
+                podeEditar: perfil?.papel !== 'visualizador',
+              } satisfies ContextoLayout
+            }
+          />
+        )}
       </main>
     </div>
   );

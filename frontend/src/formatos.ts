@@ -1,4 +1,10 @@
-import type { Indicador, Periodo, Pilar, Status } from './tipos';
+import type { Indicador, Papel, Periodo, Pilar, Status } from './tipos';
+
+export const PAPEIS: Record<Papel, string> = {
+  gestor: 'Gestor',
+  responsavel_esg: 'Responsável ESG',
+  visualizador: 'Visualizador',
+};
 
 export const PILARES: Record<Pilar, { nome: string; cor: string }> = {
   E: { nome: 'Ambiental', cor: '#2d5a27' },

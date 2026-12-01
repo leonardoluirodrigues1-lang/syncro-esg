@@ -1002,3 +1002,31 @@ select:disabled {
   color: inherit;
   font-weight: 600;
 }
+
+/* ----- Usuário no menu e usuários da empresa ----- */
+
+.menu-usuario {
+  font-size: 13px;
+  color: var(--texto-suave);
+}
+
+.senha-gerada {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.senha-gerada p {
+  margin: 0;
+  flex-basis: 100%;
+}
+
+.senha-gerada code {
+  font-family: ui-monospace, monospace;
+  font-size: 16px;
+  background: var(--branco);
+  padding: 4px 8px;
+  border-radius: 6px;
+  user-select: all;
+}

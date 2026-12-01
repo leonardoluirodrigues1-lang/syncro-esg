@@ -23,7 +23,7 @@ export default function Metas() {
   const [editandoId, setEditandoId] = useState<string | null>(null); // meta sendo editada (null = criando)
   const [erro, setErro] = useState('');
 
-  const { demo } = useOutletContext<ContextoLayout>();
+  const { demo, podeEditar } = useOutletContext<ContextoLayout>();
 
   const indicador = indicadores.find((i) => String(i.id) === formulario.indicadorId);
   const nomePeriodo = periodos.find((p) => p.id === periodoId)?.nome ?? '';
@@ -106,6 +106,10 @@ export default function Metas() {
 
       <AlertaMetas metas={metas} comLink={false} />
 
+      {!podeEditar && (
+        <p className="dica-campo">O seu papel (Visualizador) permite consultar, mas não criar nem alterar metas.</p>
+      )}
+      {podeEditar && (
       <form className="cartao formulario" onSubmit={salvar}>
         <h2>{editandoId ? `Editar meta do ${nomePeriodo}` : `Nova meta para o ${nomePeriodo}`}</h2>
         <label>
@@ -176,6 +180,7 @@ export default function Metas() {
           )}
         </div>
       </form>
+      )}
 
       <section className="cartao">
         <h2>Metas do trimestre</h2>
@@ -232,10 +237,12 @@ export default function Metas() {
                       <SeloStatus status={m.status} />
                     </td>
                     <td className="acoes-linha">
-                      <button type="button" className="botao-link" onClick={() => editar(m)}>
-                        Editar
-                      </button>
-                      {!demo && (
+                      {podeEditar && (
+                        <button type="button" className="botao-link" onClick={() => editar(m)}>
+                          Editar
+                        </button>
+                      )}
+                      {podeEditar && !demo && (
                         <button type="button" className="botao-link perigo" onClick={() => excluir(m)}>
                           Excluir
                         </button>

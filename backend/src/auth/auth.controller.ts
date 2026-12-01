@@ -3,6 +3,7 @@ import { AuthService } from './auth.service';
 import { CadastroDto } from './dto/cadastro.dto';
 import { LoginDto } from './dto/login.dto';
 import { PerfilDto, SenhaDto } from './dto/perfil.dto';
+import { LiberadaComSenhaProvisoria } from './papeis.decorator';
 import { Publico } from './publico.decorator';
 import { UsuarioLogado, type UsuarioToken } from './usuario-logado.decorator';
 
@@ -23,6 +24,7 @@ export class AuthController {
     return this.authService.entrar(dados);
   }
 
+  @LiberadaComSenhaProvisoria()
   @Get('perfil')
   perfil(@UsuarioLogado() usuario: UsuarioToken) {
     return this.authService.buscarPerfil(usuario.usuarioId);
@@ -34,6 +36,7 @@ export class AuthController {
     return this.authService.editarPerfil(usuario.usuarioId, dados);
   }
 
+  @LiberadaComSenhaProvisoria()
   @Put('senha')
   trocarSenha(@UsuarioLogado() usuario: UsuarioToken, @Body() dados: SenhaDto) {
     return this.authService.trocarSenha(usuario.usuarioId, dados);

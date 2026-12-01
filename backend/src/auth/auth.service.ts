@@ -49,7 +49,8 @@ export class AuthService {
         [empresaId, dados.nomeEmpresa.trim(), cnpj, dados.setor || null, dados.porte || null],
       ],
       [
-        'INSERT INTO usuario (id, empresa_id, nome, email, senha_hash) VALUES (?, ?, ?, ?, ?)',
+        // Quem cria a empresa é o gestor dela.
+        "INSERT INTO usuario (id, empresa_id, nome, email, senha_hash, papel) VALUES (?, ?, ?, ?, ?, 'gestor')",
         [usuarioId, empresaId, dados.nome.trim(), email, senhaHash],
       ],
     ]);
@@ -72,7 +73,7 @@ export class AuthService {
 
   async buscarPerfil(usuarioId: string) {
     const [perfil] = await this.banco.consultar(
-      `SELECT u.id, u.nome, u.email, u.papel,
+      `SELECT u.id, u.nome, u.email, u.papel, u.trocar_senha,
               e.id AS empresa_id, e.nome AS empresa, e.cnpj, e.setor, e.porte
        FROM usuario u
        JOIN empresa e ON e.id = u.empresa_id
@@ -110,7 +111,10 @@ export class AuthService {
       throw new BadRequestException('Senha atual incorreta.');
     }
     const senhaHash = await bcrypt.hash(dados.novaSenha, 10);
-    await this.banco.executar('UPDATE usuario SET senha_hash = ? WHERE id = ?', [senhaHash, usuarioId]);
+    await this.banco.executar('UPDATE usuario SET senha_hash = ?, trocar_senha = FALSE WHERE id = ?', [
+      senhaHash,
+      usuarioId,
+    ]);
     return { mensagem: 'Senha alterada.' };
   }
 

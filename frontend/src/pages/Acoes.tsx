@@ -21,7 +21,7 @@ export default function Acoes() {
   const [erro, setErro] = useState('');
   const [aviso, setAviso] = useState('');
 
-  const { demo } = useOutletContext<ContextoLayout>();
+  const { demo, podeEditar } = useOutletContext<ContextoLayout>();
 
   const indicador = indicadores.find((i) => String(i.id) === formulario.indicadorId);
 
@@ -123,6 +123,10 @@ export default function Acoes() {
     <>
       <CabecalhoPagina titulo="Registrar ações" descricao="Anote aqui o que a empresa mediu ou fez (consumo de energia, treinamentos, reuniões etc.). Escolha o indicador, informe o valor e a data e clique em Registrar." />
 
+      {!podeEditar && (
+        <p className="dica-campo">O seu papel (Visualizador) permite consultar, mas não registrar nem alterar.</p>
+      )}
+      {podeEditar && (
       <form className="cartao formulario" onSubmit={salvar}>
         <h2>{editandoId ? 'Editar lançamento' : 'Novo lançamento'}</h2>
         <label>
@@ -209,6 +213,7 @@ export default function Acoes() {
           )}
         </div>
       </form>
+      )}
 
       <section className="cartao">
         <div className="cabecalho-cartao">
@@ -246,10 +251,12 @@ export default function Acoes() {
                     </td>
                     <td className="texto-suave">{a.descricao}</td>
                     <td className="acoes-linha">
-                      <button type="button" className="botao-link" onClick={() => editar(a)}>
-                        Editar
-                      </button>
-                      {!demo && (
+                      {podeEditar && (
+                        <button type="button" className="botao-link" onClick={() => editar(a)}>
+                          Editar
+                        </button>
+                      )}
+                      {podeEditar && !demo && (
                         <button type="button" className="botao-link perigo" onClick={() => excluir(a)}>
                           Excluir
                         </button>

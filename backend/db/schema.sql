@@ -31,6 +31,7 @@ CREATE TABLE usuario (
     email       VARCHAR(180) NOT NULL UNIQUE,
     senha_hash  VARCHAR(255) NOT NULL,
     papel       ENUM('responsavel_esg', 'gestor', 'visualizador') NOT NULL DEFAULT 'responsavel_esg',
+    trocar_senha BOOLEAN NOT NULL DEFAULT FALSE,  -- senha provisória: troca obrigatória no primeiro acesso
     criado_em   TIMESTAMP(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
     CONSTRAINT fk_usuario_empresa FOREIGN KEY (empresa_id) REFERENCES empresa(id) ON DELETE CASCADE
 ) DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_bin;

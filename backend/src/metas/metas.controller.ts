@@ -1,4 +1,5 @@
 import { Body, Controller, Delete, Get, Param, Post, Put, Query } from '@nestjs/common';
+import { Papeis } from '../auth/papeis.decorator';
 import { UsuarioLogado, type UsuarioToken } from '../auth/usuario-logado.decorator';
 import { validarId } from '../comum/validar-id.pipe';
 import { PeriodosService } from '../periodos/periodos.service';
@@ -21,11 +22,13 @@ export class MetasController {
     return this.metasService.listar(usuario.empresaId, periodo.id);
   }
 
+  @Papeis('gestor', 'responsavel_esg')
   @Post()
   criar(@UsuarioLogado() usuario: UsuarioToken, @Body() dados: MetaDto) {
     return this.metasService.criar(usuario, dados);
   }
 
+  @Papeis('gestor', 'responsavel_esg')
   @Put(':id')
   editar(
     @UsuarioLogado() usuario: UsuarioToken,
@@ -35,6 +38,7 @@ export class MetasController {
     return this.metasService.editar(usuario, id, dados);
   }
 
+  @Papeis('gestor', 'responsavel_esg')
   @Delete(':id')
   excluir(@UsuarioLogado() usuario: UsuarioToken, @Param('id', validarId()) id: string) {
     return this.metasService.excluir(usuario, id);
