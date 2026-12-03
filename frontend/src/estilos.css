@@ -352,10 +352,35 @@ textarea:focus-visible {
 /* ----- Barra de progresso e selos ----- */
 
 .barra {
+  position: relative;
   height: 8px;
   background: var(--fundo-claro);
   border-radius: 99px;
-  overflow: hidden;
+}
+
+/* Marcador "hoje": traço fino onde a meta deveria estar pelo tempo decorrido do trimestre. */
+.barra-hoje {
+  position: absolute;
+  top: -4px;
+  bottom: -4px;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--tinta);
+}
+
+.legenda-hoje {
+  margin: 0 0 4px;
+  font-size: 12px;
+  color: var(--suave);
+}
+
+.marca-hoje {
+  display: inline-block;
+  width: 2px;
+  height: 12px;
+  margin-right: 6px;
+  vertical-align: -1px;
+  background: var(--tinta);
 }
 
 .barra-preenchida {

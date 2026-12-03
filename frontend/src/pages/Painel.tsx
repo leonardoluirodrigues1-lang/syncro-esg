@@ -3,14 +3,14 @@ import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxi
 import { api, comPeriodo } from '../api';
 import Ajuda from '../components/Ajuda';
 import AlertaMetas from '../components/AlertaMetas';
-import Barra from '../components/Barra';
+import Barra, { LegendaHoje } from '../components/Barra';
 import SeletorPeriodo from '../components/SeletorPeriodo';
 import CabecalhoPagina from '../components/CabecalhoPagina';
 import Folhas from '../components/Folhas';
 import PrimeirosPassos from '../components/PrimeirosPassos';
 import Vazio from '../components/Vazio';
 import SeloStatus from '../components/SeloStatus';
-import { formatarData, formatarPercentual, formatarValor, mediaMensal, PILARES } from '../formatos';
+import { emAndamento, formatarData, formatarPercentual, formatarValor, mediaMensal, PILARES } from '../formatos';
 import type { DadosPainel } from '../tipos';
 
 const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
@@ -159,6 +159,7 @@ export default function Painel() {
             </p>
           </Ajuda>
           {dados.metas.length === 0 && <Vazio>Nenhuma meta cadastrada neste trimestre.</Vazio>}
+          {dados.metas.some(emAndamento) && <LegendaHoje />}
           <ul className="lista-metas">
             {dados.metas.map((m) => (
               <li key={m.id}>
@@ -166,7 +167,7 @@ export default function Painel() {
                   <span>{m.indicador}</span>
                   <SeloStatus status={m.status} />
                 </div>
-                <Barra fracao={m.progresso} cor={PILARES[m.pilar].cor} />
+                <Barra fracao={m.progresso} cor={PILARES[m.pilar].cor} hoje={emAndamento(m) ? m.ritmo_esperado : undefined} />
                 <span className="texto-suave">
                   {formatarPercentual(m.progresso)} · {formatarValor(m.valor_base, m.unidade)} → {formatarValor(m.valor_alvo, m.unidade)}{' '}
                   {m.unidade}

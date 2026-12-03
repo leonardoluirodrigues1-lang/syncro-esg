@@ -1,4 +1,4 @@
-import type { Indicador, Papel, Periodo, Pilar, Status } from './tipos';
+import type { Indicador, Meta, Papel, Periodo, Pilar, Status } from './tipos';
 
 export const PAPEIS: Record<Papel, string> = {
   gestor: 'Gestor',
@@ -71,6 +71,11 @@ export function hojeIso() {
 // Sem esse aviso, o valor parece o total do trimestre (que só aparece no card de emissões).
 export function mediaMensal(codigo: string) {
   return codigo === 'ENE-01' ? ' (média mensal)' : '';
+}
+
+// Meta do trimestre em andamento (nos encerrados o status já é final): só ela tem o marcador "hoje".
+export function emAndamento(meta: Meta) {
+  return meta.status !== 'atingida' && meta.status !== 'nao_atingida';
 }
 
 export function periodoAtualId(periodos: Periodo[]) {

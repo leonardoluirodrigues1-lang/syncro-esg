@@ -1,9 +1,10 @@
 import { FolhaMarca } from './Folhas';
 import Ajuda from './Ajuda';
+import Barra, { LegendaHoje } from './Barra';
 import LinkEvidencia from './LinkEvidencia';
 import SeloStatus from './SeloStatus';
 import Vazio from './Vazio';
-import { formatarCnpj, formatarData, formatarPercentual, formatarValor, mediaMensal, PILARES } from '../formatos';
+import { emAndamento, formatarCnpj, formatarData, formatarPercentual, formatarValor, mediaMensal, PILARES } from '../formatos';
 import type { DadosRelatorio, LinhaRelatorio } from '../tipos';
 
 // Variação do trimestre anterior para o atual e se isso foi melhora ou piora
@@ -119,13 +120,14 @@ export default function DocumentoRelatorio({ dados }: { dados: DadosRelatorio })
         <Vazio>Nenhuma meta cadastrada neste trimestre.</Vazio>
       ) : (
         <div className="tabela-rolavel">
+          {dados.metas.some(emAndamento) && <LegendaHoje />}
           <table>
             <thead>
               <tr>
                 <th>Indicador</th>
                 <th className="numero">Base → Alvo</th>
                 <th className="numero">Atual</th>
-                <th className="numero">Progresso</th>
+                <th>Progresso</th>
                 <th>Status</th>
               </tr>
             </thead>
@@ -141,7 +143,10 @@ export default function DocumentoRelatorio({ dados }: { dados: DadosRelatorio })
                     {formatarValor(m.valor_atual, m.unidade)} {m.unidade}
                     {mediaMensal(m.codigo)}
                   </td>
-                  <td className="numero">{formatarPercentual(m.progresso)}</td>
+                  <td className="celula-progresso">
+                    <Barra fracao={m.progresso} cor={PILARES[m.pilar].cor} hoje={emAndamento(m) ? m.ritmo_esperado : undefined} />
+                    <span>{formatarPercentual(m.progresso)}</span>
+                  </td>
                   <td>
                     <SeloStatus status={m.status} />
                   </td>

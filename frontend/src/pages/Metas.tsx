@@ -4,12 +4,12 @@ import { api, comPeriodo } from '../api';
 import type { ContextoLayout } from '../components/Layout';
 import Ajuda from '../components/Ajuda';
 import AlertaMetas from '../components/AlertaMetas';
-import Barra from '../components/Barra';
+import Barra, { LegendaHoje } from '../components/Barra';
 import SeletorPeriodo from '../components/SeletorPeriodo';
 import CabecalhoPagina from '../components/CabecalhoPagina';
 import SeloStatus from '../components/SeloStatus';
 import Vazio from '../components/Vazio';
-import { agruparPorPilar, formatarPercentual, formatarValor, mediaMensal, periodoAtualId, PILARES } from '../formatos';
+import { agruparPorPilar, emAndamento, formatarPercentual, formatarValor, mediaMensal, periodoAtualId, PILARES } from '../formatos';
 import type { Indicador, Meta, Periodo } from '../tipos';
 
 const FORMULARIO_VAZIO = { indicadorId: '', valorBase: '', valorAlvo: '' };
@@ -201,6 +201,7 @@ export default function Metas() {
           <Vazio>Nenhuma meta cadastrada neste trimestre.</Vazio>
         ) : (
           <div className="tabela-rolavel">
+            {metas.some(emAndamento) && <LegendaHoje />}
             <table>
               <thead>
                 <tr>
@@ -230,7 +231,7 @@ export default function Metas() {
                         : 'sem lançamentos'}
                     </td>
                     <td className="celula-progresso">
-                      <Barra fracao={m.progresso} cor={PILARES[m.pilar].cor} />
+                      <Barra fracao={m.progresso} cor={PILARES[m.pilar].cor} hoje={emAndamento(m) ? m.ritmo_esperado : undefined} />
                       <span>{formatarPercentual(m.progresso)}</span>
                     </td>
                     <td className="numero">{formatarPercentual(m.ritmo_esperado)}</td>
