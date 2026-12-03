@@ -665,20 +665,125 @@ td {
   padding: 24px 16px;
 }
 
+/* Duas colunas, como a landing: marca e título no fundo claro, formulário à direita. */
+.tela-acesso {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  min-height: 100vh;
+  background: var(--branco);
+}
+
+.acesso-lado {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 40px clamp(32px, 5vw, 80px) 220px;
+  background: var(--fundo-claro);
+}
+
+.acesso-lado .marca {
+  margin-bottom: 12vh;
+}
+
+.acesso-lado h1 {
+  font-size: 40px;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  max-width: 14ch;
+}
+
+.acesso-frase {
+  margin: 0;
+  max-width: 36ch;
+  font-size: 17px;
+  color: var(--suave);
+}
+
+.acesso-formulario {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 48px 24px;
+}
+
 .cartao-acesso {
   width: 100%;
   max-width: 400px;
   display: flex;
   flex-direction: column;
   gap: 16px;
+  font-size: 15px;
 }
 
+/* O cadastro tem campos lado a lado (setor e porte): um pouco mais largo. */
 .cartao-cadastro {
-  max-width: 520px;
+  max-width: 480px;
+}
+
+.cartao-acesso h2 {
+  margin: 0;
+  font-size: 22px;
+}
+
+.cartao-acesso input:not([type='checkbox']),
+.cartao-acesso select,
+.cartao-acesso .botao {
+  min-height: 44px;
+}
+
+/* "ou" entre Entrar e o botão da demo, com uma linha de cada lado. */
+.separador-ou {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 13px;
+  color: var(--suave);
+}
+.separador-ou::before,
+.separador-ou::after {
+  content: '';
+  flex: 1;
+  border-top: 1px solid var(--linha);
+}
+
+.so-celular {
+  display: none;
+}
+
+@media (max-width: 899px) {
+  .tela-acesso {
+    grid-template-columns: 1fr;
+    background: var(--fundo-claro);
+  }
+
+  /* A coluna da esquerda sai da tela, mas o título continua para o leitor de tela. */
+  .acesso-lado {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+
+  .acesso-formulario {
+    padding: 24px 16px;
+  }
+
+  .so-celular {
+    display: flex;
+  }
 }
 
 .cartao-acesso .marca {
-  font-size: 28px;
+  font-size: 22px;
+}
+
+.cartao-acesso .texto-suave {
+  font-size: 15px;
 }
 
 .cartao-acesso p {
@@ -986,7 +1091,6 @@ select:disabled {
 
 /* ----- Enfeite de folhas (componente Folhas) ----- */
 /* Fica atrás de tudo (z-index -1 dentro de um bloco com isolation) e não recebe clique. */
-.pagina-acesso,
 .cartao-score-geral {
   position: relative;
   isolation: isolate;
@@ -996,7 +1100,7 @@ select:disabled {
   z-index: -1;
   pointer-events: none;
 }
-/* Login e cadastro: o ramo grande no canto inferior esquerdo da tela. */
+/* Login e cadastro: o ramo grande no rodapé da coluna da esquerda. */
 .folhas-acesso {
   left: 0;
   bottom: 0;

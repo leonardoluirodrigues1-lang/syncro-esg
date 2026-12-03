@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { api, salvarToken } from '../api';
-import Folhas, { FolhaMarca } from '../components/Folhas';
+import TelaAcesso, { MarcaCelular } from '../components/TelaAcesso';
 import { formatarCnpj } from '../formatos';
 
 export default function Cadastro() {
@@ -40,13 +40,10 @@ export default function Cadastro() {
   }
 
   return (
-    <div className="pagina-acesso">
-      <Folhas lugar="acesso" />
+    <TelaAcesso>
       <form className="cartao cartao-acesso cartao-cadastro" onSubmit={cadastrar}>
-        <h1 className="marca">
-          <FolhaMarca />
-          Syncro <span>ESG</span>
-        </h1>
+        <MarcaCelular />
+        <h2>Cadastre sua empresa</h2>
         <p className="texto-suave">
           Registre as ações ambientais, sociais e de governança da sua empresa, acompanhe metas e gere o relatório
           ESG do trimestre.
@@ -128,6 +125,6 @@ export default function Cadastro() {
           <Link to="/privacidade">Política de privacidade</Link>
         </p>
       </form>
-    </div>
+    </TelaAcesso>
   );
 }
