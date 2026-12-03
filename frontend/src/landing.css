@@ -1,11 +1,6 @@
 /* Estilos só da landing pública (carregados junto com o chunk da Landing). */
 .landing {
-  --tinta: #16211a;
-  --suave: #4a564e; /* 7,6:1 sobre branco, 6,9:1 sobre --fundo-claro */
-  --verde: #3a9b4c; /* só em formas (folha, barras): como texto não chega a 4,5:1 */
-  --verde-escuro: #1f4d2b;
-  --linha: #dce1dd;
-  --fundo-claro: #eef4ef;
+  /* Cores e fontes: as variáveis comuns do :root (estilos.css). */
   --margem: clamp(16px, 8.33vw, 120px); /* 120px de cada lado em 1440px */
   --serifa: var(--fonte-titulo);
   --mono: var(--fonte-mono);
@@ -101,7 +96,7 @@
   text-decoration: none;
 }
 
-.l-marca-folha {
+.l-marca .marca-folha {
   width: 22px;
   height: 18px;
 }

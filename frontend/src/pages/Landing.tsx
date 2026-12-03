@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { aquecerServidor, lerToken } from '../api';
 // Fontes self-hosted (sem Google Fonts), só neste chunk. O Fontsource já usa font-display: swap.
 import '@fontsource/newsreader/400-italic.css';
-import Folhas from '../components/Folhas';
+import Folhas, { FolhaMarca } from '../components/Folhas';
 import '../landing.css';
 
 const TITULO = 'Syncro ESG — metas ESG para pequenas empresas';
@@ -49,18 +49,6 @@ export default function Landing() {
       </main>
       <Rodape />
     </div>
-  );
-}
-
-// Marca: uma folha só (mesmo desenho das folhas do enfeite).
-function FolhaMarca() {
-  return (
-    <svg className="l-marca-folha" viewBox="-2 -14 34 20" aria-hidden="true" focusable="false">
-      <g transform="rotate(-48 14 -4)">
-        <path d="M0 0 C5 -9 19 -11 30 -4 C21 4 8 5 0 0 Z" fill="#3a9b4c" />
-        <path d="M1.5 -0.3 L26 -4" stroke="#ffffff" strokeWidth="1.2" strokeLinecap="round" />
-      </g>
-    </svg>
   );
 }
 

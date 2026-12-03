@@ -39,3 +39,15 @@ export default function Folhas({
     </svg>
   );
 }
+
+// Folha da marca: uma folha só, antes de "Syncro" no logo (landing, menu, login, cadastro e relatório).
+export function FolhaMarca() {
+  return (
+    <svg className="marca-folha" viewBox="-2 -14 34 20" aria-hidden="true" focusable="false">
+      <g transform="rotate(-48 14 -4)">
+        <path d="M0 0 C5 -9 19 -11 30 -4 C21 4 8 5 0 0 Z" fill="#3a9b4c" />
+        <path d="M1.5 -0.3 L26 -4" stroke="#ffffff" strokeWidth="1.2" strokeLinecap="round" />
+      </g>
+    </svg>
+  );
+}

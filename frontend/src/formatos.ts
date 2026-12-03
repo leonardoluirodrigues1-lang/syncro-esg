@@ -6,10 +6,13 @@ export const PAPEIS: Record<Papel, string> = {
   visualizador: 'Visualizador',
 };
 
-export const PILARES: Record<Pilar, { nome: string; cor: string }> = {
-  E: { nome: 'Ambiental', cor: '#2d5a27' },
-  S: { nome: 'Social', cor: '#534ab7' },
-  G: { nome: 'Governança', cor: '#5b6470' },
+// cor: barras, bolinhas e bordas. texto: o nome do pilar escrito (contraste >= 4,5:1 sobre branco).
+// O verde #3a9b4c como texto fica em 3,5:1, então o Ambiental escreve em verde escuro (9,8:1).
+// Social #2b7a8c: 4,9:1. Governança #4a5c7a: 6,8:1.
+export const PILARES: Record<Pilar, { nome: string; cor: string; texto: string }> = {
+  E: { nome: 'Ambiental', cor: '#3a9b4c', texto: '#1f4d2b' },
+  S: { nome: 'Social', cor: '#2b7a8c', texto: '#2b7a8c' },
+  G: { nome: 'Governança', cor: '#4a5c7a', texto: '#4a5c7a' },
 };
 
 export const STATUS: Record<Status, string> = {

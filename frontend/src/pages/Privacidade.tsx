@@ -1,3 +1,4 @@
+import { FolhaMarca } from '../components/Folhas';
 import { Link } from 'react-router-dom';
 
 const CONTATO = 'luis.leonardo@aluno.ifsp.edu.br';
@@ -8,6 +9,7 @@ export default function Privacidade() {
     <div className="pagina-acesso">
       <article className="cartao privacidade">
         <h1 className="marca">
+          <FolhaMarca />
           Syncro <span>ESG</span>
         </h1>
         <h2>Política de privacidade</h2>

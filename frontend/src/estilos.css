@@ -1,13 +1,13 @@
 /* ===== Syncro ESG - estilos de todas as telas ===== */
 
 :root {
-  --verde: #2d5a27;
-  --verde-claro: #e8f0e6;
-  --indigo: #534ab7;
-  --texto: #1f2328;
-  --texto-suave: #66707a;
-  --borda: #e2e5e9;
-  --fundo: #f5f6f4;
+  /* Paleta da landing, a mesma em todas as telas. */
+  --tinta: #16211a; /* texto principal */
+  --suave: #4a564e; /* texto secundário: 7,7:1 sobre branco, 6,9:1 sobre --fundo-claro */
+  --linha: #dce1dd;
+  --verde: #3a9b4c; /* só em formas (barras, folhas, gráfico): como texto fica em 3,5:1 */
+  --verde-escuro: #1f4d2b; /* texto, links e botões verdes: 9,8:1 sobre branco */
+  --fundo-claro: #eef4ef;
   --branco: #ffffff;
   /* Textos de status escurecidos: contraste de pelo menos 4,5:1 sobre o fundo do selo (WCAG AA). */
   --ok: #1b5e20; /* 6,9:1 sobre --ok-fundo */
@@ -31,8 +31,8 @@ body {
   margin: 0;
   font-family: var(--fonte-texto);
   font-size: 15px;
-  color: var(--texto);
-  background: var(--fundo);
+  color: var(--tinta);
+  background: var(--fundo-claro);
 }
 
 h1 {
@@ -61,7 +61,7 @@ h3 {
 }
 
 a {
-  color: var(--verde);
+  color: var(--verde-escuro);
 }
 
 /* ----- Acessibilidade: foco visível e link para pular o menu ----- */
@@ -72,7 +72,7 @@ button:focus-visible,
 input:focus-visible,
 select:focus-visible,
 textarea:focus-visible {
-  outline: 2px solid var(--verde);
+  outline: 2px solid var(--verde-escuro);
   outline-offset: 2px;
 }
 
@@ -83,7 +83,7 @@ textarea:focus-visible {
   top: -100px;
   z-index: 100;
   padding: 8px 14px;
-  background: var(--verde);
+  background: var(--verde-escuro);
   color: var(--branco);
   border-radius: var(--raio);
   font-weight: 600;
@@ -109,7 +109,7 @@ textarea:focus-visible {
   width: 230px;
   flex-shrink: 0;
   background: var(--branco);
-  border-right: 1px solid var(--borda);
+  border-right: 1px solid var(--linha);
   padding: 24px 16px;
   display: flex;
   flex-direction: column;
@@ -125,12 +125,25 @@ textarea:focus-visible {
   line-height: 1.2;
   font-size: 20px;
   font-weight: 700;
-  color: var(--verde);
+  color: var(--tinta);
   margin: 0;
 }
 
+.marca {
+  display: flex;
+  align-items: center;
+  gap: 0.3em;
+}
+
 .marca span {
-  color: var(--indigo);
+  color: var(--verde-escuro);
+}
+
+/* Folha da marca (a mesma do logo da landing), antes de "Syncro". */
+.marca-folha {
+  width: 1.1em;
+  height: 0.9em;
+  flex-shrink: 0;
 }
 
 .menu-lateral nav {
@@ -142,18 +155,18 @@ textarea:focus-visible {
 .menu-lateral nav a {
   padding: 10px 12px;
   border-radius: 8px;
-  color: var(--texto);
+  color: var(--tinta);
   text-decoration: none;
   white-space: nowrap;
 }
 
 .menu-lateral nav a:hover {
-  background: var(--fundo);
+  background: var(--fundo-claro);
 }
 
 .menu-lateral nav a.active {
-  background: var(--verde-claro);
-  color: var(--verde);
+  background: var(--fundo-claro);
+  color: var(--verde-escuro);
   font-weight: 600;
 }
 
@@ -172,11 +185,11 @@ textarea:focus-visible {
 .botao-sair {
   align-self: flex-start;
   background: none;
-  border: 1px solid var(--borda);
+  border: 1px solid var(--linha);
   border-radius: 8px;
   padding: 6px 14px;
   cursor: pointer;
-  color: var(--texto-suave);
+  color: var(--suave);
 }
 
 .conteudo {
@@ -210,7 +223,7 @@ textarea:focus-visible {
 
 .cartao {
   background: var(--branco);
-  border: 1px solid var(--borda);
+  border: 1px solid var(--linha);
   border-radius: var(--raio);
   padding: 20px;
 }
@@ -228,9 +241,9 @@ textarea:focus-visible {
 }
 
 .cartao-score-geral {
-  background: var(--verde);
+  background: var(--verde-escuro);
   color: var(--branco);
-  border-color: var(--verde);
+  border-color: var(--verde-escuro);
 }
 
 .cartao-score-geral .texto-suave,
@@ -256,7 +269,7 @@ textarea:focus-visible {
   height: 12px;
   width: 100%;
   border-radius: 6px;
-  background: var(--borda);
+  background: var(--linha);
 }
 .esqueleto-rotulo { width: 45%; }
 .esqueleto-titulo { height: 18px; width: 55%; }
@@ -278,7 +291,7 @@ textarea:focus-visible {
 .rotulo {
   font-size: 13px;
   font-weight: 500;
-  color: var(--texto-suave);
+  color: var(--suave);
 }
 
 .score-grande,
@@ -300,7 +313,7 @@ textarea:focus-visible {
 }
 
 .texto-suave {
-  color: var(--texto-suave);
+  color: var(--suave);
   font-size: 14px;
 }
 
@@ -313,7 +326,7 @@ textarea:focus-visible {
 
 .barra {
   height: 8px;
-  background: #eceff1;
+  background: var(--fundo-claro);
   border-radius: 99px;
   overflow: hidden;
 }
@@ -372,7 +385,7 @@ textarea:focus-visible {
   flex-direction: column;
   gap: 6px;
   padding: 12px 0;
-  border-bottom: 1px solid var(--borda);
+  border-bottom: 1px solid var(--linha);
 }
 
 .linha-meta {
@@ -386,7 +399,7 @@ textarea:focus-visible {
   justify-content: space-between;
   gap: 12px;
   padding: 10px 0;
-  border-bottom: 1px solid var(--borda);
+  border-bottom: 1px solid var(--linha);
 }
 
 .lista-metas li:last-child,
@@ -418,7 +431,7 @@ textarea {
   border: 1px solid #cdd2d8;
   border-radius: 8px;
   background: var(--branco);
-  color: var(--texto);
+  color: var(--tinta);
   width: 100%;
 }
 
@@ -441,7 +454,7 @@ fieldset {
 legend {
   font-weight: 700;
   margin-bottom: 10px;
-  color: var(--verde);
+  color: var(--verde-escuro);
 }
 
 .seletor-periodo {
@@ -457,7 +470,7 @@ legend {
 .info-indicador {
   margin: 0;
   padding: 10px 12px;
-  background: var(--fundo);
+  background: var(--fundo-claro);
   border-radius: 8px;
   font-size: 14px;
 }
@@ -465,9 +478,9 @@ legend {
 .previa-emissao {
   margin: 0;
   padding: 10px 12px;
-  background: var(--verde-claro);
+  background: var(--fundo-claro);
   border-radius: 8px;
-  color: var(--verde);
+  color: var(--verde-escuro);
 }
 
 .botoes {
@@ -480,7 +493,7 @@ legend {
 .botao {
   font: inherit;
   font-weight: 600;
-  background: var(--verde);
+  background: var(--verde-escuro);
   color: var(--branco);
   border: none;
   border-radius: 8px;
@@ -495,8 +508,8 @@ legend {
 
 .botao-secundario {
   background: var(--branco);
-  color: var(--texto);
-  border: 1px solid var(--borda);
+  color: var(--tinta);
+  border: 1px solid var(--linha);
 }
 
 .botao-link {
@@ -504,7 +517,7 @@ legend {
   font-size: 14px;
   background: none;
   border: none;
-  color: var(--verde);
+  color: var(--verde-escuro);
   cursor: pointer;
   padding: 4px 6px;
 }
@@ -544,15 +557,15 @@ table {
 th {
   text-align: left;
   font-weight: 600;
-  color: var(--texto-suave);
-  border-bottom: 1px solid var(--borda);
+  color: var(--suave);
+  border-bottom: 1px solid var(--linha);
   padding: 8px 10px;
   white-space: nowrap;
 }
 
 td {
   padding: 10px;
-  border-bottom: 1px solid var(--borda);
+  border-bottom: 1px solid var(--linha);
   vertical-align: middle;
 }
 
@@ -572,7 +585,7 @@ td {
 
 .celula-progresso span {
   font-size: 13px;
-  color: var(--texto-suave);
+  color: var(--suave);
 }
 
 .melhorou {
@@ -617,7 +630,7 @@ td {
 
 .dica-demo {
   padding-top: 12px;
-  border-top: 1px solid var(--borda);
+  border-top: 1px solid var(--linha);
 }
 
 /* ----- Relatório ----- */
@@ -628,7 +641,7 @@ td {
   gap: 16px;
   flex-wrap: wrap;
   padding-bottom: 16px;
-  border-bottom: 2px solid var(--verde);
+  border-bottom: 2px solid var(--verde-escuro);
 }
 
 .relatorio-cabecalho h2 {
@@ -644,7 +657,7 @@ td {
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  color: var(--verde);
+  color: var(--verde-escuro);
 }
 
 .relatorio-pilares {
@@ -686,7 +699,7 @@ td {
     gap: 12px;
     padding: 12px 16px;
     border-right: none;
-    border-bottom: 1px solid var(--borda);
+    border-bottom: 1px solid var(--linha);
   }
 
   .menu-lateral nav {
@@ -773,7 +786,7 @@ td {
   display: block;
   font-family: var(--fonte-mono);
   font-size: 0.75rem;
-  color: var(--texto-suave);
+  color: var(--suave);
 }
 
 /* "Como é calculado?" do score no painel. */
@@ -795,7 +808,7 @@ td {
 .descricao-pagina {
   margin: 0;
   max-width: 640px;
-  color: var(--texto-suave);
+  color: var(--suave);
   font-size: 14px;
 }
 
@@ -803,7 +816,7 @@ td {
 .dica-campo {
   font-size: 12px;
   font-weight: 400;
-  color: var(--texto-suave);
+  color: var(--suave);
 }
 .seletor-periodo-grupo {
   display: flex;
@@ -814,10 +827,10 @@ td {
 /* "?" que abre e fecha uma explicação (componente Ajuda). */
 .ajuda {
   margin: -6px 0 12px;
-  color: var(--texto-suave);
+  color: var(--suave);
 }
 .ajuda[open] {
-  color: var(--texto);
+  color: var(--tinta);
 }
 .ajuda-icone {
   display: inline-flex;
@@ -844,7 +857,7 @@ td {
   width: 240px;
   padding: 10px 12px;
   background: var(--branco);
-  border: 1px solid var(--borda);
+  border: 1px solid var(--linha);
   border-radius: 8px;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
 }
@@ -869,8 +882,8 @@ td {
 /* Campos bloqueados (CNPJ e, na demo, os dados da empresa) e texto do bloco "Sobre o Syncro". */
 input:disabled,
 select:disabled {
-  background: var(--fundo);
-  color: var(--texto-suave);
+  background: var(--fundo-claro);
+  color: var(--suave);
   cursor: not-allowed;
 }
 .sobre p {
@@ -956,7 +969,8 @@ select:disabled {
   }
 }
 @media print {
-  .folhas {
+  .folhas,
+  .marca-folha {
     display: none;
   }
 }
@@ -967,7 +981,7 @@ select:disabled {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  border-color: var(--verde);
+  border-color: var(--verde-escuro);
 }
 
 .primeiros-passos h2 {
@@ -991,7 +1005,7 @@ select:disabled {
 }
 
 .lista-passos .passo-feito {
-  color: var(--texto-suave);
+  color: var(--suave);
   text-decoration: line-through;
 }
 
@@ -1031,7 +1045,7 @@ select:disabled {
 
 .menu-usuario {
   font-size: 13px;
-  color: var(--texto-suave);
+  color: var(--suave);
 }
 
 .senha-gerada {
@@ -1154,7 +1168,7 @@ select:disabled {
 @media print {
   .url-evidencia {
     display: block;
-    color: var(--texto-suave);
+    color: var(--suave);
     word-break: break-all;
   }
 }

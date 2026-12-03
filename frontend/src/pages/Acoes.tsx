@@ -151,7 +151,7 @@ export default function Acoes() {
 
         {indicador && (
           <p className="info-indicador">
-            <span style={{ color: PILARES[indicador.pilar].cor }}>{PILARES[indicador.pilar].nome}</span> · Unidade:{' '}
+            <span style={{ color: PILARES[indicador.pilar].texto }}>{PILARES[indicador.pilar].nome}</span> · Unidade:{' '}
             {indicador.unidade} ·{' '}
             {indicador.agregacao === 'soma'
               ? 'os lançamentos do trimestre são somados'

@@ -113,7 +113,7 @@ export default function Painel() {
         </div>
         {pilares.map((p) => (
           <div className="cartao" key={p.nome}>
-            <span className="rotulo" style={{ color: p.cor }}>
+            <span className="rotulo" style={{ color: p.texto }}>
               {p.nome}
             </span>
             <strong className="score-medio">{p.score}</strong>
@@ -190,7 +190,7 @@ export default function Painel() {
                   <XAxis dataKey="nome" fontSize={12} />
                   <YAxis domain={[0, 100]} fontSize={12} width={32} />
                   <Tooltip formatter={(valor) => [valor, 'Score geral']} />
-                  <Bar dataKey="geral" fill="#2d5a27" radius={[4, 4, 0, 0]} />
+                  <Bar dataKey="geral" fill="#3a9b4c" radius={[4, 4, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </div>

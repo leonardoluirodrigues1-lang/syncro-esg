@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { NavLink, Outlet } from 'react-router-dom';
 import { api, sair } from '../api';
-import Folhas from './Folhas';
+import Folhas, { FolhaMarca } from './Folhas';
 import SenhaProvisoria from './SenhaProvisoria';
 import { PAPEIS } from '../formatos';
 import type { Papel, Perfil } from '../tipos';
@@ -32,6 +32,7 @@ export default function Layout() {
       </a>
       <aside className="menu-lateral">
         <div className="marca">
+          <FolhaMarca />
           Syncro <span>ESG</span>
         </div>
         <nav>

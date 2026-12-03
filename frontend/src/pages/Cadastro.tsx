@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { api, salvarToken } from '../api';
-import Folhas from '../components/Folhas';
+import Folhas, { FolhaMarca } from '../components/Folhas';
 import { formatarCnpj } from '../formatos';
 
 export default function Cadastro() {
@@ -44,6 +44,7 @@ export default function Cadastro() {
       <Folhas lugar="acesso" />
       <form className="cartao cartao-acesso cartao-cadastro" onSubmit={cadastrar}>
         <h1 className="marca">
+          <FolhaMarca />
           Syncro <span>ESG</span>
         </h1>
         <p className="texto-suave">

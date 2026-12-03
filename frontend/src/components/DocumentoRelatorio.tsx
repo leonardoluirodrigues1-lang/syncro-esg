@@ -1,3 +1,4 @@
+import { FolhaMarca } from './Folhas';
 import Ajuda from './Ajuda';
 import LinkEvidencia from './LinkEvidencia';
 import SeloStatus from './SeloStatus';
@@ -34,7 +35,8 @@ export default function DocumentoRelatorio({ dados }: { dados: DadosRelatorio })
       <header className="relatorio-cabecalho">
         <div>
           <p className="marca">
-            Syncro <span>ESG</span>
+            <FolhaMarca />
+          Syncro <span>ESG</span>
           </p>
           <h2>Relatório ESG · {dados.periodo.nome}</h2>
           <p>
@@ -55,7 +57,7 @@ export default function DocumentoRelatorio({ dados }: { dados: DadosRelatorio })
           { ...PILARES.G, score: scores.governanca },
         ].map((p) => (
           <div key={p.nome} style={{ borderColor: p.cor }}>
-            <span className="rotulo" style={{ color: p.cor }}>
+            <span className="rotulo" style={{ color: p.texto }}>
               {p.nome}
             </span>
             <strong>{p.score}</strong>
