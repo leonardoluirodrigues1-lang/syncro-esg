@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { NavLink, Outlet } from 'react-router-dom';
 import { api, sair } from '../api';
-import Folhas, { FolhaMarca } from './Folhas';
+import { FolhaMarca } from './Folhas';
 import SenhaProvisoria from './SenhaProvisoria';
 import { PAPEIS } from '../formatos';
 import type { Papel, Perfil } from '../tipos';
@@ -45,7 +45,6 @@ export default function Layout() {
           <NavLink to="/configuracoes">Configurações</NavLink>
         </nav>
         <div className="menu-rodape">
-          <Folhas lugar="menu" />
           <span className="menu-empresa">{perfil?.empresa ?? ''}</span>
           {perfil && (
             <span className="menu-usuario">

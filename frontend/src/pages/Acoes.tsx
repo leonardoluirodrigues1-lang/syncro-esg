@@ -5,6 +5,7 @@ import type { ContextoLayout } from '../components/Layout';
 import CabecalhoPagina from '../components/CabecalhoPagina';
 import LinkEvidencia from '../components/LinkEvidencia';
 import SeletorPeriodo from '../components/SeletorPeriodo';
+import Vazio from '../components/Vazio';
 import { agruparPorPilar, formatarData, formatarValor, hojeIso, periodoAtualId, PILARES } from '../formatos';
 import type { Acao, Indicador, Periodo } from '../tipos';
 
@@ -242,7 +243,7 @@ export default function Acoes() {
         {acoes === null ? (
           <p className="texto-suave">Carregando...</p>
         ) : acoes.length === 0 ? (
-          <p className="texto-suave">Nenhum lançamento neste trimestre.</p>
+          <Vazio>Nenhum lançamento neste trimestre.</Vazio>
         ) : (
           <div className="tabela-rolavel">
             <table>

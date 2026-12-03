@@ -892,10 +892,9 @@ select:disabled {
 }
 
 /* ----- Enfeite de folhas (componente Folhas) ----- */
-/* Fica atrás de tudo (z-index -1 dentro de um bloco com isolation) e não recebe clique.
-   Os cartões têm fundo branco, então a folha nunca aparece por cima deles. */
+/* Fica atrás de tudo (z-index -1 dentro de um bloco com isolation) e não recebe clique. */
 .pagina-acesso,
-.menu-rodape {
+.cartao-score-geral {
   position: relative;
   isolation: isolate;
 }
@@ -904,63 +903,50 @@ select:disabled {
   z-index: -1;
   pointer-events: none;
 }
-/* Login e cadastro: canto inferior esquerdo da tela. */
+/* Login e cadastro: o ramo grande no canto inferior esquerdo da tela. */
 .folhas-acesso {
   left: 0;
   bottom: 0;
   width: 420px;
   height: 168px;
-  opacity: 1;
 }
-/* Menu: logo acima do rodapé (nome da empresa e Sair), no espaço livre abaixo dos links. */
-.folhas-menu {
-  right: -8px;
-  bottom: calc(100% + 4px);
-  width: 150px;
-  height: 60px;
-  opacity: 0.9;
+/* Cartão verde do score geral: ramo claro no canto inferior direito, atrás do texto. */
+.cartao-score-geral {
+  overflow: hidden;
 }
-/* Conteúdo: no fluxo do cabeçalho da página, entre o título e o seletor, sem ficar atrás de nada.
-   Base 0 e crescimento até 120px: nunca empurra o seletor para outra linha, só ocupa o espaço que sobra. */
-.folhas.folhas-conteudo {
+.folhas-score {
+  right: -6px;
+  bottom: -4px;
+  width: 140px;
+  height: 56px;
+  opacity: 0.35;
+}
+/* Estados vazios e "Primeiros passos": ramo pequeno no fluxo do texto. */
+.folhas.folhas-vazio,
+.folhas.folhas-passos {
   position: static;
   z-index: auto;
-  flex: 1 1 0;
-  min-width: 0;
-  max-width: 120px;
-  height: 48px;
+  flex-shrink: 0;
+}
+.folhas-vazio {
+  width: 60px;
+  height: 24px;
+}
+.folhas-passos {
+  width: 80px;
+  height: 32px;
   margin-left: auto;
 }
-/* Telas médias: tudo a ~70%. */
+.estado-vazio {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+/* Telas médias: o ramo do login a ~70%. */
 @media screen and (min-width: 480px) and (max-width: 900px) {
   .folhas-acesso {
     width: 294px;
     height: 118px;
-  }
-  .folhas-menu {
-    width: 105px;
-    height: 42px;
-  }
-}
-/* Até 860px o menu vira uma barra no topo: a folha vai para a esquerda do rodapé, na mesma linha. */
-@media (max-width: 860px) {
-  .folhas-menu {
-    right: calc(100% + 8px);
-    bottom: auto;
-    top: 50%;
-    transform: translateY(-50%);
-  }
-}
-/* Janela baixa com menu lateral: não sobra espaço acima do rodapé. */
-@media (max-height: 700px) and (min-width: 861px) {
-  .folhas-menu {
-    display: none;
-  }
-}
-/* Sem espaço sobrando no cabeçalho: a folha do conteúdo some. */
-@media (max-width: 900px) {
-  .folhas.folhas-conteudo {
-    display: none;
   }
 }
 @media (max-width: 479px) {

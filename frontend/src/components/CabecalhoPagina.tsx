@@ -1,7 +1,6 @@
 import type { ReactNode } from 'react';
-import Folhas from './Folhas';
 
-// Cabeçalho das telas internas: título + frase de apoio à esquerda, folha e (se houver) seletor/botões à direita.
+// Cabeçalho das telas internas: título + frase de apoio à esquerda, (se houver) seletor/botões à direita.
 export default function CabecalhoPagina({
   titulo,
   descricao,
@@ -20,7 +19,6 @@ export default function CabecalhoPagina({
         {/* Frase de apoio: para que serve a tela e qual é a ação principal. */}
         <p className="descricao-pagina nao-imprimir">{descricao}</p>
       </div>
-      <Folhas lugar="conteudo" />
       {children}
     </header>
   );

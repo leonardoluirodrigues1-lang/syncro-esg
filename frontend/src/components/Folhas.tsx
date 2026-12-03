@@ -1,7 +1,8 @@
 // Enfeite: um galho com 7 folhas, desenhado aqui mesmo em SVG (sem imagem externa).
 // É só decoração: aria-hidden esconde do leitor de tela e o CSS (.folhas) tira o clique,
 // esconde no PDF e nas telas com menos de 480px.
-// "lugar" escolhe a posição: acesso (login/cadastro), menu (rodapé do menu) ou conteudo (canto do título).
+// "lugar" escolhe a posição: acesso (login/cadastro), score (cartão do score geral), vazio (estados vazios)
+// ou passos (cartão "Primeiros passos").
 // "tom": verde (fundo claro, padrão) ou claro (para fundo verde escuro).
 const TONS = {
   verde: { galho: '#2d5a27', cores: ['#2d5a27', '#3a9b4c', '#4a7d3f', '#6fae6b', '#8cc49a'] },
@@ -23,7 +24,7 @@ export default function Folhas({
   lugar,
   tom = 'verde',
 }: {
-  lugar: 'acesso' | 'menu' | 'conteudo' | 'topo' | 'nota' | 'cta'; // as três últimas são da landing
+  lugar: 'acesso' | 'score' | 'vazio' | 'passos' | 'topo' | 'nota' | 'cta'; // as três últimas são da landing
   tom?: 'verde' | 'claro';
 }) {
   const { galho, cores } = TONS[tom];

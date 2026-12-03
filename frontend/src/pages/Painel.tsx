@@ -6,7 +6,9 @@ import AlertaMetas from '../components/AlertaMetas';
 import Barra from '../components/Barra';
 import SeletorPeriodo from '../components/SeletorPeriodo';
 import CabecalhoPagina from '../components/CabecalhoPagina';
+import Folhas from '../components/Folhas';
 import PrimeirosPassos from '../components/PrimeirosPassos';
+import Vazio from '../components/Vazio';
 import SeloStatus from '../components/SeloStatus';
 import { formatarData, formatarPercentual, formatarValor, mediaMensal, PILARES } from '../formatos';
 import type { DadosPainel } from '../tipos';
@@ -93,6 +95,7 @@ export default function Painel() {
 
       <section className="grade-scores">
         <div className="cartao cartao-score-geral">
+          <Folhas lugar="score" tom="claro" />
           <span className="rotulo">Score ESG geral</span>
           <strong className="score-grande">{scores.geral}</strong>
           <span className="texto-suave">de 100 · {dados.periodo.nome}</span>
@@ -136,7 +139,7 @@ export default function Painel() {
               Não atingida, se ficou abaixo disso.
             </p>
           </Ajuda>
-          {dados.metas.length === 0 && <p className="texto-suave">Nenhuma meta cadastrada neste trimestre.</p>}
+          {dados.metas.length === 0 && <Vazio>Nenhuma meta cadastrada neste trimestre.</Vazio>}
           <ul className="lista-metas">
             {dados.metas.map((m) => (
               <li key={m.id}>
@@ -200,7 +203,7 @@ export default function Painel() {
 
       <section className="cartao">
         <h2>Últimos lançamentos</h2>
-        {dados.ultimosLancamentos.length === 0 && <p className="texto-suave">Nenhum lançamento neste trimestre.</p>}
+        {dados.ultimosLancamentos.length === 0 && <Vazio>Nenhum lançamento neste trimestre.</Vazio>}
         <ul className="lista-simples">
           {dados.ultimosLancamentos.map((a) => (
             <li key={a.id}>

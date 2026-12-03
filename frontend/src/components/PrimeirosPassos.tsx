@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import Barra from './Barra';
+import Folhas from './Folhas';
 import type { PrimeirosPassos as Passos } from '../tipos';
 
 // Onboarding do painel: cada passo se marca sozinho a partir dos dados da empresa (GET /painel).
@@ -18,6 +19,7 @@ export default function PrimeirosPassos({ passos }: { passos: Passos }) {
     <section className="cartao primeiros-passos" aria-labelledby="titulo-primeiros-passos">
       <div className="linha-meta">
         <h2 id="titulo-primeiros-passos">Primeiros passos</h2>
+        <Folhas lugar="passos" />
         <span className="texto-suave">
           {feitos} de {PASSOS.length}
         </span>

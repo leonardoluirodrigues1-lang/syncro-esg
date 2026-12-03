@@ -8,6 +8,7 @@ import Barra from '../components/Barra';
 import SeletorPeriodo from '../components/SeletorPeriodo';
 import CabecalhoPagina from '../components/CabecalhoPagina';
 import SeloStatus from '../components/SeloStatus';
+import Vazio from '../components/Vazio';
 import { agruparPorPilar, formatarPercentual, formatarValor, mediaMensal, periodoAtualId, PILARES } from '../formatos';
 import type { Indicador, Meta, Periodo } from '../tipos';
 
@@ -197,7 +198,7 @@ export default function Metas() {
         </Ajuda>
         {demo && <p className="dica-campo">A conta de demonstração não permite excluir metas.</p>}
         {metas.length === 0 ? (
-          <p className="texto-suave">Nenhuma meta cadastrada neste trimestre.</p>
+          <Vazio>Nenhuma meta cadastrada neste trimestre.</Vazio>
         ) : (
           <div className="tabela-rolavel">
             <table>

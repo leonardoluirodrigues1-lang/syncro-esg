@@ -2,6 +2,7 @@ import { FolhaMarca } from './Folhas';
 import Ajuda from './Ajuda';
 import LinkEvidencia from './LinkEvidencia';
 import SeloStatus from './SeloStatus';
+import Vazio from './Vazio';
 import { formatarCnpj, formatarData, formatarPercentual, formatarValor, mediaMensal, PILARES } from '../formatos';
 import type { DadosRelatorio, LinhaRelatorio } from '../tipos';
 
@@ -115,7 +116,7 @@ export default function DocumentoRelatorio({ dados }: { dados: DadosRelatorio })
 
       <h3>Metas</h3>
       {dados.metas.length === 0 ? (
-        <p className="texto-suave">Nenhuma meta cadastrada neste trimestre.</p>
+        <Vazio>Nenhuma meta cadastrada neste trimestre.</Vazio>
       ) : (
         <div className="tabela-rolavel">
           <table>
