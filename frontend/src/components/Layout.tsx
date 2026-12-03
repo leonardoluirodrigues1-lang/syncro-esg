@@ -51,7 +51,7 @@ export default function Layout() {
               {perfil.nome} · {PAPEIS[perfil.papel]}
             </span>
           )}
-          <button type="button" className="botao-sair" onClick={() => sair()}>
+          <button type="button" className="botao botao-secundario" onClick={() => sair()}>
             Sair
           </button>
         </div>

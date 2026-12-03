@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import { Bar, BarChart, CartesianGrid, LabelList, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { api, comPeriodo } from '../api';
 import Ajuda from '../components/Ajuda';
 import AlertaMetas from '../components/AlertaMetas';
@@ -208,12 +208,14 @@ export default function Painel() {
             <h2>Score geral por trimestre</h2>
             <div className="grafico">
               <ResponsiveContainer width="100%" height={220}>
-                <BarChart data={dados.historico}>
+                <BarChart data={dados.historico} margin={{ top: 20 }}>
                   <CartesianGrid strokeDasharray="3 3" vertical={false} />
                   <XAxis dataKey="nome" fontSize={12} />
                   <YAxis domain={[0, 100]} fontSize={12} width={32} />
                   <Tooltip formatter={(valor) => [valor, 'Score geral']} />
-                  <Bar dataKey="geral" fill="#3a9b4c" radius={[4, 4, 0, 0]} />
+                  <Bar dataKey="geral" fill="#3a9b4c" radius={[4, 4, 0, 0]}>
+                    <LabelList dataKey="geral" position="top" fontSize={12} fill="#16211a" />
+                  </Bar>
                 </BarChart>
               </ResponsiveContainer>
             </div>

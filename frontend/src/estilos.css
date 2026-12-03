@@ -154,7 +154,7 @@ textarea:focus-visible {
 
 .menu-lateral nav a {
   padding: 10px 12px;
-  border-radius: 8px;
+  border-radius: 0 8px 8px 0;
   color: var(--tinta);
   text-decoration: none;
   white-space: nowrap;
@@ -164,32 +164,31 @@ textarea:focus-visible {
   background: var(--fundo-claro);
 }
 
+/* Item ativo: barra verde à esquerda e texto em negrito. */
 .menu-lateral nav a.active {
-  background: var(--fundo-claro);
-  color: var(--verde-escuro);
-  font-weight: 600;
+  box-shadow: inset 3px 0 0 var(--verde);
+  color: var(--tinta);
+  font-weight: 700;
 }
 
 .menu-rodape {
   margin-top: auto;
+  padding: 16px 4px 0;
+  border-top: 1px solid var(--linha);
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 4px;
 }
 
 .menu-empresa {
   font-weight: 600;
-  font-size: 14px;
+  font-size: 15px;
+  line-height: 1.35;
 }
 
-.botao-sair {
+.menu-rodape .botao {
   align-self: flex-start;
-  background: none;
-  border: 1px solid var(--linha);
-  border-radius: 8px;
-  padding: 6px 14px;
-  cursor: pointer;
-  color: var(--suave);
+  margin-top: 12px;
 }
 
 .conteudo {
@@ -211,6 +210,12 @@ textarea:focus-visible {
   gap: 12px;
 }
 
+/* Seletor de trimestre e botões alinhados ao título (topo), não ao meio do bloco título + descrição. */
+.cabecalho-pagina {
+  align-items: flex-start;
+  gap: 12px 24px;
+}
+
 .cabecalho-cartao h2 {
   margin: 0;
 }
@@ -225,7 +230,7 @@ textarea:focus-visible {
   background: var(--branco);
   border: 1px solid var(--linha);
   border-radius: var(--raio);
-  padding: 20px;
+  padding: 24px;
 }
 
 .grade-scores {
@@ -763,8 +768,24 @@ td {
 
   .menu-rodape {
     margin: 0 0 0 auto;
+    padding: 0;
+    border-top: none;
     flex-direction: row;
     align-items: center;
+    gap: 12px;
+  }
+
+  .menu-rodape .botao {
+    margin-top: 0;
+  }
+
+  /* Menu em linha no topo: a barra do item ativo fica embaixo. */
+  .menu-lateral nav a {
+    border-radius: 8px 8px 0 0;
+  }
+
+  .menu-lateral nav a.active {
+    box-shadow: inset 0 -3px 0 var(--verde);
   }
 
   .conteudo {
@@ -859,9 +880,9 @@ td {
 }
 .descricao-pagina {
   margin: 0;
-  max-width: 640px;
+  max-width: 70ch;
   color: var(--suave);
-  font-size: 14px;
+  font-size: 15px;
 }
 
 /* Dica curta abaixo de um campo do formulário. */
@@ -1019,7 +1040,6 @@ select:disabled {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  border-color: var(--verde-escuro);
 }
 
 .primeiros-passos h2 {
