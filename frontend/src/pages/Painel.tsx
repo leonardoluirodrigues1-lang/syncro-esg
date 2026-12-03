@@ -17,6 +17,18 @@ const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'o
 const DESCRICAO =
   'Resumo do desempenho ESG da empresa no trimestre: notas, metas, emissões e últimos lançamentos. Escolha o trimestre ao lado para comparar.';
 
+// Diferença para o trimestre anterior: "+16 desde o 3º tri". Sem trimestre anterior, não aparece.
+function Variacao({ atual, anterior, nome }: { atual: number; anterior?: number; nome: string }) {
+  if (anterior === undefined) return null;
+  const d = Math.round(atual - anterior);
+  return (
+    <span className={`variacao ${d > 0 ? 'subiu' : d < 0 ? 'caiu' : ''}`}>
+      {d > 0 ? '+' : ''}
+      {d} desde o {nome}
+    </span>
+  );
+}
+
 // Enquanto o painel carrega: blocos cinza no formato dos cards, sem animação.
 function EsqueletoPainel() {
   const bloco = (classe: string) => <span className={`esqueleto ${classe}`} />;
@@ -78,10 +90,14 @@ export default function Painel() {
   if (!dados) return <EsqueletoPainel />;
 
   const { scores } = dados;
+  // O histórico vem em ordem de data e inclui o trimestre escolhido.
+  const posicao = dados.historico.findIndex((h) => h.nome === scores.nome);
+  const anterior = posicao > 0 ? dados.historico[posicao - 1] : undefined;
+  const nomeAnterior = anterior?.nome.replace(/ \d{4}$/, '') ?? ''; // "3º tri 2026" -> "3º tri"
   const pilares = [
-    { ...PILARES.E, score: scores.ambiental },
-    { ...PILARES.S, score: scores.social },
-    { ...PILARES.G, score: scores.governanca },
+    { ...PILARES.E, peso: '40%', score: scores.ambiental, anterior: anterior?.ambiental },
+    { ...PILARES.S, peso: '30%', score: scores.social, anterior: anterior?.social },
+    { ...PILARES.G, peso: '30%', score: scores.governanca, anterior: anterior?.governanca },
   ];
 
   return (
@@ -98,7 +114,9 @@ export default function Painel() {
           <Folhas lugar="score" tom="claro" />
           <span className="rotulo">Score ESG geral</span>
           <strong className="score-grande">{scores.geral}</strong>
+          <Variacao atual={scores.geral} anterior={anterior?.geral} nome={nomeAnterior} />
           <span className="texto-suave">de 100 · {dados.periodo.nome}</span>
+          <span className="texto-suave mono">40% A · 30% S · 30% G</span>
           {/* <details> abre e fecha sem JavaScript e funciona com teclado. */}
           <details className="como-calculado">
             <summary>
@@ -117,10 +135,11 @@ export default function Painel() {
         {pilares.map((p) => (
           <div className="cartao" key={p.nome}>
             <span className="rotulo" style={{ color: p.texto }}>
-              {p.nome}
+              {p.nome} · {p.peso}
             </span>
             <strong className="score-medio">{p.score}</strong>
             <Barra fracao={p.score / 100} cor={p.cor} />
+            <Variacao atual={p.score} anterior={p.anterior} nome={nomeAnterior} />
           </div>
         ))}
       </section>

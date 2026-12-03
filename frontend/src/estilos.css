@@ -303,8 +303,35 @@ textarea:focus-visible {
 }
 
 .score-grande {
-  font-size: 48px;
+  font-size: 56px;
   line-height: 1;
+}
+
+/* Variação para o trimestre anterior (cartões do painel). */
+.variacao {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--suave);
+}
+.variacao.subiu {
+  color: var(--verde-escuro);
+}
+.variacao.caiu {
+  color: #9b1c1c; /* vermelho-escuro: 8,2:1 sobre branco */
+}
+/* No cartão verde, a variação vai num selo branco para manter o contraste. */
+.cartao-score-geral .variacao {
+  align-self: flex-start;
+  padding: 2px 10px;
+  border-radius: 99px;
+  background: var(--branco);
+  color: var(--tinta);
+}
+.cartao-score-geral .variacao.subiu {
+  color: var(--verde-escuro);
+}
+.cartao-score-geral .variacao.caiu {
+  color: #9b1c1c;
 }
 
 .score-medio {
