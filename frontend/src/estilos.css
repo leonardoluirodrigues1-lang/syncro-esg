@@ -1055,28 +1055,70 @@ select:disabled {
 /* ----- Aviso de metas em risco ou atenção (Painel e Metas) ----- */
 
 .alerta-metas {
-  margin: 0;
-  padding: 10px 14px;
-  border-radius: 8px;
   display: flex;
-  flex-wrap: wrap;
-  gap: 4px 8px;
-  align-items: baseline;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 16px;
+  background: var(--branco);
+  border: 1px solid var(--linha);
+  border-left: 4px solid;
+  border-radius: 8px;
+  color: var(--tinta);
+  font-size: 14px;
 }
 
+/* Borda e ícone na cor do pior status. */
 .alerta-atencao {
-  background: var(--atencao-fundo);
+  border-left-color: var(--atencao);
+}
+.alerta-risco {
+  border-left-color: var(--risco);
+}
+
+.alerta-icone {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+.alerta-atencao .alerta-icone {
   color: var(--atencao);
 }
-
-.alerta-risco {
-  background: var(--risco-fundo);
+.alerta-risco .alerta-icone {
   color: var(--risco);
 }
 
+.alerta-metas strong {
+  white-space: nowrap;
+}
+
+/* Chips numa linha só: o nome longo encurta com reticências (o title mostra o nome inteiro). */
+.alerta-chips {
+  display: flex;
+  gap: 6px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow: hidden;
+}
+.alerta-chips .selo {
+  max-width: 240px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .alerta-metas a {
-  color: inherit;
+  margin-left: auto;
+  color: var(--verde-escuro);
   font-weight: 600;
+  white-space: nowrap;
+}
+
+@media (max-width: 860px) {
+  .alerta-metas,
+  .alerta-chips {
+    flex-wrap: wrap;
+  }
 }
 
 /* ----- Usuário no menu e usuários da empresa ----- */
