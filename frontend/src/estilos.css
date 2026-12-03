@@ -657,14 +657,6 @@ td {
 
 /* ----- Login e cadastro ----- */
 
-.pagina-acesso {
-  min-height: 100vh;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 24px 16px;
-}
-
 /* Duas colunas, como a landing: marca e título no fundo claro, formulário à direita. */
 .tela-acesso {
   display: grid;
@@ -1293,21 +1285,7 @@ select:disabled {
   user-select: all;
 }
 
-/* ----- Política de privacidade e aceite no cadastro ----- */
-
-.privacidade {
-  max-width: 720px;
-  line-height: 1.55;
-}
-
-.privacidade h3 {
-  margin: 20px 0 6px;
-}
-
-.privacidade p,
-.privacidade ul {
-  margin: 0 0 10px;
-}
+/* ----- Aceite da política no cadastro ----- */
 
 .campo-aceite {
   display: flex;

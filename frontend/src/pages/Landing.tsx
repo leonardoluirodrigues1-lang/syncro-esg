@@ -52,17 +52,18 @@ export default function Landing() {
   );
 }
 
-function Menu() {
+// Menu e rodapé também servem à página /privacidade: os links das seções levam à landing ("/#...").
+export function Menu() {
   return (
     <header className="l-menu">
       <div className="l-caixa l-menu-linha">
-        <a href="#principal" className="l-marca">
+        <a href="/#principal" className="l-marca">
           <FolhaMarca />
           Syncro ESG
         </a>
         <nav className="l-menu-links" aria-label="Seções da página">
-          <a href="#como-funciona">Como funciona</a>
-          <a href="#nota">Como a nota é calculada</a>
+          <a href="/#como-funciona">Como funciona</a>
+          <a href="/#nota">Como a nota é calculada</a>
           <a href="#sobre">Sobre o projeto</a>
         </nav>
         <div className="l-menu-acoes">
@@ -322,7 +323,7 @@ function Chamada() {
   );
 }
 
-function Rodape() {
+export function Rodape() {
   return (
     <footer id="sobre" className="l-rodape">
       <div className="l-caixa l-rodape-linha">

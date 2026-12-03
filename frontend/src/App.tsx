@@ -8,12 +8,12 @@ import Configuracoes from "./pages/Configuracoes";
 import Login from "./pages/Login";
 import Metas from "./pages/Metas";
 import Painel from "./pages/Painel";
-import Privacidade from "./pages/Privacidade";
 import RelatorioPublico from "./pages/RelatorioPublico";
 import Relatorio from "./pages/Relatorio";
 
 // A landing vem num chunk separado: o CSS e as fontes dela não pesam nas telas internas.
 const Landing = lazy(() => import("./pages/Landing"));
+const Privacidade = lazy(() => import("./pages/Privacidade"));
 
 function AreaLogada() {
   return lerToken() ? <Layout /> : <Navigate to="/login" replace />;
@@ -50,7 +50,14 @@ export default function App() {
           </SoDeslogado>
         }
       />
-      <Route path="/privacidade" element={<Privacidade />} />
+      <Route
+        path="/privacidade"
+        element={
+          <Suspense fallback={null}>
+            <Privacidade />
+          </Suspense>
+        }
+      />
       <Route path="/r/:token" element={<RelatorioPublico />} />
       {/* A landing fica sempre em "/", logado ou não. */}
       <Route

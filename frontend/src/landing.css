@@ -792,3 +792,35 @@
     height: 59px;
   }
 }
+
+/* ----- Política de privacidade (/privacidade, com o menu e o rodapé da landing) ----- */
+/* Corpo 16px e no máximo ~68 caracteres por linha. */
+.landing .privacidade {
+  max-width: 68ch;
+  padding-block: 64px 80px;
+  font-size: 16px;
+  line-height: 1.65;
+}
+
+.landing .privacidade h1 {
+  font-size: 40px;
+  margin-bottom: 8px;
+}
+
+.landing .privacidade h2 {
+  font-size: 24px;
+  margin: 40px 0 12px;
+}
+
+.landing .privacidade p,
+.landing .privacidade ul {
+  margin: 0 0 14px;
+}
+
+.landing .privacidade ul {
+  padding-left: 20px;
+}
+
+.landing .privacidade a {
+  color: var(--verde-escuro);
+}

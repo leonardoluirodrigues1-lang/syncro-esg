@@ -1,21 +1,22 @@
-import { FolhaMarca } from '../components/Folhas';
 import { Link } from 'react-router-dom';
+import { Menu, Rodape } from './Landing';
 
 const CONTATO = 'luis.leonardo@aluno.ifsp.edu.br';
 
-// Política de privacidade (RNF002-E, LGPD - Lei 13.709/2018). Página pública, sem login.
+// Política de privacidade (RNF002-E, LGPD - Lei 13.709/2018). Página pública, sem login,
+// com o menu e o rodapé da landing (mesmo chunk e mesmo landing.css).
 export default function Privacidade() {
   return (
-    <div className="pagina-acesso">
-      <article className="cartao privacidade">
-        <h1 className="marca">
-          <FolhaMarca />
-          Syncro <span>ESG</span>
-        </h1>
-        <h2>Política de privacidade</h2>
+    <div className="landing">
+      <a href="#principal" className="pular-conteudo">
+        Pular para o conteúdo
+      </a>
+      <Menu />
+      <main id="principal" tabIndex={-1} className="l-caixa privacidade">
+        <h1>Política de privacidade</h1>
         <p className="texto-suave">Atualizada em dezembro de 2026.</p>
 
-        <h3>Que dados guardamos</h3>
+        <h2>Que dados guardamos</h2>
         <ul>
           <li>
             <strong>Da empresa:</strong> nome, CNPJ, setor e porte.
@@ -32,7 +33,7 @@ export default function Privacidade() {
         </ul>
         <p>Não guardamos dados sensíveis, dados de pagamento nem cookies de rastreamento ou publicidade.</p>
 
-        <h3>Para que usamos</h3>
+        <h2>Para que usamos</h2>
         <p>
           Só para o sistema funcionar: identificar quem entra, separar os dados de cada empresa, calcular metas,
           scores e emissões e montar o relatório do trimestre. Não vendemos nem compartilhamos os dados com terceiros
@@ -40,7 +41,7 @@ export default function Privacidade() {
           no cadastro (LGPD, art. 7º, I e V).
         </p>
 
-        <h3>Onde ficam</h3>
+        <h2>Onde ficam</h2>
         <p>
           Os dados ficam guardados no Brasil: o banco de dados é o TiDB Cloud, na região AWS São Paulo (sa-east-1).
           A aplicação roda na Vercel, com servidores nos Estados Unidos, por onde os dados passam a cada uso. Essa
@@ -49,14 +50,14 @@ export default function Privacidade() {
           TLS). No seu navegador fica só o token de login, apagado quando você clica em Sair.
         </p>
 
-        <h3>Seus direitos e como pedir a exclusão</h3>
+        <h2>Seus direitos e como pedir a exclusão</h2>
         <p>
           Você pode pedir acesso, correção ou exclusão dos seus dados ou de toda a empresa (LGPD, art. 18). Envie um
           e-mail para <a href={`mailto:${CONTATO}`}>{CONTATO}</a> a partir do e-mail cadastrado, dizendo o que deseja.
           Respondemos em até 15 dias. Nome e e-mail também podem ser corrigidos a qualquer momento em Configurações.
         </p>
 
-        <h3>Contato</h3>
+        <h2>Contato</h2>
         <p>
           Syncro ESG, Projeto Integrador 2 do IFSP São José do Rio Preto: <a href={`mailto:${CONTATO}`}>{CONTATO}</a>.
         </p>
@@ -65,7 +66,8 @@ export default function Privacidade() {
           <Link to="/">Voltar ao início</Link> · <Link to="/cadastro">Cadastrar empresa</Link> ·{' '}
           <Link to="/login">Entrar</Link>
         </p>
-      </article>
+      </main>
+      <Rodape />
     </div>
   );
 }
