@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useOutletContext } from 'react-router-dom';
 import { api, comPeriodo } from '../api';
 import type { ContextoLayout } from '../components/Layout';
@@ -19,6 +19,8 @@ export default function Acoes() {
   const [versao, setVersao] = useState(0); // muda para forçar o recarregamento da tabela
   const [formulario, setFormulario] = useState(FORMULARIO_VAZIO);
   const [editandoId, setEditandoId] = useState<string | null>(null);
+  const [aberto, setAberto] = useState(false); // formulário visível (Novo lançamento ou Editar)
+  const formRef = useRef<HTMLFormElement>(null);
   const [previa, setPrevia] = useState<number | null>(null);
   const [erro, setErro] = useState('');
   const [aviso, setAviso] = useState('');
@@ -53,6 +55,13 @@ export default function Acoes() {
     };
   }, [indicador?.codigo, formulario.valor, formulario.data]);
 
+  // Formulário aberto (Nova ... ou Editar): rola até ele e põe o foco no primeiro campo editável.
+  useEffect(() => {
+    if (!aberto) return;
+    formRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    formRef.current?.querySelector<HTMLElement>('select:not(:disabled), input:not(:disabled)')?.focus({ preventScroll: true });
+  }, [aberto, editandoId]);
+
   function carregarPeriodos() {
     return api<Periodo[]>('/periodos')
       .then((lista) => {
@@ -69,6 +78,18 @@ export default function Acoes() {
   function limparFormulario() {
     setFormulario(FORMULARIO_VAZIO);
     setEditandoId(null);
+    setAberto(false);
+  }
+
+  function cancelar() {
+    limparFormulario();
+    setErro('');
+  }
+
+  function novo() {
+    setAviso('');
+    setErro('');
+    setAberto(true);
   }
 
   async function salvar(evento: FormEvent) {
@@ -107,7 +128,8 @@ export default function Acoes() {
       evidencia: acao.evidencia_url ?? '',
     });
     setAviso('');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    setErro('');
+    setAberto(true);
   }
 
   async function excluir(acao: Acao) {
@@ -130,8 +152,8 @@ export default function Acoes() {
       {!podeEditar && (
         <p className="dica-campo">O seu papel (Visualizador) permite consultar, mas não registrar nem alterar.</p>
       )}
-      {podeEditar && (
-      <form className="cartao formulario" onSubmit={salvar}>
+      {podeEditar && aberto && (
+      <form ref={formRef} className="cartao formulario" onSubmit={salvar}>
         <h2>{editandoId ? 'Editar lançamento' : 'Novo lançamento'}</h2>
         <label>
           Indicador
@@ -220,24 +242,31 @@ export default function Acoes() {
         </label>
 
         {erro && <p className="mensagem-erro">{erro}</p>}
-        {aviso && <p className="mensagem-sucesso">{aviso}</p>}
         <div className="botoes">
           <button type="submit" className="botao">
             {editandoId ? 'Salvar alterações' : 'Registrar'}
           </button>
-          {editandoId && (
-            <button type="button" className="botao botao-secundario" onClick={limparFormulario}>
-              Cancelar edição
-            </button>
-          )}
+          <button type="button" className="botao botao-secundario" onClick={cancelar}>
+            Cancelar
+          </button>
         </div>
       </form>
       )}
+      {/* Com o formulário fechado (depois de salvar ou excluir), as mensagens aparecem aqui. */}
+      {!aberto && erro && <p className="mensagem-erro">{erro}</p>}
+      {aviso && <p className="mensagem-sucesso">{aviso}</p>}
 
       <section className="cartao">
         <div className="cabecalho-cartao">
           <h2>Lançamentos do trimestre</h2>
-          <SeletorPeriodo periodos={periodos} valor={periodoId} aoMudar={setPeriodoId} />
+          <div className="botoes">
+            <SeletorPeriodo periodos={periodos} valor={periodoId} aoMudar={setPeriodoId} />
+            {podeEditar && !aberto && (
+              <button type="button" className="botao" onClick={novo}>
+                Novo lançamento
+              </button>
+            )}
+          </div>
         </div>
         {demo && <p className="dica-campo">A conta de demonstração não permite excluir lançamentos.</p>}
         {acoes === null ? (

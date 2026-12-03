@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useOutletContext } from 'react-router-dom';
 import { api, comPeriodo } from '../api';
 import type { ContextoLayout } from '../components/Layout';
@@ -22,6 +22,8 @@ export default function Metas() {
   const [versao, setVersao] = useState(0); // muda para forçar o recarregamento da lista
   const [formulario, setFormulario] = useState(FORMULARIO_VAZIO);
   const [editandoId, setEditandoId] = useState<string | null>(null); // meta sendo editada (null = criando)
+  const [aberto, setAberto] = useState(false); // formulário visível (Nova meta ou Editar)
+  const formRef = useRef<HTMLFormElement>(null);
   const [erro, setErro] = useState('');
 
   const { demo, podeEditar } = useOutletContext<ContextoLayout>();
@@ -46,6 +48,13 @@ export default function Metas() {
       .catch((e) => setErro(e.message));
   }, [periodoId, versao]);
 
+  // Formulário aberto (Nova ... ou Editar): rola até ele e põe o foco no primeiro campo editável.
+  useEffect(() => {
+    if (!aberto) return;
+    formRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    formRef.current?.querySelector<HTMLElement>('select:not(:disabled), input:not(:disabled)')?.focus({ preventScroll: true });
+  }, [aberto, editandoId]);
+
   function alterar(campo: keyof typeof FORMULARIO_VAZIO, valor: string) {
     setFormulario({ ...formulario, [campo]: valor });
   }
@@ -53,6 +62,12 @@ export default function Metas() {
   function limparFormulario() {
     setFormulario(FORMULARIO_VAZIO);
     setEditandoId(null);
+    setAberto(false);
+  }
+
+  function cancelar() {
+    limparFormulario();
+    setErro('');
   }
 
   async function salvar(evento: FormEvent) {
@@ -85,7 +100,7 @@ export default function Metas() {
       valorAlvo: String(meta.valor_alvo),
     });
     setErro('');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    setAberto(true);
   }
 
   async function excluir(meta: Meta) {
@@ -110,8 +125,8 @@ export default function Metas() {
       {!podeEditar && (
         <p className="dica-campo">O seu papel (Visualizador) permite consultar, mas não criar nem alterar metas.</p>
       )}
-      {podeEditar && (
-      <form className="cartao formulario" onSubmit={salvar}>
+      {podeEditar && aberto && (
+      <form ref={formRef} className="cartao formulario" onSubmit={salvar}>
         <h2>{editandoId ? `Editar meta do ${nomePeriodo}` : `Nova meta para o ${nomePeriodo}`}</h2>
         <label>
           Indicador
@@ -174,17 +189,24 @@ export default function Metas() {
           <button type="submit" className="botao">
             {editandoId ? 'Salvar alterações' : 'Criar meta'}
           </button>
-          {editandoId && (
-            <button type="button" className="botao botao-secundario" onClick={limparFormulario}>
-              Cancelar edição
-            </button>
-          )}
+          <button type="button" className="botao botao-secundario" onClick={cancelar}>
+            Cancelar
+          </button>
         </div>
       </form>
       )}
+      {/* Com o formulário fechado, o erro (de carregar ou excluir) aparece aqui. */}
+      {!aberto && erro && <p className="mensagem-erro">{erro}</p>}
 
       <section className="cartao">
-        <h2>Metas do trimestre</h2>
+        <div className="cabecalho-cartao">
+          <h2>Metas do trimestre</h2>
+          {podeEditar && !aberto && (
+            <button type="button" className="botao" onClick={() => setAberto(true)}>
+              Nova meta
+            </button>
+          )}
+        </div>
         <Ajuda pergunta="O que significa o status?">
           <p>
             O sistema compara o progresso da meta com o tempo que já passou no trimestre. No prazo: no máximo 10
