@@ -188,12 +188,14 @@ export default function Painel() {
                 publicado pelo MCTI (Ministério da Ciência, Tecnologia e Inovação).
               </p>
             </Ajuda>
-            <strong className="score-medio">{formatarValor(dados.emissoes.tco2e, 'tCO₂e')} tCO₂e</strong>
+            <strong className="score-medio">
+              {formatarValor(dados.emissoes.tco2e, 'tCO₂e')} tCO<sub>2</sub>e
+            </strong>
             <p className="texto-suave">
               Toneladas de CO₂ equivalente (tCO₂e), calculadas a partir de {formatarValor(dados.emissoes.kwh, 'kWh')} kWh de energia elétrica lançados no trimestre.
             </p>
             {dados.emissoes.fatores.length > 0 && (
-              <p className="referencia">
+              <p className="nota">
                 Fator do SIN (Sistema Interligado Nacional) usado:{' '}
                 {dados.emissoes.fatores
                   .map((f) => `${formatarValor(f.valor, 'tCO₂/MWh')} tCO₂/MWh (${f.mes ? `${MESES[f.mes - 1]}/` : 'anual '}${f.ano})`)
@@ -201,7 +203,7 @@ export default function Painel() {
                 . Fonte: MCTI/SIRENE.
               </p>
             )}
-            <p className="referencia">Metodologia: GHG Protocol – escopo 2 (abordagem por localização).</p>
+            <p className="nota">Metodologia: GHG Protocol – escopo 2 (abordagem por localização).</p>
           </div>
 
           <div className="cartao">

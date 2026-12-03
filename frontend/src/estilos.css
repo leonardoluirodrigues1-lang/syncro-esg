@@ -729,10 +729,13 @@ td {
   padding: 8px 12px;
   display: flex;
   flex-direction: column;
+  gap: 4px;
 }
 
+/* Notas dos pilares na mesma Newsreader do "59", alinhadas pelo rótulo em cima. */
 .relatorio-pilares strong {
-  font-size: 26px;
+  font-size: 32px;
+  line-height: 1;
 }
 
 .relatorio-rodape {
@@ -860,6 +863,23 @@ td {
   font-family: var(--fonte-mono);
   font-size: 0.75rem;
   color: var(--suave);
+}
+
+/* Frase explicativa curta (fator do SIN, metodologia): texto corrido, não mono. */
+.nota {
+  display: block;
+  margin: 8px 0 0;
+  font-size: 13px;
+  color: var(--suave);
+}
+
+/* ₂ como <sub> nos números em Newsreader: o caractere ₂ não existe na fonte e cairia na fonte reserva. */
+.score-grande sub,
+.score-medio sub {
+  font-size: 0.6em;
+  vertical-align: baseline;
+  position: relative;
+  top: 0.25em;
 }
 
 /* "Como é calculado?" do score no painel. */
