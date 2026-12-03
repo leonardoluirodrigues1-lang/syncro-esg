@@ -258,7 +258,7 @@ export default function Acoes() {
               <tbody>
                 {acoes.map((a) => (
                   <tr key={a.id}>
-                    <td>{formatarData(a.data_referencia)}</td>
+                    <td className="mono">{formatarData(a.data_referencia)}</td>
                     <td>
                       <span className="ponto-pilar" style={{ background: PILARES[a.pilar].cor }} />
                       {a.indicador}

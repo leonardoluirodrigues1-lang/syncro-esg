@@ -205,7 +205,7 @@ export default function Painel() {
           {dados.ultimosLancamentos.map((a) => (
             <li key={a.id}>
               <span>
-                {formatarData(a.data_referencia)} · {a.indicador}
+                <span className="mono">{formatarData(a.data_referencia)}</span> · {a.indicador}
               </span>
               <strong>
                 {formatarValor(a.valor, a.unidade)} {a.unidade}

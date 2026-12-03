@@ -7,13 +7,13 @@
   --linha: #dce1dd;
   --fundo-claro: #eef4ef;
   --margem: clamp(16px, 8.33vw, 120px); /* 120px de cada lado em 1440px */
-  --serifa: 'Newsreader', Georgia, serif;
-  --mono: 'IBM Plex Mono', ui-monospace, monospace;
+  --serifa: var(--fonte-titulo);
+  --mono: var(--fonte-mono);
 
   min-height: 100vh;
   background: #ffffff;
   color: var(--tinta);
-  font-family: 'Public Sans', system-ui, sans-serif;
+  font-family: var(--fonte-texto);
   font-size: 17px;
   line-height: 1.6;
 }

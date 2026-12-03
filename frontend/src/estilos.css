@@ -17,6 +17,10 @@
   --risco: #c62828; /* 4,8:1 sobre --risco-fundo (já passava) */
   --risco-fundo: #fde7e7;
   --raio: 10px;
+  /* Fontes da landing (@fontsource, carregadas em main.tsx), comuns a todas as telas. */
+  --fonte-titulo: 'Newsreader', Georgia, serif;
+  --fonte-texto: 'Public Sans', Arial, sans-serif;
+  --fonte-mono: 'IBM Plex Mono', 'Courier New', monospace;
 }
 
 * {
@@ -25,15 +29,25 @@
 
 body {
   margin: 0;
-  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-family: var(--fonte-texto);
   font-size: 15px;
   color: var(--texto);
   background: var(--fundo);
 }
 
 h1 {
-  font-size: 24px;
+  font-family: var(--fonte-titulo);
+  font-weight: 400;
+  font-size: 32px;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
   margin: 0;
+}
+
+/* Códigos (GRI, ODS), datas de lista e unidades secundárias. */
+.mono {
+  font-family: var(--fonte-mono);
+  font-size: 0.92em;
 }
 
 h2 {
@@ -106,6 +120,9 @@ textarea:focus-visible {
 }
 
 .marca {
+  font-family: var(--fonte-texto);
+  letter-spacing: normal;
+  line-height: 1.2;
   font-size: 20px;
   font-weight: 700;
   color: var(--verde);
@@ -260,10 +277,16 @@ textarea:focus-visible {
 
 .rotulo {
   font-size: 13px;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+  font-weight: 500;
   color: var(--texto-suave);
+}
+
+.score-grande,
+.score-medio,
+.relatorio-pilares strong {
+  font-family: var(--fonte-titulo);
+  font-weight: 400;
+  letter-spacing: -0.01em;
 }
 
 .score-grande {
@@ -383,7 +406,7 @@ label {
   display: flex;
   flex-direction: column;
   gap: 6px;
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 500;
 }
 
@@ -748,6 +771,7 @@ td {
 /* Referência do indicador (GRI, ODS, GHG Protocol) e fator de emissão: letra pequena. */
 .referencia {
   display: block;
+  font-family: var(--fonte-mono);
   font-size: 0.75rem;
   color: var(--texto-suave);
 }
@@ -1023,7 +1047,7 @@ select:disabled {
 }
 
 .senha-gerada code {
-  font-family: ui-monospace, monospace;
+  font-family: var(--fonte-mono);
   font-size: 16px;
   background: var(--branco);
   padding: 4px 8px;
