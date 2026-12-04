@@ -17,7 +17,7 @@ const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'o
 const DESCRICAO =
   'Resumo do desempenho ESG da empresa no trimestre: notas, metas e emissões. Escolha o trimestre ao lado para comparar.';
 
-// Faixa do topo: responde "estamos bem e o que fazer agora?" (nota, variação e metas que pedem ação).
+// Faixa do topo: responde "estamos bem e o que fazer agora?" (variação da nota e metas que pedem ação; a nota está no cartão verde).
 function Resumo({ nota, anterior, nomeAnterior, metas }: { nota: number; anterior?: number; nomeAnterior: string; metas: Meta[] }) {
   const d = anterior === undefined ? null : Math.round(nota - anterior);
   // Trimestre em andamento: metas em risco ou atenção. Encerrado: o status já é final (Atingida / Não atingida).
@@ -25,11 +25,11 @@ function Resumo({ nota, anterior, nomeAnterior, metas }: { nota: number; anterio
   const pendentes = metas.filter((m) => (andamento ? m.status === 'em_risco' || m.status === 'atencao' : m.status === 'nao_atingida'));
   const classe = pendentes.some((m) => m.status !== 'atencao') ? 'resumo-risco' : 'resumo-atencao';
   const n = pendentes.length;
+  if (d === null && metas.length === 0) return null; // nada a dizer: sem trimestre anterior e sem metas
   return (
     <section className="resumo-painel" aria-label="Resumo do trimestre">
-      <strong className="resumo-nota">Nota {nota}</strong>
       {d !== null && (
-        <span>{d > 0 ? `subiu ${d} desde o ${nomeAnterior}` : d < 0 ? `caiu ${-d} desde o ${nomeAnterior}` : `igual ao ${nomeAnterior}`}</span>
+        <span>{d > 0 ? `Subiu ${d} desde o ${nomeAnterior}` : d < 0 ? `Caiu ${-d} desde o ${nomeAnterior}` : `Igual ao ${nomeAnterior}`}</span>
       )}
       {metas.length > 0 &&
         (n > 0 ? (

@@ -1348,7 +1348,7 @@ select:disabled {
   }
 }
 
-/* ----- Resumo no topo do Painel: nota, variação e metas que pedem ação ----- */
+/* ----- Resumo no topo do Painel: variação da nota e metas que pedem ação ----- */
 .resumo-painel {
   display: flex;
   flex-wrap: wrap;
@@ -1361,13 +1361,6 @@ select:disabled {
   border-radius: var(--raio);
   color: var(--suave);
   font-size: 15px;
-}
-.resumo-nota {
-  font-family: var(--fonte-titulo);
-  font-size: 32px;
-  font-weight: 400;
-  line-height: 1.1;
-  color: var(--tinta);
 }
 .resumo-painel .resumo-atencao,
 .resumo-painel .resumo-risco,
