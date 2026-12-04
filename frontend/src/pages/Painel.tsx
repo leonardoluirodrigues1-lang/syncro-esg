@@ -17,18 +17,6 @@ const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'o
 const DESCRICAO =
   'Resumo do desempenho ESG da empresa no trimestre: notas, metas, emissões e últimos lançamentos. Escolha o trimestre ao lado para comparar.';
 
-// Diferença para o trimestre anterior: "+16 desde o 3º tri". Sem trimestre anterior, não aparece.
-function Variacao({ atual, anterior, nome }: { atual: number; anterior?: number; nome: string }) {
-  if (anterior === undefined) return null;
-  const d = Math.round(atual - anterior);
-  return (
-    <span className={`variacao ${d > 0 ? 'subiu' : d < 0 ? 'caiu' : ''}`}>
-      {d > 0 ? '+' : ''}
-      {d} desde o {nome}
-    </span>
-  );
-}
-
 // Faixa do topo: responde "estamos bem e o que fazer agora?" (nota, variação e metas que pedem ação).
 function Resumo({ nota, anterior, nomeAnterior, metas }: { nota: number; anterior?: number; nomeAnterior: string; metas: Meta[] }) {
   const d = anterior === undefined ? null : Math.round(nota - anterior);
@@ -124,9 +112,9 @@ export default function Painel() {
   const anterior = posicao > 0 ? dados.historico[posicao - 1] : undefined;
   const nomeAnterior = anterior?.nome.replace(/ \d{4}$/, '') ?? ''; // "3º tri 2026" -> "3º tri"
   const pilares = [
-    { ...PILARES.E, peso: '40%', score: scores.ambiental, anterior: anterior?.ambiental },
-    { ...PILARES.S, peso: '30%', score: scores.social, anterior: anterior?.social },
-    { ...PILARES.G, peso: '30%', score: scores.governanca, anterior: anterior?.governanca },
+    { ...PILARES.E, score: scores.ambiental },
+    { ...PILARES.S, score: scores.social },
+    { ...PILARES.G, score: scores.governanca },
   ];
 
   return (
@@ -150,11 +138,10 @@ export default function Painel() {
         {pilares.map((p) => (
           <div className="cartao" key={p.nome}>
             <span className="rotulo" style={{ color: p.texto }}>
-              {p.nome} · {p.peso}
+              {p.nome}
             </span>
             <strong className="score-medio">{p.score}</strong>
             <Barra fracao={p.score / 100} cor={p.cor} />
-            <Variacao atual={p.score} anterior={p.anterior} nome={nomeAnterior} />
           </div>
         ))}
       </section>
