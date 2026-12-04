@@ -1402,3 +1402,14 @@ select:disabled {
   margin: 0 0 6px;
   max-width: 70ch;
 }
+
+/* Painel, linha 2: metas à esquerda (mais larga); emissões e gráfico empilhados à direita. */
+.grade-painel {
+  grid-template-columns: 3fr 2fr;
+  align-items: start;
+}
+@media (max-width: 860px) {
+  .grade-painel {
+    grid-template-columns: 1fr;
+  }
+}

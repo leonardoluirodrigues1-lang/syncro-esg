@@ -10,12 +10,12 @@ import Folhas from '../components/Folhas';
 import PrimeirosPassos from '../components/PrimeirosPassos';
 import Vazio from '../components/Vazio';
 import SeloStatus from '../components/SeloStatus';
-import { emAndamento, formatarData, formatarValor, PILARES } from '../formatos';
+import { emAndamento, formatarValor, PILARES } from '../formatos';
 import type { DadosPainel, Meta } from '../tipos';
 
 const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
 const DESCRICAO =
-  'Resumo do desempenho ESG da empresa no trimestre: notas, metas, emissões e últimos lançamentos. Escolha o trimestre ao lado para comparar.';
+  'Resumo do desempenho ESG da empresa no trimestre: notas, metas e emissões. Escolha o trimestre ao lado para comparar.';
 
 // Faixa do topo: responde "estamos bem e o que fazer agora?" (nota, variação e metas que pedem ação).
 function Resumo({ nota, anterior, nomeAnterior, metas }: { nota: number; anterior?: number; nomeAnterior: string; metas: Meta[] }) {
@@ -65,7 +65,7 @@ function EsqueletoPainel() {
             </div>
           ))}
         </section>
-        <section className="grade-duas-colunas" aria-hidden="true">
+        <section className="grade-duas-colunas grade-painel" aria-hidden="true">
           <div className="cartao coluna">
             {bloco('esqueleto-titulo')}
             {[0, 1, 2, 3].map((i) => (
@@ -146,7 +146,7 @@ export default function Painel() {
         ))}
       </section>
 
-      <section className="grade-duas-colunas">
+      <section className="grade-duas-colunas grade-painel">
         <div className="cartao">
           <h2>Metas do trimestre</h2>
           {dados.metas.length === 0 && <Vazio>Nenhuma meta cadastrada neste trimestre.</Vazio>}
@@ -213,22 +213,6 @@ export default function Painel() {
         </div>
       </section>
 
-      <section className="cartao">
-        <h2>Últimos lançamentos</h2>
-        {dados.ultimosLancamentos.length === 0 && <Vazio>Nenhum lançamento neste trimestre.</Vazio>}
-        <ul className="lista-simples">
-          {dados.ultimosLancamentos.map((a) => (
-            <li key={a.id}>
-              <span>
-                <span className="mono">{formatarData(a.data_referencia)}</span> · {a.indicador}
-              </span>
-              <strong>
-                {formatarValor(a.valor, a.unidade)} {a.unidade}
-              </strong>
-            </li>
-          ))}
-        </ul>
-      </section>
     </>
   );
 }
