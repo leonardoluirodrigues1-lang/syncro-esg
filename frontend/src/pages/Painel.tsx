@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { Bar, BarChart, CartesianGrid, LabelList, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { api, comPeriodo } from '../api';
 import Ajuda from '../components/Ajuda';
-import AlertaMetas from '../components/AlertaMetas';
 import Barra, { LegendaHoje } from '../components/Barra';
 import SeletorPeriodo from '../components/SeletorPeriodo';
 import CabecalhoPagina from '../components/CabecalhoPagina';
@@ -11,7 +11,7 @@ import PrimeirosPassos from '../components/PrimeirosPassos';
 import Vazio from '../components/Vazio';
 import SeloStatus from '../components/SeloStatus';
 import { emAndamento, formatarData, formatarPercentual, formatarValor, mediaMensal, PILARES } from '../formatos';
-import type { DadosPainel } from '../tipos';
+import type { DadosPainel, Meta } from '../tipos';
 
 const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
 const DESCRICAO =
@@ -26,6 +26,35 @@ function Variacao({ atual, anterior, nome }: { atual: number; anterior?: number;
       {d > 0 ? '+' : ''}
       {d} desde o {nome}
     </span>
+  );
+}
+
+// Faixa do topo: responde "estamos bem e o que fazer agora?" (nota, variação e metas que pedem ação).
+function Resumo({ nota, anterior, nomeAnterior, metas }: { nota: number; anterior?: number; nomeAnterior: string; metas: Meta[] }) {
+  const d = anterior === undefined ? null : Math.round(nota - anterior);
+  // Trimestre em andamento: metas em risco ou atenção. Encerrado: o status já é final (Atingida / Não atingida).
+  const andamento = metas.some(emAndamento);
+  const pendentes = metas.filter((m) => (andamento ? m.status === 'em_risco' || m.status === 'atencao' : m.status === 'nao_atingida'));
+  const classe = pendentes.some((m) => m.status !== 'atencao') ? 'resumo-risco' : 'resumo-atencao';
+  const n = pendentes.length;
+  return (
+    <section className="resumo-painel" aria-label="Resumo do trimestre">
+      <strong className="resumo-nota">Nota {nota}</strong>
+      {d !== null && (
+        <span>{d > 0 ? `subiu ${d} desde o ${nomeAnterior}` : d < 0 ? `caiu ${-d} desde o ${nomeAnterior}` : `igual ao ${nomeAnterior}`}</span>
+      )}
+      {metas.length > 0 &&
+        (n > 0 ? (
+          <span className={classe}>
+            {andamento
+              ? n === 1 ? '1 meta precisa de atenção' : `${n} metas precisam de atenção`
+              : n === 1 ? '1 meta não atingida' : `${n} metas não atingidas`}{' '}
+            <Link to="/metas">Ver metas</Link>
+          </span>
+        ) : (
+          <span className="resumo-ok">{andamento ? 'Todas as metas no prazo' : 'Todas as metas atingidas'}</span>
+        ))}
+    </section>
   );
 }
 
@@ -106,7 +135,7 @@ export default function Painel() {
         <SeletorPeriodo periodos={dados.periodos} valor={dados.periodo.id} aoMudar={setPeriodoId} />
       </CabecalhoPagina>
 
-      <AlertaMetas metas={dados.metas} />
+      <Resumo nota={scores.geral} anterior={anterior?.geral} nomeAnterior={nomeAnterior} metas={dados.metas} />
       <PrimeirosPassos passos={dados.primeirosPassos} />
 
       <section className="grade-scores">

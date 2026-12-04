@@ -1374,3 +1374,44 @@ select:disabled {
     word-break: break-all;
   }
 }
+
+/* ----- Resumo no topo do Painel: nota, variação e metas que pedem ação ----- */
+.resumo-painel {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 0;
+  column-gap: 20px;
+  padding: 14px 24px;
+  background: var(--branco);
+  border: 1px solid var(--linha);
+  border-radius: var(--raio);
+  color: var(--suave);
+  font-size: 15px;
+}
+.resumo-nota {
+  font-family: var(--fonte-titulo);
+  font-size: 32px;
+  font-weight: 400;
+  line-height: 1.1;
+  color: var(--tinta);
+}
+.resumo-painel .resumo-atencao,
+.resumo-painel .resumo-risco,
+.resumo-painel .resumo-ok {
+  font-weight: 600;
+}
+.resumo-atencao { color: var(--atencao); }
+.resumo-risco { color: var(--risco); }
+.resumo-ok { color: var(--ok); }
+.resumo-painel a {
+  margin-left: 8px;
+  color: var(--verde-escuro);
+}
+.resumo-painel > * + *::before {
+  content: '·';
+  content: '·' / '';
+  margin-right: 20px;
+  color: var(--suave);
+  font-weight: 400;
+}

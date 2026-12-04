@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 import { STATUS } from '../formatos';
 import type { Meta } from '../tipos';
 
-// Aviso no topo do Painel e de Metas (RF009). Só aparece no trimestre em andamento:
+// Aviso no topo de Metas (RF009; no Painel o resumo faz esse papel). Só aparece no trimestre em andamento:
 // nos encerrados o status já é final (Atingida / Não atingida).
 // Compacto: ícone, quantas metas, um chip por meta na cor do status e a borda na cor do pior status.
 export default function AlertaMetas({ metas, comLink = true }: { metas: Meta[]; comLink?: boolean }) {
