@@ -10,7 +10,7 @@ import Folhas from '../components/Folhas';
 import PrimeirosPassos from '../components/PrimeirosPassos';
 import Vazio from '../components/Vazio';
 import SeloStatus from '../components/SeloStatus';
-import { emAndamento, formatarData, formatarPercentual, formatarValor, mediaMensal, PILARES } from '../formatos';
+import { emAndamento, formatarData, formatarValor, PILARES } from '../formatos';
 import type { DadosPainel, Meta } from '../tipos';
 
 const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
@@ -149,17 +149,6 @@ export default function Painel() {
       <section className="grade-duas-colunas">
         <div className="cartao">
           <h2>Metas do trimestre</h2>
-          <Ajuda pergunta="O que significa o status?">
-            <p>
-              O sistema compara o progresso da meta com o tempo que já passou no trimestre. No prazo: no máximo 10
-              pontos atrás do tempo. Atenção: de 10 a 25 pontos atrás. Em risco: mais de 25 pontos atrás.
-            </p>
-            <p>Exemplo: com metade do trimestre passada (50%) e 30% de progresso, a meta está 20 pontos atrás: Atenção.</p>
-            <p>
-              Depois que o trimestre termina, o status vira final: Atingida, se a meta chegou a 100% de progresso, ou
-              Não atingida, se ficou abaixo disso.
-            </p>
-          </Ajuda>
           {dados.metas.length === 0 && <Vazio>Nenhuma meta cadastrada neste trimestre.</Vazio>}
           {dados.metas.some(emAndamento) && <LegendaHoje />}
           <ul className="lista-metas">
@@ -170,11 +159,6 @@ export default function Painel() {
                   <SeloStatus status={m.status} />
                 </div>
                 <Barra fracao={m.progresso} cor={PILARES[m.pilar].cor} hoje={emAndamento(m) ? m.ritmo_esperado : undefined} />
-                <span className="texto-suave">
-                  {formatarPercentual(m.progresso)} · {formatarValor(m.valor_base, m.unidade)} → {formatarValor(m.valor_alvo, m.unidade)}{' '}
-                  {m.unidade}
-                  {mediaMensal(m.codigo)}
-                </span>
               </li>
             ))}
           </ul>
