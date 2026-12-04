@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useOutletContext } from 'react-router-dom';
+import { useLocation, useOutletContext } from 'react-router-dom';
 import { api, comPeriodo } from '../api';
 import CabecalhoPagina from '../components/CabecalhoPagina';
 import DocumentoRelatorio from '../components/DocumentoRelatorio';
@@ -68,6 +68,13 @@ export default function Relatorio() {
   const [periodoId, setPeriodoId] = useState(''); // vazio = trimestre atual
   const [dados, setDados] = useState<DadosRelatorio | null>(null);
   const [erro, setErro] = useState('');
+  const { hash } = useLocation();
+
+  // /relatorio#como-calculamos (link do painel): rola até a seção depois que o relatório carrega.
+  const carregou = dados !== null;
+  useEffect(() => {
+    if (carregou && hash) document.getElementById(hash.slice(1))?.scrollIntoView();
+  }, [carregou, hash]);
 
   useEffect(() => {
     api<Periodo[]>('/periodos').then(setPeriodos).catch((e) => setErro(e.message));

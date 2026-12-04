@@ -1415,3 +1415,17 @@ select:disabled {
   color: var(--suave);
   font-weight: 400;
 }
+
+/* "Como calculamos" no cartão do score: um link discreto que leva ao relatório. */
+.cartao-score-geral .link-discreto {
+  margin-top: auto;
+  font-size: 13px;
+  color: #d6e4d3;
+}
+.cartao-score-geral .link-discreto:hover {
+  color: var(--branco);
+}
+.como-calculamos p {
+  margin: 0 0 6px;
+  max-width: 70ch;
+}

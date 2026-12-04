@@ -143,23 +143,9 @@ export default function Painel() {
           <Folhas lugar="score" tom="claro" />
           <span className="rotulo">Score ESG geral</span>
           <strong className="score-grande">{scores.geral}</strong>
-          <Variacao atual={scores.geral} anterior={anterior?.geral} nome={nomeAnterior} />
-          <span className="texto-suave">de 100 · {dados.periodo.nome}</span>
-          <span className="texto-suave mono">40% A · 30% S · 30% G</span>
-          {/* <details> abre e fecha sem JavaScript e funciona com teclado. */}
-          <details className="como-calculado">
-            <summary>
-              <span className="ajuda-icone" aria-hidden="true">
-                ?
-              </span>{' '}
-              Como é calculado?
-            </summary>
-            <p>
-              Cada pilar = 70% do progresso médio das metas + 30% da cobertura (indicadores obrigatórios com
-              lançamento no trimestre).
-            </p>
-            <p>Geral = 40% Ambiental + 30% Social + 30% Governança.</p>
-          </details>
+          <Link className="link-discreto" to="/relatorio#como-calculamos">
+            Como calculamos
+          </Link>
         </div>
         {pilares.map((p) => (
           <div className="cartao" key={p.nome}>

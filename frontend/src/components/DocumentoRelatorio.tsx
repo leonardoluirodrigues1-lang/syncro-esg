@@ -171,6 +171,15 @@ export default function DocumentoRelatorio({ dados }: { dados: DadosRelatorio })
         </>
       )}
 
+      <section id="como-calculamos" className="como-calculamos">
+        <h3>Como calculamos</h3>
+        <p>
+          Cada pilar = 70% do progresso médio das metas + 30% da cobertura (indicadores obrigatórios com lançamento no
+          trimestre).
+        </p>
+        <p>Geral = 40% Ambiental + 30% Social + 30% Governança.</p>
+      </section>
+
       <p className="texto-suave relatorio-rodape">
         Emitido em {new Date().toLocaleDateString('pt-BR')} pelo Syncro ESG. Emissões calculadas pelo GHG Protocol –
         escopo 2 (abordagem por localização), com o fator médio do SIN (MCTI). Referências dos indicadores: GRI
