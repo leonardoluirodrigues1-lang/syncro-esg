@@ -167,29 +167,31 @@ export default function Painel() {
         <div className="coluna">
           <div className="cartao">
             <h2>Emissões (escopo 2)</h2>
+            {/* Detalhe a um clique: explicação, kWh, fator do SIN e metodologia ficam dentro do "?". */}
             <Ajuda pergunta="Como as emissões são calculadas?">
               <p>
                 Escopo 2 são as emissões indiretas da energia elétrica que a empresa compra. Multiplicamos os kWh
                 lançados pelo fator de emissão do SIN (Sistema Interligado Nacional, a rede elétrica do país) do mês,
                 publicado pelo MCTI (Ministério da Ciência, Tecnologia e Inovação).
               </p>
+              <p>
+                Toneladas de CO₂ equivalente (tCO₂e), calculadas a partir de {formatarValor(dados.emissoes.kwh, 'kWh')} kWh de energia elétrica lançados no trimestre.
+              </p>
+              {dados.emissoes.fatores.length > 0 && (
+                <p>
+                  Fator do SIN (Sistema Interligado Nacional) usado:{' '}
+                  {dados.emissoes.fatores
+                    .map((f) => `${formatarValor(f.valor, 'tCO₂/MWh')} tCO₂/MWh (${f.mes ? `${MESES[f.mes - 1]}/` : 'anual '}${f.ano})`)
+                    .join('; ')}
+                  . Fonte: MCTI/SIRENE.
+                </p>
+              )}
+              <p>Metodologia: GHG Protocol – escopo 2 (abordagem por localização).</p>
             </Ajuda>
             <strong className="score-medio">
               {formatarValor(dados.emissoes.tco2e, 'tCO₂e')} tCO<sub>2</sub>e
             </strong>
-            <p className="texto-suave">
-              Toneladas de CO₂ equivalente (tCO₂e), calculadas a partir de {formatarValor(dados.emissoes.kwh, 'kWh')} kWh de energia elétrica lançados no trimestre.
-            </p>
-            {dados.emissoes.fatores.length > 0 && (
-              <p className="nota">
-                Fator do SIN (Sistema Interligado Nacional) usado:{' '}
-                {dados.emissoes.fatores
-                  .map((f) => `${formatarValor(f.valor, 'tCO₂/MWh')} tCO₂/MWh (${f.mes ? `${MESES[f.mes - 1]}/` : 'anual '}${f.ano})`)
-                  .join('; ')}
-                . Fonte: MCTI/SIRENE.
-              </p>
-            )}
-            <p className="nota">Metodologia: GHG Protocol – escopo 2 (abordagem por localização).</p>
+            <p className="texto-suave">a partir do consumo de energia do trimestre</p>
           </div>
 
           <div className="cartao">
