@@ -1995,3 +1995,37 @@ input[aria-invalid='true'] {
   flex: 1;
   min-width: 0;
 }
+
+/* ----- Metas: prévia ao vivo (PreviaMeta.tsx), ao lado do editor do alvo ----- */
+
+.grade-alvo {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.previa-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 14px 16px;
+  background: var(--fundo-claro);
+  border-radius: 10px;
+}
+
+.previa-meta h3,
+.previa-meta p {
+  margin: 0;
+}
+
+.previa-meta h3 {
+  font-size: 16px;
+}
+
+@media (max-width: 760px) {
+  .grade-alvo {
+    grid-template-columns: 1fr;
+  }
+}

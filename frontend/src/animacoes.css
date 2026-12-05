@@ -131,6 +131,13 @@
   animation: abrir-detalhes var(--duracao-media) var(--suavizar) backwards;
 }
 
+/* Prévia da meta: a etiqueta troca de cor suavemente enquanto o alvo muda. */
+.previa-meta .selo {
+  transition:
+    background-color var(--duracao-media) var(--suavizar),
+    color var(--duracao-media) var(--suavizar);
+}
+
 /* "Meta criada ✓": o aviso aparece com um pequeno destaque. */
 .botao-meta .mensagem-sucesso {
   animation: confirmar var(--duracao-media) var(--suavizar) backwards;

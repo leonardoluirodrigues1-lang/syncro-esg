@@ -8,11 +8,12 @@ import Barra, { LegendaHoje } from '../components/Barra';
 import SeletorPeriodo from '../components/SeletorPeriodo';
 import CabecalhoPagina from '../components/CabecalhoPagina';
 import EditorAlvo from '../components/EditorAlvo';
+import PreviaMeta from '../components/PreviaMeta';
 import SeloStatus from '../components/SeloStatus';
 import Vazio from '../components/Vazio';
 import { agruparPorPilar, emAndamento, formatarPercentual, formatarValor, mediaMensal, periodoAtualId, PILARES } from '../formatos';
-import { erroDoAlvo } from '../metas/previaMeta';
-import type { Indicador, Meta, Periodo } from '../tipos';
+import { erroDoAlvo, valorNoTrimestre } from '../metas/previaMeta';
+import type { Acao, Indicador, Meta, Periodo } from '../tipos';
 
 const FORMULARIO_VAZIO = { indicadorId: '', valorBase: '', valorAlvo: '' };
 
@@ -27,11 +28,21 @@ export default function Metas() {
   const [aberto, setAberto] = useState(false); // formulário visível (Nova meta ou Editar)
   const formRef = useRef<HTMLFormElement>(null);
   const [erro, setErro] = useState('');
+  const [acoesDoTrimestre, setAcoesDoTrimestre] = useState<Acao[]>([]); // para a prévia da Nova meta
 
   const { demo, podeEditar } = useOutletContext<ContextoLayout>();
 
   const indicador = indicadores.find((i) => String(i.id) === formulario.indicadorId);
-  const nomePeriodo = periodos.find((p) => p.id === periodoId)?.nome ?? '';
+  const periodo = periodos.find((p) => p.id === periodoId);
+  const nomePeriodo = periodo?.nome ?? '';
+
+  // Valor atual do indicador para a prévia: na edição vem da própria meta; na Nova meta, dos lançamentos.
+  const metaEditada = metas.find((m) => m.id === editandoId);
+  const situacao = metaEditada
+    ? { atual: Number(metaEditada.valor_atual), lancamentos: metaEditada.lancamentos }
+    : indicador
+      ? valorNoTrimestre(acoesDoTrimestre, indicador.id, indicador.agregacao)
+      : { atual: null, lancamentos: 0 };
 
   useEffect(() => {
     api<Indicador[]>('/indicadores').then(setIndicadores).catch((e) => setErro(e.message));
@@ -49,6 +60,14 @@ export default function Metas() {
       .then(setMetas)
       .catch((e) => setErro(e.message));
   }, [periodoId, versao]);
+
+  // Nova meta: busca os lançamentos do trimestre uma vez, para a prévia calcular o valor atual.
+  useEffect(() => {
+    if (!aberto || editandoId || !periodoId) return;
+    api<Acao[]>(comPeriodo('/acoes', periodoId))
+      .then(setAcoesDoTrimestre)
+      .catch((e) => setErro(e.message));
+  }, [aberto, editandoId, periodoId]);
 
   // Formulário aberto (Nova ... ou Editar): rola até ele e põe o foco no primeiro campo editável.
   useEffect(() => {
@@ -176,12 +195,23 @@ export default function Metas() {
           </label>
         </div>
 
-        <EditorAlvo
-          base={formulario.valorBase}
-          alvo={formulario.valorAlvo}
-          indicador={indicador}
-          aoMudar={(valor) => alterar('valorAlvo', valor)}
-        />
+        {/* Controle à esquerda e prévia à direita; no celular a prévia vai para baixo. */}
+        <div className="grade-alvo">
+          <EditorAlvo
+            base={formulario.valorBase}
+            alvo={formulario.valorAlvo}
+            indicador={indicador}
+            aoMudar={(valor) => alterar('valorAlvo', valor)}
+          />
+          <PreviaMeta
+            base={formulario.valorBase}
+            alvo={formulario.valorAlvo}
+            indicador={indicador}
+            periodo={periodo}
+            atual={situacao.atual}
+            lancamentos={situacao.lancamentos}
+          />
+        </div>
 
         {erro && <p className="mensagem-erro">{erro}</p>}
         <div className="botoes">

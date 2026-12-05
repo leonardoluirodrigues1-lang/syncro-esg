@@ -1,6 +1,6 @@
 // Contas do editor de alvo da meta (tela Metas). Funções puras, sem tela, para poder testar.
 // Só "import type": o teste roda direto no Node, que não resolve imports sem extensão.
-import type { Indicador } from '../tipos';
+import type { Indicador, Status } from '../tipos';
 
 type Direcao = Indicador['direcao'];
 
@@ -36,4 +36,56 @@ export function erroDoAlvo(base: number, alvo: number, direcao: Direcao): '' | '
   if (alvo === base) return 'igual';
   if (direcao === 'reduzir' ? alvo > base : alvo < base) return 'piora';
   return '';
+}
+
+// ----- Prévia do status: CÓPIA da regra da view vw_meta_status (backend/db/schema.sql). -----
+// Se a regra mudar lá, mude aqui também (test/previaMeta.test.ts confere os mesmos casos).
+
+// progresso = (atual - base) / (alvo - base), limitado entre 0 e 1 (alvo igual à base: 0, como o NULLIF da view).
+export function progressoDaMeta(base: number, alvo: number, atual: number) {
+  if (alvo === base) return 0;
+  return Math.min(1, Math.max(0, (atual - base) / (alvo - base)));
+}
+
+// ritmo esperado = fração do trimestre já decorrida (DATEDIFF(hoje, início) / DATEDIFF(fim, início)), entre 0 e 1.
+// Datas no formato AAAA-MM-DD; "hoje" vem de hojeIso() (fuso de São Paulo, o mesmo da view).
+export function ritmoEsperado(inicio: string, fim: string, hoje: string) {
+  const dias = (de: string, ate: string) => (Date.parse(ate) - Date.parse(de)) / 86_400_000;
+  const total = dias(inicio, fim);
+  if (total <= 0) return 0;
+  return Math.min(1, Math.max(0, dias(inicio, hoje) / total));
+}
+
+// desvio = progresso - ritmo: >= -0,10 no prazo | >= -0,25 atenção | abaixo, em risco.
+export function statusDaMeta(progresso: number, ritmo: number): Status {
+  const desvio = progresso - ritmo;
+  if (desvio >= -0.1) return 'no_prazo';
+  if (desvio >= -0.25) return 'atencao';
+  return 'em_risco';
+}
+
+// Valor do indicador no trimestre, como a view vw_indicador_periodo: soma ou média dos lançamentos.
+// Usado na Nova meta (na edição, a meta já traz valor_atual e lancamentos).
+export function valorNoTrimestre(
+  acoes: { indicador_id: number; valor: number | string }[],
+  indicadorId: number,
+  agregacao: Indicador['agregacao'],
+) {
+  const valores = acoes.filter((a) => a.indicador_id === indicadorId).map((a) => Number(a.valor));
+  if (valores.length === 0) return { atual: null, lancamentos: 0 };
+  const soma = valores.reduce((total, v) => total + v, 0);
+  return { atual: agregacao === 'soma' ? soma : soma / valores.length, lancamentos: valores.length };
+}
+
+// Projeção linear: se o caminho da base até o valor atual levou "ritmo" do trimestre, no fim dele
+// a empresa estará em base + (atual - base) / ritmo. Sem tempo decorrido, não dá para projetar (null).
+export function projecaoFimDoTrimestre(base: number, atual: number, ritmo: number, unidade: string) {
+  if (ritmo <= 0) return null;
+  const projecao = Math.max(0, base + (atual - base) / ritmo);
+  return unidade === '%' ? Math.min(100, projecao) : projecao;
+}
+
+// A projeção alcança o alvo? (reduzir: chegar a um valor igual ou menor; aumentar: igual ou maior)
+export function alcancaOAlvo(projecao: number, alvo: number, direcao: Direcao) {
+  return direcao === 'reduzir' ? projecao <= alvo : projecao >= alvo;
 }
