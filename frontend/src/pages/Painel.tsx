@@ -123,6 +123,7 @@ export default function Painel() {
   return (
     <>
       <CabecalhoPagina titulo="Painel" descricao={DESCRICAO}>
+        <Folhas lugar="cabecalho" />
         <SeletorPeriodo periodos={dados.periodos} valor={dados.periodo.id} aoMudar={setPeriodoId} />
       </CabecalhoPagina>
 

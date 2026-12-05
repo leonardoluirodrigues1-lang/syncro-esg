@@ -83,13 +83,15 @@ export function Menu() {
 function Topo() {
   return (
     <section className="l-topo" aria-labelledby="titulo-topo">
+      {/* Ramos entrando pelos cantos de cima: moldura, longe do texto. */}
+      <Folhas lugar="topo-direita" />
+      <Folhas lugar="topo-esquerda" />
       <div className="l-caixa">
         <div className="l-topo-grade">
           <h1 id="titulo-topo">
             A sua pequena empresa já faz ESG. <em>O Syncro mostra quanto.</em>
           </h1>
           <div className="l-topo-lado">
-            <Folhas lugar="topo" />
             <p>Metas, emissões e relatório ESG num só lugar, para quem não tem time de sustentabilidade.</p>
             <div className="l-topo-acoes">
               <BotaoDemo texto="Testar a demo" />
@@ -114,6 +116,8 @@ const COMO_FUNCIONA = [
 function ComoFunciona() {
   return (
     <section id="como-funciona" className="l-como" aria-labelledby="titulo-como-funciona">
+      <Folhas lugar="solta-1" variante="folha" />
+      <Folhas lugar="solta-2" variante="folha" />
       <div className="l-caixa">
         <h2 id="titulo-como-funciona">Como funciona</h2>
         <ol className="l-como-lista">
@@ -338,6 +342,7 @@ function Chamada() {
 export function Rodape() {
   return (
     <footer id="sobre" className="l-rodape">
+      <Folhas lugar="rodape" />
       <div className="l-caixa l-rodape-linha">
         <p>Syncro ESG · Projeto Integrador 2 · IFSP São José do Rio Preto, 2026</p>
         <p>Leonardo Luís Rodrigues e Cauê Alberto André · Orientação: Profa. Dra. Lairce Castanhera</p>

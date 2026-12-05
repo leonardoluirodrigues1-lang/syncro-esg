@@ -15,7 +15,10 @@ export default function TelaAcesso({ children }: { children: ReactNode }) {
         <p className="acesso-frase">Gestão ESG para pequenas e médias empresas.</p>
         <Folhas lugar="acesso" />
       </aside>
-      <main className="acesso-formulario">{children}</main>
+      <main className="acesso-formulario">
+        <Folhas lugar="acesso-canto" />
+        {children}
+      </main>
     </div>
   );
 }

@@ -196,7 +196,7 @@ export default function Diagnostico() {
     return (
       <>
         <section className="cartao abertura-diagnostico">
-          <Folhas lugar="passos" />
+          <Folhas lugar="diagnostico" />
           <h1 ref={tituloEtapa} tabIndex={-1}>
             Descubra em 1 minuto onde sua empresa está no ESG
           </h1>
@@ -322,9 +322,12 @@ export default function Diagnostico() {
 
       {etapa === 3 && (
         <div className="resultado-diagnostico">
-          <h2 ref={tituloEtapa} tabIndex={-1} className="frase-resumo">
-            {fraseResumo(r.scores)}
-          </h2>
+          <div className="linha-frase-resumo">
+            <h2 ref={tituloEtapa} tabIndex={-1} className="frase-resumo">
+              {fraseResumo(r.scores)}
+            </h2>
+            <Folhas lugar="diagnostico" />
+          </div>
 
           <section className="grade-scores" aria-label="Notas">
             <div className="cartao cartao-score-geral">

@@ -1147,8 +1147,9 @@ select:disabled {
   flex-shrink: 0;
 }
 .folhas-vazio {
-  width: 60px;
-  height: 24px;
+  width: 32px;
+  height: 32px;
+  opacity: 0.3;
 }
 .folhas-passos {
   width: 80px;
@@ -1160,11 +1161,73 @@ select:disabled {
   align-items: center;
   gap: 10px;
 }
+/* Folhas do app: moldura discreta (opacidade até 0,3), paradas, nunca atrás de texto. */
+/* Login e cadastro: ramo no canto do lado do formulário (o cartão branco fica por cima). */
+.acesso-formulario {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+.folhas-acesso-canto {
+  top: 0;
+  right: 0;
+  width: 220px;
+  height: 88px;
+  opacity: 0.25;
+  transform: rotate(180deg);
+}
+/* Menu lateral: ramo pequeno abaixo dos itens, logo acima do rodapé do menu. */
+.folhas.folhas-menu,
+.folhas.folhas-cabecalho,
+.folhas.folhas-diagnostico {
+  position: static;
+  z-index: auto;
+  flex-shrink: 0;
+}
+.folhas-menu {
+  margin-top: auto;
+  width: 110px;
+  height: 44px;
+  opacity: 0.25;
+}
+.folhas-menu + .menu-rodape {
+  margin-top: 0;
+}
+/* Painel: no canto do cabeçalho, entre o título e o seletor de trimestre. */
+.folhas-cabecalho {
+  margin-left: auto;
+  width: 110px;
+  height: 44px;
+  opacity: 0.22;
+}
+/* Diagnóstico: na abertura e ao lado da frase do resultado. */
+.folhas-diagnostico {
+  width: 150px;
+  height: 60px;
+  opacity: 0.25;
+}
+.linha-frase-resumo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
 /* Telas médias: o ramo do login a ~70%. */
 @media screen and (min-width: 480px) and (max-width: 900px) {
   .folhas-acesso {
     width: 294px;
     height: 118px;
+  }
+}
+/* Menu em linha no topo (celular e tablet): sem espaço para enfeite no menu e no cabeçalho. */
+@media (max-width: 860px) {
+  .folhas-menu,
+  .folhas-cabecalho {
+    display: none;
+  }
+  .folhas-acesso-canto {
+    width: 140px;
+    height: 56px;
   }
 }
 @media (max-width: 479px) {
