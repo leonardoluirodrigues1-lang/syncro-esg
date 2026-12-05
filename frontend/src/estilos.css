@@ -1923,3 +1923,10 @@ select:disabled {
 input[aria-invalid='true'] {
   border-color: var(--risco);
 }
+
+/* Passo 2: "7 de 9 respondidas", entre Voltar e Ver resultado. */
+.contador-respostas {
+  margin-left: auto;
+  font-size: 14px;
+  color: var(--suave);
+}

@@ -49,6 +49,8 @@ const PERGUNTAS: { pilar: 'E' | 'S' | 'G'; praticas: Pratica[] }[] = [
   },
 ];
 
+const TODAS_AS_PERGUNTAS = PERGUNTAS.flatMap((bloco) => bloco.praticas.map((p) => p.campo));
+
 const reais = (valor: number) => valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 });
 
 const inteiro = (n: number) => String(Math.round(n));
@@ -108,6 +110,8 @@ export default function Diagnostico() {
   const [etapa, setEtapa] = useState(0);
   const [direcao, setDirecao] = useState<'avanca' | 'volta'>('avanca'); // define o lado do deslize entre passos
   const [dados, setDados] = useState<DadosDiagnostico>(INICIO);
+  // Perguntas do passo 2 já respondidas: começam todas sem resposta (nem Sim nem Não marcado).
+  const [respondidas, setRespondidas] = useState<Set<keyof DadosDiagnostico>>(new Set());
   const r = calcularDiagnostico(dados); // recalcula a cada alteração: não há botão "calcular"
   const { podeEditar } = useOutletContext<ContextoLayout>();
   // Metas criadas nesta visita: indicador -> título da recomendação que criou.
@@ -172,13 +176,20 @@ export default function Diagnostico() {
     setEtapa(nova);
   }
 
+  function responder(campo: keyof DadosDiagnostico, valor: boolean) {
+    alterar(campo, valor);
+    setRespondidas((r) => new Set(r).add(campo));
+  }
+
   function usarExemplo() {
     setDados(EXEMPLO_PADARIA);
+    setRespondidas(new Set(TODAS_AS_PERGUNTAS));
     irPara(3);
   }
 
   function refazer() {
     setDados(INICIO);
+    setRespondidas(new Set());
     irPara(1);
   }
 
@@ -315,7 +326,7 @@ export default function Diagnostico() {
           <h2 ref={tituloEtapa} tabIndex={-1}>
             Práticas
           </h2>
-          <p className="texto-suave">Marque Sim para o que a empresa já faz hoje.</p>
+          <p className="texto-suave">Responda Sim para o que a empresa já faz hoje e Não para o resto.</p>
           {PERGUNTAS.map(({ pilar, praticas }) => (
             <fieldset key={pilar} className="bloco-perguntas">
               <legend style={{ color: PILARES[pilar].texto }}>{PILARES[pilar].nome}</legend>
@@ -329,10 +340,18 @@ export default function Diagnostico() {
                   </div>
                   {/* Dois botões grandes; aria-pressed diz ao leitor de tela qual está escolhido. */}
                   <div className="sim-nao" role="group" aria-labelledby={`pergunta-${p.campo}`}>
-                    <button type="button" aria-pressed={dados[p.campo] === true} onClick={() => alterar(p.campo, true)}>
+                    <button
+                      type="button"
+                      aria-pressed={respondidas.has(p.campo) && dados[p.campo] === true}
+                      onClick={() => responder(p.campo, true)}
+                    >
                       Sim
                     </button>
-                    <button type="button" aria-pressed={dados[p.campo] === false} onClick={() => alterar(p.campo, false)}>
+                    <button
+                      type="button"
+                      aria-pressed={respondidas.has(p.campo) && dados[p.campo] === false}
+                      onClick={() => responder(p.campo, false)}
+                    >
                       Não
                     </button>
                   </div>
@@ -344,7 +363,11 @@ export default function Diagnostico() {
             <button type="button" className="botao botao-secundario" onClick={() => irPara(1)}>
               Voltar
             </button>
-            <button type="submit" className="botao">
+            {/* Só libera com as 9 respondidas; o contador diz quanto falta (e o leitor de tela anuncia). */}
+            <span className="contador-respostas" aria-live="polite">
+              {respondidas.size} de {TODAS_AS_PERGUNTAS.length} respondidas
+            </span>
+            <button type="submit" className="botao" disabled={respondidas.size < TODAS_AS_PERGUNTAS.length}>
               Ver resultado
             </button>
           </div>
