@@ -39,6 +39,7 @@ export default function Layout() {
           <NavLink to="/painel">
             Painel
           </NavLink>
+          <NavLink to="/diagnostico">Diagnóstico Rápido</NavLink>
           <NavLink to="/acoes">Registrar ações</NavLink>
           <NavLink to="/metas">Metas</NavLink>
           <NavLink to="/relatorio">Relatório</NavLink>

@@ -5,6 +5,7 @@ import Layout from "./components/Layout";
 import Acoes from "./pages/Acoes";
 import Cadastro from "./pages/Cadastro";
 import Configuracoes from "./pages/Configuracoes";
+import Diagnostico from "./pages/Diagnostico";
 import Login from "./pages/Login";
 import Metas from "./pages/Metas";
 import Painel from "./pages/Painel";
@@ -70,6 +71,7 @@ export default function App() {
       />
       <Route element={<AreaLogada />}>
         <Route path="/painel" element={<Painel />} />
+        <Route path="/diagnostico" element={<Diagnostico />} />
         <Route path="/acoes" element={<Acoes />} />
         <Route path="/metas" element={<Metas />} />
         <Route path="/relatorio" element={<Relatorio />} />

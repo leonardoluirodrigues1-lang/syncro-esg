@@ -1406,3 +1406,64 @@ select:disabled {
     grid-template-columns: 1fr;
   }
 }
+
+/* ----- Diagnóstico Rápido ----- */
+
+/* Formulário à esquerda, resultado (que muda a cada resposta) à direita; no celular empilha (regra do 860px). */
+.grade-diagnostico {
+  align-items: start;
+}
+
+/* Na coluna estreita, os 4 scores ficam em 2 x 2. */
+.grade-scores-compacta {
+  grid-template-columns: 1fr 1fr;
+}
+
+.numeros-lado-a-lado {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 28px;
+  margin: 0;
+}
+
+.numeros-lado-a-lado .rotulo {
+  display: block;
+}
+
+.dica-campo.bloco {
+  display: block;
+}
+
+.simulador input[type='range'] {
+  padding: 0;
+  accent-color: var(--verde-escuro);
+}
+
+.lista-recomendacoes {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.lista-recomendacoes p {
+  margin: 4px 0 0;
+}
+
+.rodape-diagnostico {
+  margin-top: 24px;
+  font-size: 12px;
+}
+
+/* Barras deslizam quando o valor muda (simulador e respostas). */
+.barra-preenchida {
+  transition: width 0.4s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .barra-preenchida {
+    transition: none;
+  }
+}
