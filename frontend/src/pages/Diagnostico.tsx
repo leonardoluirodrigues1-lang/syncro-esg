@@ -12,9 +12,11 @@ import {
   EXEMPLO_PADARIA,
   type DadosDiagnostico,
   type MetaSugerida,
+  type Recomendacao,
 } from '../diagnostico/calculoDiagnostico';
 import { formatarValor, PILARES } from '../formatos';
 import type { ContextoLayout } from '../components/Layout';
+import type { Meta } from '../tipos';
 
 type Pratica = { campo: keyof DadosDiagnostico; pergunta: string; ajuda: string };
 
@@ -114,6 +116,12 @@ function fraseResumo(scores: { ambiental: number; social: number; governanca: nu
   return `Sua empresa vai bem ${NOME_COM_ARTIGO[melhor.pilar]} e precisa de atenção ${NOME_COM_ARTIGO[pior.pilar]}.`;
 }
 
+// Recomendações que ainda podem virar meta vêm antes das que já estão em acompanhamento (sort estável).
+function ordenarDisponiveisPrimeiro(lista: Recomendacao[], emAcompanhamento: (indicadorId: number) => boolean) {
+  const acompanhada = (rec: Recomendacao) => (rec.metaSugerida && emAcompanhamento(rec.metaSugerida.indicadorId) ? 1 : 0);
+  return [...lista].sort((a, b) => acompanhada(a) - acompanhada(b));
+}
+
 // "Mandar 30% do lixo..." -> "mandar 30% do lixo...", para caber no meio da frase "Meta: ...".
 const minuscula = (texto: string) => texto.charAt(0).toLowerCase() + texto.slice(1);
 
@@ -128,6 +136,20 @@ export default function Diagnostico() {
   const [criadas, setCriadas] = useState<Record<number, string>>({});
   const [enviando, setEnviando] = useState('');
   const [erro, setErro] = useState({ titulo: '', mensagem: '' });
+  // Indicadores que já têm meta no trimestre atual (GET /metas, o mesmo da tela Metas).
+  const [comMeta, setComMeta] = useState<Set<number>>(new Set());
+
+  // Ao abrir o resultado, busca as metas do trimestre. Se falhar, segue sem essa informação:
+  // o backend continua recusando meta repetida, com mensagem clara.
+  useEffect(() => {
+    if (etapa !== 3) return;
+    api<Meta[]>('/metas')
+      .then((metas) => setComMeta(new Set(metas.map((m) => m.indicador_id))))
+      .catch(() => {});
+  }, [etapa]);
+
+  // Meta que já existia antes desta visita (as criadas agora mostram "Meta criada ✓" no próprio botão).
+  const emAcompanhamento = (indicadorId: number) => comMeta.has(indicadorId) && !criadas[indicadorId];
   const tituloEtapa = useRef<HTMLHeadingElement>(null);
 
   // A cada troca de etapa: volta ao topo e leva o foco ao título (o leitor de tela anuncia a etapa nova).
@@ -354,7 +376,7 @@ export default function Diagnostico() {
             <h2 id="titulo-prioridades">O que fazer primeiro</h2>
             {r.recomendacoes.length === 0 && <Vazio>Nenhuma recomendação: todas as práticas estão em dia.</Vazio>}
             <ol className="lista-prioridades">
-              {r.recomendacoes.map((rec, i) => (
+              {ordenarDisponiveisPrimeiro(r.recomendacoes, emAcompanhamento).map((rec, i) => (
                 <li key={rec.titulo} className="cartao cartao-prioridade"
                   style={{ borderLeftColor: PILARES[rec.pilar].cor, animationDelay: `${i * 60}ms` }}
                 >
@@ -389,7 +411,12 @@ export default function Diagnostico() {
                       </Link>
                     </div>
                   )}
-                  {rec.metaSugerida && podeEditar && (
+                  {rec.metaSugerida && emAcompanhamento(rec.metaSugerida.indicadorId) && (
+                    <p className="mensagem-sucesso">
+                      Já em acompanhamento ✓ <Link to="/painel">Ver no painel</Link>
+                    </p>
+                  )}
+                  {rec.metaSugerida && !emAcompanhamento(rec.metaSugerida.indicadorId) && podeEditar && (
                     <BotaoMeta
                       titulo={rec.titulo}
                       meta={rec.metaSugerida}

@@ -137,26 +137,21 @@ export function calcularDiagnostico(dados: DadosDiagnostico): ResultadoDiagnosti
       porque: 'Papelão, plástico e lata separados podem ser vendidos ou doados, em vez de ir para o lixão.',
       metaSugerida: meta(RES_02, 'Mandar 30% do lixo para reciclagem', 0, 30, '%'),
     },
+    // Energia limpa e redução de consumo viram UMA recomendação: as duas medem o mesmo indicador (ENE-01),
+    // e o sistema aceita uma meta por indicador no trimestre.
     {
-      falta: !dados.usaEnergiaRenovavel,
+      falta: !dados.usaEnergiaRenovavel || (energia > 0 && reducao < 10),
       pilar: 'E',
-      titulo: 'Usar energia limpa',
-      porque: 'Placa solar no telhado diminui a conta de luz e a energia que vem da rede.',
-      metaSugerida: metaEnergia('Comprar 20% menos energia da rede', energia, 0.8),
+      titulo: 'Gastar menos energia da rede',
+      porque: 'Desligar forno e freezer vazios, trocar lâmpadas por LED e, se der, pôr placa solar baixam a conta de luz.',
+      metaSugerida: metaEnergia('Reduzir consumo de energia em 10%', energia, 0.9),
     },
     {
       falta: !dados.medeConsumoMensal,
       pilar: 'E',
       titulo: 'Anotar a conta de luz todo mês',
       porque: 'Quem acompanha o gasto mês a mês percebe logo quando algum aparelho está gastando demais.',
-      metaSugerida: metaEnergia('Gastar 5% menos energia acompanhando a conta', energia, 0.95),
-    },
-    {
-      falta: energia > 0 && reducao < 10,
-      pilar: 'E',
-      titulo: 'Reduzir consumo de energia em 10%',
-      porque: 'Desligar forno e freezer vazios e trocar lâmpadas por LED já faz diferença na conta.',
-      metaSugerida: metaEnergia('Reduzir consumo de energia em 10%', energia, 0.9),
+      metaSugerida: null, // é um hábito, não um número: vira ação registrada
     },
     {
       falta: !dados.temTreinamentoEquipe,

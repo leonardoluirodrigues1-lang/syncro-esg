@@ -3,6 +3,10 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { calcularDiagnostico, DADOS_VAZIOS, EXEMPLO_PADARIA } from '../src/diagnostico/calculoDiagnostico.ts';
 
+const ENERGIA = 'Gastar menos energia da rede';
+// Base dos testes do simulador: 1.800 kWh/mês, 8 pessoas, tarifa padrão de R$ 0,80.
+const PADARIA_1800 = { ...DADOS_VAZIOS, energiaKwhMes: 1800, funcionarios: 8 };
+
 const TUDO_SIM = {
   ...DADOS_VAZIOS,
   energiaKwhMes: 1000,
@@ -22,7 +26,7 @@ test('tudo "não": notas zero e no máximo 5 recomendações, a partir do Ambien
   assert.deepEqual(r.scores, { ambiental: 0, social: 0, governanca: 0, geral: 0 });
   assert.equal(r.recomendacoes.length, 5);
   assert.equal(r.recomendacoes[0].pilar, 'E');
-  assert.ok(r.recomendacoes.some((x) => x.titulo === 'Reduzir consumo de energia em 10%'));
+  assert.ok(r.recomendacoes.some((x) => x.titulo === ENERGIA));
 });
 
 test('tudo "sim" com plano de 10%: notas 100 e nenhuma recomendação', () => {
@@ -47,7 +51,7 @@ test('tudo "sim" sem plano: Ambiental 75 e só a recomendação de energia', () 
 });
 
 test('simulador 0%: nada evitado nem economizado', () => {
-  const r = calcularDiagnostico(EXEMPLO_PADARIA);
+  const r = calcularDiagnostico(PADARIA_1800);
   assert.equal(r.energiaReduzidaKwh, 0);
   assert.equal(r.co2EvitadoKgAno, 0);
   assert.equal(r.economiaReaisAno, 0);
@@ -57,21 +61,26 @@ test('simulador 0%: nada evitado nem economizado', () => {
 });
 
 test('simulador 20%: energia, CO2 e R$ reduzidos e +25 no Ambiental', () => {
-  const antes = calcularDiagnostico(EXEMPLO_PADARIA);
-  const r = calcularDiagnostico({ ...EXEMPLO_PADARIA, reducaoEnergiaPercent: 20 });
+  const antes = calcularDiagnostico(PADARIA_1800);
+  const r = calcularDiagnostico({ ...PADARIA_1800, reducaoEnergiaPercent: 20 });
   assert.equal(r.energiaReduzidaKwh, 360);
   assert.ok(Math.abs(r.co2EvitadoKgAno - 199.584) < 1e-9); // 360 x 0,0462 x 12
   assert.ok(Math.abs(r.economiaReaisAno - 3456) < 1e-9); // 360 x 0,80 x 12
   assert.equal(r.scores.ambiental, antes.scores.ambiental + 25);
-  assert.ok(!r.recomendacoes.some((x) => x.titulo === 'Reduzir consumo de energia em 10%'));
 });
 
-test('energia 0: sem CO2, sem recomendação de redução e sem meta de energia', () => {
+test('energia 0: sem CO2 e sem meta de energia (não há base para reduzir)', () => {
   const r = calcularDiagnostico({ ...DADOS_VAZIOS, reducaoEnergiaPercent: 20 });
   assert.equal(r.co2KgAno, 0);
   assert.equal(r.economiaReaisAno, 0);
-  assert.ok(!r.recomendacoes.some((x) => x.titulo === 'Reduzir consumo de energia em 10%'));
   for (const x of r.recomendacoes) assert.notEqual(x.metaSugerida?.indicadorId, 1);
+});
+
+test('energia: uma recomendação só, e nenhuma com energia limpa e plano de 10%', () => {
+  const r = calcularDiagnostico({ ...DADOS_VAZIOS, energiaKwhMes: 1000 });
+  assert.equal(r.recomendacoes.filter((x) => x.metaSugerida?.indicadorId === 1).length, 1);
+  const feito = calcularDiagnostico({ ...TUDO_SIM, reducaoEnergiaPercent: 10 });
+  assert.ok(!feito.recomendacoes.some((x) => x.titulo === ENERGIA));
 });
 
 test('exemplo da padaria: recomendações do pilar mais fraco primeiro', () => {
@@ -80,6 +89,6 @@ test('exemplo da padaria: recomendações do pilar mais fraco primeiro', () => {
   assert.deepEqual(r.scores, { ambiental: 25, social: 33, governanca: 66, geral: 41 });
   assert.deepEqual(
     r.recomendacoes.map((x) => x.pilar),
-    ['E', 'E', 'E', 'S', 'S'],
+    ['E', 'E', 'S', 'S', 'G'],
   );
 });
