@@ -10,6 +10,7 @@ import {
   calcularDiagnostico,
   DADOS_VAZIOS,
   EXEMPLO_PADARIA,
+  fraseResumo,
   type DadosDiagnostico,
   type MetaSugerida,
   type Recomendacao,
@@ -93,28 +94,6 @@ const ETAPAS = ['Sua empresa', 'Práticas', 'Resultado'];
 
 // Começa com a energia vazia (NaN) para o campo não aparecer com um "0" que atrapalha a digitação.
 const INICIO: DadosDiagnostico = { ...DADOS_VAZIOS, energiaKwhMes: NaN };
-
-const NOME_COM_ARTIGO: Record<'E' | 'S' | 'G', string> = { E: 'no Ambiental', S: 'no Social', G: 'na Governança' };
-
-// Frase do topo do resultado: o pilar mais forte e o que mais precisa de atenção.
-function fraseResumo(scores: { ambiental: number; social: number; governanca: number }) {
-  const notas = [
-    { pilar: 'E' as const, nota: scores.ambiental },
-    { pilar: 'S' as const, nota: scores.social },
-    { pilar: 'G' as const, nota: scores.governanca },
-  ].sort((a, b) => b.nota - a.nota);
-  const melhor = notas[0];
-  const pior = notas[2];
-  if (melhor.nota === pior.nota) {
-    return melhor.nota >= 67
-      ? 'Sua empresa vai bem nos três pilares.'
-      : 'Os três pilares estão no mesmo nível: comece pelas prioridades abaixo.';
-  }
-  if (melhor.nota < 50) {
-    return `Sua empresa está começando: o ponto mais forte está ${NOME_COM_ARTIGO[melhor.pilar]}, e o que mais pede atenção está ${NOME_COM_ARTIGO[pior.pilar]}.`;
-  }
-  return `Sua empresa vai bem ${NOME_COM_ARTIGO[melhor.pilar]} e precisa de atenção ${NOME_COM_ARTIGO[pior.pilar]}.`;
-}
 
 // Recomendações que ainda podem virar meta vêm antes das que já estão em acompanhamento (sort estável).
 function ordenarDisponiveisPrimeiro(lista: Recomendacao[], emAcompanhamento: (indicadorId: number) => boolean) {

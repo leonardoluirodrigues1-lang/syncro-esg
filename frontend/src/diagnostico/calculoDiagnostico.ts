@@ -219,3 +219,33 @@ export function calcularDiagnostico(dados: DadosDiagnostico): ResultadoDiagnosti
     recomendacoes,
   };
 }
+
+const NOME_COM_ARTIGO: Record<Pilar, string> = { E: 'no Ambiental', S: 'no Social', G: 'na Governança' };
+
+// Frase do topo do resultado: onde a empresa vai bem e onde precisa de atenção.
+// Pilares empatados entram juntos ("no Social e na Governança").
+export function fraseResumo(scores: { ambiental: number; social: number; governanca: number }) {
+  const notas: { pilar: Pilar; nota: number }[] = [
+    { pilar: 'E', nota: scores.ambiental },
+    { pilar: 'S', nota: scores.social },
+    { pilar: 'G', nota: scores.governanca },
+  ];
+  const maior = Math.max(...notas.map((n) => n.nota));
+  const menor = Math.min(...notas.map((n) => n.nota));
+  const nomes = (nota: number) =>
+    notas
+      .filter((n) => n.nota === nota)
+      .map((n) => NOME_COM_ARTIGO[n.pilar])
+      .join(' e ');
+
+  if (maior === 0) return 'Sua empresa está começando do zero — as prioridades abaixo são o primeiro passo.';
+  if (maior === menor) {
+    if (maior === 100) return 'Sua empresa já faz todas as práticas do diagnóstico. Agora é acompanhar no painel.';
+    if (maior >= 67) return 'Sua empresa vai bem nos três pilares. As prioridades abaixo completam o que falta.';
+    return 'Os três pilares estão no mesmo ponto: siga as prioridades abaixo, na ordem.';
+  }
+  if (maior < 50) {
+    return `Sua empresa está começando: o ponto mais forte está ${nomes(maior)}, e o que mais pede atenção está ${nomes(menor)}.`;
+  }
+  return `Sua empresa vai bem ${nomes(maior)}, mas precisa de atenção ${nomes(menor)}.`;
+}

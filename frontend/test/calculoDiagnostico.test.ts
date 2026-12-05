@@ -1,7 +1,7 @@
 // Testes do cálculo do Diagnóstico Rápido. Rodar: npm test (Node 24 lê TypeScript direto).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { calcularDiagnostico, DADOS_VAZIOS, EXEMPLO_PADARIA } from '../src/diagnostico/calculoDiagnostico.ts';
+import { calcularDiagnostico, DADOS_VAZIOS, EXEMPLO_PADARIA, fraseResumo } from '../src/diagnostico/calculoDiagnostico.ts';
 
 const ENERGIA = 'Gastar menos energia da rede';
 // Base dos testes do simulador: 1.800 kWh/mês, 8 pessoas, tarifa padrão de R$ 0,80.
@@ -92,4 +92,13 @@ test('exemplo da padaria (empresa demo): notas e o que falta fazer', () => {
     ['Gastar menos energia da rede', 'Cuidar do bem-estar da equipe', 'Mostrar os resultados uma vez por ano'],
   );
   assert.equal(r.recomendacoes[0].metaSugerida?.valorAlvo, 3730); // 4.144 x 0,9, arredondado
+});
+
+test('frase-resumo: do zero, empates e pilares empatados no topo', () => {
+  const frase = (ambiental: number, social: number, governanca: number) => fraseResumo({ ambiental, social, governanca });
+  assert.equal(frase(0, 0, 0), 'Sua empresa está começando do zero — as prioridades abaixo são o primeiro passo.');
+  assert.match(frase(100, 100, 100), /todas as práticas/);
+  assert.match(frase(33, 33, 33), /mesmo ponto/);
+  assert.equal(frase(50, 67, 67), 'Sua empresa vai bem no Social e na Governança, mas precisa de atenção no Ambiental.');
+  assert.match(frase(25, 0, 34), /^Sua empresa está começando: o ponto mais forte está na Governança/);
 });
