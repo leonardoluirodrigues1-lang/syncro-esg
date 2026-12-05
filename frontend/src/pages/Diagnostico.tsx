@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState, type ChangeEvent } from 'react';
+import { Link, useOutletContext } from 'react-router-dom';
+import { api } from '../api';
 import Barra from '../components/Barra';
 import CabecalhoPagina from '../components/CabecalhoPagina';
 import Folhas from '../components/Folhas';
@@ -8,8 +10,10 @@ import {
   DADOS_VAZIOS,
   EXEMPLO_PADARIA,
   type DadosDiagnostico,
+  type MetaSugerida,
 } from '../diagnostico/calculoDiagnostico';
 import { formatarValor, PILARES } from '../formatos';
+import type { ContextoLayout } from '../components/Layout';
 
 type Pratica = { campo: keyof DadosDiagnostico; pergunta: string; ajuda: string };
 
@@ -70,9 +74,68 @@ function NumeroSuave({ valor, formatar }: { valor: number; formatar: (n: number)
 
 const inteiro = (n: number) => String(Math.round(n));
 
+// "Transformar em meta" de uma recomendação, com o resultado logo abaixo (sucesso ou erro da API).
+function BotaoMeta(props: {
+  titulo: string;
+  meta: MetaSugerida;
+  criadaPor: string | undefined; // título da recomendação que já criou meta neste indicador
+  enviando: boolean;
+  erro: string;
+  aoCriar: (titulo: string, meta: MetaSugerida) => void;
+}) {
+  const { titulo, meta, criadaPor, enviando, erro, aoCriar } = props;
+  const criadaAqui = criadaPor === titulo;
+  return (
+    <div className="botao-meta">
+      <button
+        type="button"
+        className="botao botao-secundario"
+        disabled={!!criadaPor || enviando}
+        onClick={() => aoCriar(titulo, meta)}
+      >
+        {criadaAqui ? 'Meta criada ✓' : criadaPor ? 'Já há meta deste indicador' : enviando ? 'Criando…' : 'Transformar em meta'}
+      </button>
+      {criadaAqui && (
+        <p className="mensagem-sucesso" role="status">
+          Meta criada no trimestre atual. <Link to="/painel">Ver no painel</Link>
+        </p>
+      )}
+      {erro && (
+        <p className="mensagem-erro" role="alert">
+          {erro}
+        </p>
+      )}
+    </div>
+  );
+}
+
 export default function Diagnostico() {
   const [dados, setDados] = useState<DadosDiagnostico>(EXEMPLO_PADARIA);
   const r = calcularDiagnostico(dados); // recalcula a cada alteração: não há botão "calcular"
+  const { podeEditar } = useOutletContext<ContextoLayout>();
+  // Metas criadas nesta visita: indicador -> título da recomendação que criou.
+  // O backend aceita uma meta por indicador no trimestre, então o indicador é a chave.
+  const [criadas, setCriadas] = useState<Record<number, string>>({});
+  const [enviando, setEnviando] = useState('');
+  const [erro, setErro] = useState({ titulo: '', mensagem: '' });
+
+  // Usa o POST /metas que a tela Metas já usa: sem periodoId, a meta vale para o trimestre atual
+  // (empresa e usuário vêm do token). O backend não tem título nem prazo: o prazo é o fim do trimestre.
+  async function criarMeta(titulo: string, meta: MetaSugerida) {
+    setEnviando(titulo);
+    setErro({ titulo: '', mensagem: '' });
+    try {
+      await api('/metas', {
+        metodo: 'POST',
+        corpo: { indicadorId: meta.indicadorId, valorBase: meta.valorBase, valorAlvo: meta.valorAlvo },
+      });
+      setCriadas((c) => ({ ...c, [meta.indicadorId]: titulo }));
+    } catch (e) {
+      setErro({ titulo, mensagem: (e as Error).message });
+    } finally {
+      setEnviando('');
+    }
+  }
 
   function alterar<C extends keyof DadosDiagnostico>(campo: C, valor: DadosDiagnostico[C]) {
     setDados((d) => ({ ...d, [campo]: valor }));
@@ -241,8 +304,18 @@ export default function Diagnostico() {
                   {rec.metaSugerida && (
                     <p className="dica-campo">
                       Meta sugerida: {rec.metaSugerida.titulo} ({formatarValor(rec.metaSugerida.valorBase)} →{' '}
-                      {formatarValor(rec.metaSugerida.valorAlvo)} {rec.metaSugerida.unidade})
+                      {formatarValor(rec.metaSugerida.valorAlvo)} {rec.metaSugerida.unidade}, até o fim do trimestre)
                     </p>
+                  )}
+                  {rec.metaSugerida && podeEditar && (
+                    <BotaoMeta
+                      titulo={rec.titulo}
+                      meta={rec.metaSugerida}
+                      criadaPor={criadas[rec.metaSugerida.indicadorId]}
+                      enviando={enviando === rec.titulo}
+                      erro={erro.titulo === rec.titulo ? erro.mensagem : ''}
+                      aoCriar={criarMeta}
+                    />
                   )}
                 </li>
               ))}

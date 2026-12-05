@@ -1467,3 +1467,11 @@ select:disabled {
     transition: none;
   }
 }
+
+.botao-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 8px;
+}
