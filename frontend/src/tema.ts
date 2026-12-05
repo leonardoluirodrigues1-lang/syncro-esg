@@ -24,6 +24,9 @@ export function aplicarTema(tema = lerTema()) {
 }
 
 export function salvarTema(tema: Tema) {
+  // Classe só durante a troca: as cores mudam em 200 ms (animacoes.css) em vez de piscar.
+  document.documentElement.classList.add('trocando-tema');
+  setTimeout(() => document.documentElement.classList.remove('trocando-tema'), 300);
   try {
     localStorage.setItem(CHAVE_TEMA, tema);
   } catch {

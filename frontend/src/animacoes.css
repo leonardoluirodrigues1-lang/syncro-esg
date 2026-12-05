@@ -1,0 +1,166 @@
+/* ===== Animações do app: todas aqui, só CSS =====
+   Regras: curtas (até 0,6 s), nunca em loop e nunca escondem o conteúdo depois de terminar
+   (fill-mode "backwards" só vale antes de começar). No fim do arquivo, prefers-reduced-motion desliga tudo. */
+
+:root {
+  --duracao-rapida: 150ms; /* hover, clique */
+  --duracao-media: 250ms; /* entrada de tela e de passo */
+  --duracao-lenta: 600ms; /* barras enchendo */
+  --suavizar: ease-out;
+}
+
+@keyframes subir {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@keyframes vir-da-direita {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+}
+
+@keyframes vir-da-esquerda {
+  from {
+    opacity: 0;
+    transform: translateX(-24px);
+  }
+}
+
+/* Só o "from": a barra anima de 0 até a largura que o componente já definiu. */
+@keyframes encher {
+  from {
+    width: 0;
+  }
+}
+
+@keyframes confirmar {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+}
+
+@keyframes abrir-detalhes {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+/* Troca de tela no app (Layout.tsx muda a key do bloco a cada endereço). */
+.entrada-pagina {
+  animation: subir var(--duracao-media) var(--suavizar) backwards;
+}
+
+/* Passos do Diagnóstico: desliza para o lado em que a pessoa está indo. */
+.troca-passo.passo-avanca {
+  animation: vir-da-direita var(--duracao-media) var(--suavizar) backwards;
+}
+
+.troca-passo.passo-volta {
+  animation: vir-da-esquerda var(--duracao-media) var(--suavizar) backwards;
+}
+
+/* Barra de progresso do Diagnóstico: a linha de baixo muda de cor suavemente. */
+.passos-diagnostico li,
+.passo-numero {
+  transition:
+    border-color var(--duracao-media) var(--suavizar),
+    background-color var(--duracao-media) var(--suavizar),
+    color var(--duracao-media) var(--suavizar);
+}
+
+/* Barras (scores e metas): enchem ao abrir a tela e deslizam quando o valor muda (simulador). */
+.barra-preenchida {
+  animation: encher var(--duracao-lenta) var(--suavizar) backwards;
+  transition: width 400ms var(--suavizar);
+}
+
+/* Cartões de prioridade: entram em sequência; o atraso de 60 ms por cartão vem do Diagnostico.tsx. */
+.cartao-prioridade {
+  animation: subir var(--duracao-media) var(--suavizar) backwards;
+}
+
+/* Botões: leve elevação no hover/foco e um "aperto" no clique. */
+.botao,
+.sim-nao button {
+  transition:
+    transform var(--duracao-rapida) var(--suavizar),
+    box-shadow var(--duracao-rapida) var(--suavizar),
+    background-color var(--duracao-rapida) var(--suavizar);
+}
+
+.botao:not(:disabled):hover,
+.botao:not(:disabled):focus-visible,
+.sim-nao button:hover,
+.sim-nao button:focus-visible {
+  transform: translateY(-1px);
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.12);
+}
+
+.botao:not(:disabled):active,
+.sim-nao button:active {
+  transform: translateY(0) scale(0.97);
+  box-shadow: none;
+}
+
+/* "Ver detalhes": a altura anima onde o navegador permite (interpolate-size, Chrome 131+);
+   nos outros, abre na hora. O conteúdo sempre aparece com um fade curto. */
+:root {
+  interpolate-size: allow-keywords;
+}
+
+.recolhivel::details-content {
+  height: 0;
+  overflow: clip;
+  transition:
+    height var(--duracao-media) var(--suavizar),
+    content-visibility var(--duracao-media) allow-discrete;
+}
+
+.recolhivel[open]::details-content {
+  height: auto;
+}
+
+.recolhivel[open] > :not(summary) {
+  animation: abrir-detalhes var(--duracao-media) var(--suavizar) backwards;
+}
+
+/* "Meta criada ✓": o aviso aparece com um pequeno destaque. */
+.botao-meta .mensagem-sucesso {
+  animation: confirmar var(--duracao-media) var(--suavizar) backwards;
+}
+
+/* Troca de tema: tema.ts põe a classe por 300 ms, só durante a troca (fora disso não há transição de cor). */
+.trocando-tema,
+.trocando-tema * {
+  transition:
+    background-color 200ms var(--suavizar),
+    color 200ms var(--suavizar),
+    border-color 200ms var(--suavizar) !important;
+}
+
+/* OBRIGATÓRIO: quem pediu menos movimento no sistema vê tudo pronto, sem deslocar nada. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after,
+  .trocando-tema,
+  .trocando-tema * {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .botao:hover,
+  .botao:focus-visible,
+  .botao:active,
+  .sim-nao button:hover,
+  .sim-nao button:focus-visible,
+  .sim-nao button:active {
+    transform: none;
+  }
+}

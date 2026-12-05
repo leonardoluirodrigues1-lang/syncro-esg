@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { NavLink, Outlet } from 'react-router-dom';
+import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import { api, sair } from '../api';
 import { FolhaMarca } from './Folhas';
 import SenhaProvisoria from './SenhaProvisoria';
@@ -19,6 +19,7 @@ export interface ContextoLayout {
 
 export default function Layout() {
   const [perfil, setPerfil] = useState<Perfil | null>(null);
+  const { pathname } = useLocation();
 
   useEffect(() => {
     api<Perfil>('/auth/perfil').then(setPerfil).catch(() => setPerfil(null));
@@ -63,17 +64,20 @@ export default function Layout() {
         {perfil?.trocar_senha ? (
           <SenhaProvisoria aoTrocar={() => setPerfil({ ...perfil, trocar_senha: false })} />
         ) : (
-          <Outlet
-            context={
-              {
-                aoRenomearEmpresa: (nome) => setPerfil((p) => (p ? { ...p, empresa: nome } : p)),
-                demo: perfil?.email === EMAIL_DEMO,
-                papel: perfil?.papel,
-                // Enquanto o perfil carrega, mostra os botões (o caso comum); o backend barra de qualquer jeito.
-                podeEditar: perfil?.papel !== 'visualizador',
-              } satisfies ContextoLayout
-            }
-          />
+          // A key muda a cada tela: o React recria o bloco e a animação de entrada (animacoes.css) roda de novo.
+          <div key={pathname} className="entrada-pagina">
+            <Outlet
+              context={
+                {
+                  aoRenomearEmpresa: (nome) => setPerfil((p) => (p ? { ...p, empresa: nome } : p)),
+                  demo: perfil?.email === EMAIL_DEMO,
+                  papel: perfil?.papel,
+                  // Enquanto o perfil carrega, mostra os botões (o caso comum); o backend barra de qualquer jeito.
+                  podeEditar: perfil?.papel !== 'visualizador',
+                } satisfies ContextoLayout
+              }
+            />
+          </div>
         )}
       </main>
     </div>

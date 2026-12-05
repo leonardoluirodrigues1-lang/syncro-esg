@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ChangeEvent } from 'react';
 import { Link, useOutletContext } from 'react-router-dom';
 import { api } from '../api';
 import Barra from '../components/Barra';
+import NumeroSuave from '../components/NumeroSuave';
 import CabecalhoPagina from '../components/CabecalhoPagina';
 import Folhas from '../components/Folhas';
 import Vazio from '../components/Vazio';
@@ -46,31 +47,6 @@ const PERGUNTAS: { pilar: 'E' | 'S' | 'G'; praticas: Pratica[] }[] = [
 ];
 
 const reais = (valor: number) => valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 });
-
-// Número que desliza até o novo valor em 0,4 s (sem animação para quem pediu menos movimento no sistema).
-function NumeroSuave({ valor, formatar }: { valor: number; formatar: (n: number) => string }) {
-  const [mostrado, setMostrado] = useState(valor);
-  const atual = useRef(valor);
-  useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      atual.current = valor;
-      setMostrado(valor);
-      return;
-    }
-    const inicio = atual.current;
-    const t0 = performance.now();
-    let quadro = 0;
-    const passo = (agora: number) => {
-      const fracao = Math.min(1, (agora - t0) / 400);
-      atual.current = inicio + (valor - inicio) * fracao;
-      setMostrado(atual.current);
-      if (fracao < 1) quadro = requestAnimationFrame(passo);
-    };
-    quadro = requestAnimationFrame(passo);
-    return () => cancelAnimationFrame(quadro);
-  }, [valor]);
-  return <>{formatar(mostrado)}</>;
-}
 
 const inteiro = (n: number) => String(Math.round(n));
 
@@ -143,6 +119,7 @@ const minuscula = (texto: string) => texto.charAt(0).toLowerCase() + texto.slice
 
 export default function Diagnostico() {
   const [etapa, setEtapa] = useState(0);
+  const [direcao, setDirecao] = useState<'avanca' | 'volta'>('avanca'); // define o lado do deslize entre passos
   const [dados, setDados] = useState<DadosDiagnostico>(INICIO);
   const r = calcularDiagnostico(dados); // recalcula a cada alteração: não há botão "calcular"
   const { podeEditar } = useOutletContext<ContextoLayout>();
@@ -187,14 +164,19 @@ export default function Diagnostico() {
     onChange: (e: ChangeEvent<HTMLInputElement>) => alterar(campo, e.target.valueAsNumber),
   });
 
+  function irPara(nova: number) {
+    setDirecao(nova > etapa ? 'avanca' : 'volta');
+    setEtapa(nova);
+  }
+
   function usarExemplo() {
     setDados(EXEMPLO_PADARIA);
-    setEtapa(3);
+    irPara(3);
   }
 
   function refazer() {
     setDados(INICIO);
-    setEtapa(1);
+    irPara(1);
   }
 
   const pilares = [
@@ -220,7 +202,7 @@ export default function Diagnostico() {
           </h1>
           <p className="texto-suave">Responda algumas perguntas simples e veja o que fazer primeiro.</p>
           <div className="botoes">
-            <button type="button" className="botao botao-grande" onClick={() => setEtapa(1)}>
+            <button type="button" className="botao botao-grande" onClick={() => irPara(1)}>
               Começar
             </button>
             <button type="button" className="botao botao-secundario botao-grande" onClick={usarExemplo}>
@@ -253,12 +235,13 @@ export default function Diagnostico() {
         ))}
       </ol>
 
+      <div key={etapa} className={`troca-passo passo-${direcao}`}>
       {etapa === 1 && (
         <form
           className="cartao formulario etapa-diagnostico campos-grandes"
           onSubmit={(e) => {
             e.preventDefault();
-            setEtapa(2);
+            irPara(2);
           }}
         >
           <h2 ref={tituloEtapa} tabIndex={-1}>
@@ -280,7 +263,7 @@ export default function Diagnostico() {
             <span className="dica-campo">Já deixamos R$ 0,80, a média. Se souber o seu, troque.</span>
           </label>
           <div className="botoes navegacao-etapas">
-            <button type="button" className="botao botao-secundario" onClick={() => setEtapa(0)}>
+            <button type="button" className="botao botao-secundario" onClick={() => irPara(0)}>
               Voltar
             </button>
             <button type="submit" className="botao">
@@ -295,7 +278,7 @@ export default function Diagnostico() {
           className="cartao formulario etapa-diagnostico"
           onSubmit={(e) => {
             e.preventDefault();
-            setEtapa(3);
+            irPara(3);
           }}
         >
           <h2 ref={tituloEtapa} tabIndex={-1}>
@@ -327,7 +310,7 @@ export default function Diagnostico() {
             </fieldset>
           ))}
           <div className="botoes navegacao-etapas">
-            <button type="button" className="botao botao-secundario" onClick={() => setEtapa(1)}>
+            <button type="button" className="botao botao-secundario" onClick={() => irPara(1)}>
               Voltar
             </button>
             <button type="submit" className="botao">
@@ -369,7 +352,9 @@ export default function Diagnostico() {
             {r.recomendacoes.length === 0 && <Vazio>Nenhuma recomendação: todas as práticas estão em dia.</Vazio>}
             <ol className="lista-prioridades">
               {r.recomendacoes.map((rec, i) => (
-                <li key={rec.titulo} className="cartao cartao-prioridade" style={{ borderLeftColor: PILARES[rec.pilar].cor }}>
+                <li key={rec.titulo} className="cartao cartao-prioridade"
+                  style={{ borderLeftColor: PILARES[rec.pilar].cor, animationDelay: `${i * 60}ms` }}
+                >
                   <div className="prioridade-topo">
                     <span className="prioridade-numero">Prioridade {i + 1}</span>
                     <span className="etiqueta-pilar" style={{ color: PILARES[rec.pilar].texto, borderColor: PILARES[rec.pilar].cor }}>
@@ -482,7 +467,7 @@ export default function Diagnostico() {
           </section>
 
           <div className="botoes navegacao-etapas">
-            <button type="button" className="botao botao-secundario" onClick={() => setEtapa(2)}>
+            <button type="button" className="botao botao-secundario" onClick={() => irPara(2)}>
               Voltar
             </button>
             <button type="button" className="botao-link" onClick={refazer}>
@@ -491,6 +476,8 @@ export default function Diagnostico() {
           </div>
         </div>
       )}
+
+      </div>
 
       {rodape}
     </>

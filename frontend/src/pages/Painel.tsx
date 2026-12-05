@@ -7,12 +7,14 @@ import Barra, { LegendaHoje } from '../components/Barra';
 import SeletorPeriodo from '../components/SeletorPeriodo';
 import CabecalhoPagina from '../components/CabecalhoPagina';
 import Folhas from '../components/Folhas';
+import NumeroSuave from '../components/NumeroSuave';
 import PrimeirosPassos from '../components/PrimeirosPassos';
 import Vazio from '../components/Vazio';
 import SeloStatus from '../components/SeloStatus';
 import { emAndamento, formatarValor, PILARES } from '../formatos';
 import type { DadosPainel, Meta } from '../tipos';
 
+const inteiro = (n: number) => String(Math.round(n));
 const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
 const DESCRICAO =
   'Resumo do desempenho ESG da empresa no trimestre: notas, metas e emissões. Escolha o trimestre ao lado para comparar.';
@@ -128,7 +130,9 @@ export default function Painel() {
         <div className="cartao cartao-score-geral">
           <Folhas lugar="score" tom="claro" />
           <span className="rotulo">Score ESG geral</span>
-          <strong className="score-grande">{scores.geral}</strong>
+          <strong className="score-grande">
+            <NumeroSuave valor={scores.geral} formatar={inteiro} />
+          </strong>
           {anterior && <span className="texto-suave">{textoVariacao(scores.geral, anterior.geral, nomeAnterior)}</span>}
           <Link className="link-discreto" to="/relatorio#como-calculamos">
             Como calculamos
@@ -139,7 +143,9 @@ export default function Painel() {
             <span className="rotulo" style={{ color: p.texto }}>
               {p.nome}
             </span>
-            <strong className="score-medio">{p.score}</strong>
+            <strong className="score-medio">
+              <NumeroSuave valor={p.score} formatar={inteiro} />
+            </strong>
             <Barra fracao={p.score / 100} cor={p.cor} />
           </div>
         ))}
