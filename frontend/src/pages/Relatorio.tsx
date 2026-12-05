@@ -63,6 +63,47 @@ function LinkPublico({ dados, aoMudar }: { dados: DadosRelatorio; aoMudar: (toke
   );
 }
 
+const DESCRICAO =
+  'Resumo do trimestre pronto para apresentar ou enviar. Confira os números e clique em Baixar PDF para salvar.';
+
+// Enquanto o relatório carrega: blocos cinza no formato do documento (cabeçalho, pilares e tabela), sem animação.
+function EsqueletoRelatorio() {
+  const bloco = (classe: string) => <span className={`esqueleto ${classe}`} />;
+  return (
+    <>
+      <CabecalhoPagina titulo="Relatório" descricao={DESCRICAO} classe="nao-imprimir" />
+      <div aria-busy="true">
+        <p className="visualmente-oculto" role="status">
+          Carregando o relatório...
+        </p>
+        <article className="cartao relatorio" aria-hidden="true">
+          <header className="relatorio-cabecalho">
+            <div className="coluna" style={{ flex: 1 }}>
+              {bloco('esqueleto-titulo')}
+              {bloco('esqueleto-linha curta')}
+            </div>
+            {bloco('esqueleto-numero')}
+          </header>
+          <section className="relatorio-pilares">
+            {[0, 1, 2].map((i) => (
+              <div key={i}>
+                {bloco('esqueleto-rotulo')}
+                {bloco('esqueleto-numero')}
+              </div>
+            ))}
+          </section>
+          <div className="coluna">
+            {bloco('esqueleto-titulo')}
+            {[0, 1, 2, 3, 4].map((i) => (
+              <span key={i} className="esqueleto esqueleto-linha" />
+            ))}
+          </div>
+        </article>
+      </div>
+    </>
+  );
+}
+
 export default function Relatorio() {
   const [periodos, setPeriodos] = useState<Periodo[]>([]);
   const [periodoId, setPeriodoId] = useState(''); // vazio = trimestre atual
@@ -87,11 +128,11 @@ export default function Relatorio() {
   }, [periodoId]);
 
   if (erro) return <p className="mensagem-erro">{erro}</p>;
-  if (!dados) return <p className="texto-suave">Carregando...</p>;
+  if (!dados) return <EsqueletoRelatorio />;
 
   return (
     <>
-      <CabecalhoPagina titulo="Relatório" descricao="Resumo do trimestre pronto para apresentar ou enviar. Confira os números e clique em Baixar PDF para salvar." classe="nao-imprimir">
+      <CabecalhoPagina titulo="Relatório" descricao={DESCRICAO} classe="nao-imprimir">
         <div className="botoes">
           <SeletorPeriodo periodos={periodos} valor={dados.periodo.id} aoMudar={setPeriodoId} />
           {/* O navegador gera o PDF pela opção "Salvar como PDF" da impressão. */}
