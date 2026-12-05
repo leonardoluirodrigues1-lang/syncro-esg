@@ -400,7 +400,7 @@ export default function Diagnostico() {
                     </p>
                   ) : (
                     // Sem indicador no catálogo: vira um lançamento em Registrar ações, com a descrição já escrita.
-                    <p className="meta-destaque">Prática de gestão: registre como ação quando implementar.</p>
+                    <p className="meta-destaque">Prática: registre como ação quando implementar.</p>
                   )}
                   {!rec.metaSugerida && podeEditar && (
                     <div className="botao-meta">
