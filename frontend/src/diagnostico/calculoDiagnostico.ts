@@ -56,20 +56,23 @@ export interface ResultadoDiagnostico {
   recomendacoes: Recomendacao[];
 }
 
+// Mesmos dados da empresa demo, a Padaria Estrela (backend/scripts/seed-demo.mjs): 4.144 kWh/mês,
+// 45% do lixo reciclado (RES-02), treinamento (SOC-01), doação de pães (SOC-04), política publicada (GOV-01)
+// e consumo lançado todo mês. Sem registro no sistema: energia limpa, benefícios e relatório anual.
 export const EXEMPLO_PADARIA: DadosDiagnostico = {
-  energiaKwhMes: 1800,
+  energiaKwhMes: 4144,
   funcionarios: 8,
   tarifaKwh: 0.8,
   reducaoEnergiaPercent: 0,
-  temColetaSeletiva: false,
+  temColetaSeletiva: true,
   usaEnergiaRenovavel: false,
   medeConsumoMensal: true,
-  temTreinamentoEquipe: false,
-  temAcaoComunidade: false,
-  temBeneficiosBemEstar: true,
-  temPoliticaEtica: false,
-  temResponsavelEsg: true,
-  publicaRelatorioAnual: true,
+  temTreinamentoEquipe: true,
+  temAcaoComunidade: true,
+  temBeneficiosBemEstar: false,
+  temPoliticaEtica: true,
+  temResponsavelEsg: true, // a demo tem um usuário com papel Responsável ESG
+  publicaRelatorioAnual: false,
 };
 
 export const DADOS_VAZIOS: DadosDiagnostico = {

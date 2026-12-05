@@ -83,12 +83,13 @@ test('energia: uma recomendação só, e nenhuma com energia limpa e plano de 10
   assert.ok(!feito.recomendacoes.some((x) => x.titulo === ENERGIA));
 });
 
-test('exemplo da padaria: recomendações do pilar mais fraco primeiro', () => {
+test('exemplo da padaria (empresa demo): notas e o que falta fazer', () => {
   const r = calcularDiagnostico(EXEMPLO_PADARIA);
-  // Ambiental 25, Social 33 (só bem-estar), Governança 66 (responsável + relatório)
-  assert.deepEqual(r.scores, { ambiental: 25, social: 33, governanca: 66, geral: 41 });
+  // Ambiental 50 (coleta + medição), Social 67 (treinamento + bairro), Governança 67 (ética + responsável)
+  assert.deepEqual(r.scores, { ambiental: 50, social: 67, governanca: 67, geral: 61 });
   assert.deepEqual(
-    r.recomendacoes.map((x) => x.pilar),
-    ['E', 'E', 'S', 'S', 'G'],
+    r.recomendacoes.map((x) => x.titulo),
+    ['Gastar menos energia da rede', 'Cuidar do bem-estar da equipe', 'Mostrar os resultados uma vez por ano'],
   );
+  assert.equal(r.recomendacoes[0].metaSugerida?.valorAlvo, 3730); // 4.144 x 0,9, arredondado
 });
