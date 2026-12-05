@@ -24,10 +24,21 @@ export function alvoComMelhoria(base: number, fracao: number, direcao: Direcao, 
   return unidade === '%' ? Math.min(alvo, 100) : alvo;
 }
 
-// Começo e fim do controle deslizante: da base até 50% de mudança no sentido da melhoria.
-export function limitesDoControle(base: number, direcao: Direcao, unidade: string): [number, number] {
-  const meioCaminho = alvoComMelhoria(base, 0.5, direcao, unidade);
-  return direcao === 'reduzir' ? [meioCaminho, base] : [base, meioCaminho];
+// O controle deslizante mede a MUDANÇA a partir da base, não o alvo: 0 (esquerda) = a própria base,
+// o máximo (direita) = 50% de melhoria. Assim, para a direita é sempre mais ambição, nos dois sentidos.
+export function limiteDoControle(base: number, direcao: Direcao, unidade: string) {
+  return Math.abs(alvoComMelhoria(base, 0.5, direcao, unidade) - base);
+}
+
+// Mudança -> alvo (reduzir: tira da base; aumentar: soma à base).
+export function alvoDoControle(base: number, mudanca: number, direcao: Direcao) {
+  return Number((direcao === 'reduzir' ? base - mudanca : base + mudanca).toFixed(2));
+}
+
+// Alvo -> posição do controle, presa entre 0 e o limite (alvo no sentido de piorar fica na base).
+export function controleDoAlvo(base: number, alvo: number, direcao: Direcao, limite: number) {
+  const mudanca = direcao === 'reduzir' ? base - alvo : alvo - base;
+  return Math.min(limite, Math.max(0, mudanca));
 }
 
 // Mesma regra do back (MetasService.validarValores): o alvo fica estritamente no sentido da melhoria.

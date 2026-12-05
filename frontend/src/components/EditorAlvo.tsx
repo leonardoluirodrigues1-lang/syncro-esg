@@ -1,6 +1,6 @@
 import { useRef } from 'react';
 import { formatarValor } from '../formatos';
-import { alvoComMelhoria, erroDoAlvo, limitesDoControle, passoDaUnidade } from '../metas/previaMeta';
+import { alvoComMelhoria, alvoDoControle, controleDoAlvo, erroDoAlvo, limiteDoControle, passoDaUnidade } from '../metas/previaMeta';
 import type { Indicador } from '../tipos';
 
 const ATALHOS = [0.05, 0.1, 0.2];
@@ -21,9 +21,12 @@ export default function EditorAlvo(props: {
   const nBase = Number(base);
   const nAlvo = Number(alvo);
   const comControles = !!direcao && base !== '' && nBase > 0;
-  const [minimo, maximo] = comControles ? limitesDoControle(nBase, direcao, unidade) : [0, 0];
-  const valorNoControle = alvo === '' ? nBase : Math.min(maximo, Math.max(minimo, nAlvo));
-  const mudanca = comControles ? Math.round((Math.abs(valorNoControle - nBase) / nBase) * 100) : 0;
+  // Controle = quanto o alvo se afasta da base no sentido da melhoria (0 à esquerda, 50% à direita).
+  const limite = comControles ? limiteDoControle(nBase, direcao, unidade) : 0;
+  const posicao = comControles && alvo !== '' ? controleDoAlvo(nBase, nAlvo, direcao, limite) : 0;
+  const alvoNoControle = comControles ? alvoDoControle(nBase, posicao, direcao) : 0;
+  const mudanca = comControles ? Math.round((posicao / nBase) * 100) : 0;
+  const sinal = direcao === 'reduzir' ? '−' : '+';
   const palavra = direcao === 'reduzir' ? 'redução' : 'aumento';
 
   const problema = direcao && base !== '' && alvo !== '' ? erroDoAlvo(nBase, nAlvo, direcao) : '';
@@ -66,19 +69,20 @@ export default function EditorAlvo(props: {
           Arraste para escolher (até 50% de {palavra})
           <input
             type="range"
-            min={minimo}
-            max={maximo}
+            min={0}
+            max={limite}
             step={passoDaUnidade(unidade)}
-            value={valorNoControle}
-            aria-valuetext={`${formatarValor(valorNoControle, unidade)} ${unidade}, ${mudanca}% de ${palavra}`}
-            onChange={(e) => aoMudar(e.target.value)}
+            value={posicao}
+            aria-valuetext={`Alvo ${formatarValor(alvoNoControle, unidade)} ${unidade}, ${mudanca}% de ${palavra}`}
+            onChange={(e) => aoMudar(String(alvoDoControle(nBase, Number(e.target.value), direcao)))}
           />
           <span className="limites-controle" aria-hidden="true">
             <span>
-              {formatarValor(minimo, unidade)} {unidade}
+              {formatarValor(nBase, unidade)} {unidade} · hoje
             </span>
             <span>
-              {formatarValor(maximo, unidade)} {unidade}
+              {formatarValor(alvoDoControle(nBase, limite, direcao), unidade)} {unidade} · {sinal}
+              {Math.round((limite / nBase) * 100)}% {/* 50%, ou menos quando o percentual bate em 100 */}
             </span>
           </span>
         </label>

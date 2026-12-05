@@ -4,7 +4,9 @@ import {
   alcancaOAlvo,
   alvoComMelhoria,
   erroDoAlvo,
-  limitesDoControle,
+  alvoDoControle,
+  controleDoAlvo,
+  limiteDoControle,
   progressoDaMeta,
   projecaoFimDoTrimestre,
   ritmoEsperado,
@@ -20,10 +22,20 @@ test('atalhos: porcentagem sobre a base, no sentido da melhoria e no passo da un
   assert.equal(alvoComMelhoria(2, 0.05, 'aumentar', 'un'), 2); // 2,1 un vira 2: a tela desabilita esse atalho
 });
 
-test('controle deslizante: da base até 50% de mudança', () => {
-  assert.deepEqual(limitesDoControle(4144, 'reduzir', 'kWh'), [2072, 4144]);
-  assert.deepEqual(limitesDoControle(4, 'aumentar', 'h'), [4, 6]);
-  assert.deepEqual(limitesDoControle(80, 'aumentar', '%'), [80, 100]);
+test('controle deslizante: base à esquerda, 50% de melhoria à direita, nos dois sentidos', () => {
+  // Água (diminuir): 35 m³ na esquerda, 17,5 m³ na direita.
+  assert.equal(limiteDoControle(35, 'reduzir', 'm³'), 17.5);
+  assert.equal(alvoDoControle(35, 0, 'reduzir'), 35); // esquerda = base
+  assert.equal(alvoDoControle(35, 17.5, 'reduzir'), 17.5); // direita = -50%
+  assert.equal(alvoDoControle(35, 3.5, 'reduzir'), 31.5); // mais para a direita = alvo menor
+  // Treinamento (aumentar): 4 h na esquerda, 6 h na direita.
+  assert.equal(limiteDoControle(4, 'aumentar', 'h'), 2);
+  assert.equal(alvoDoControle(4, 2, 'aumentar'), 6);
+  assert.equal(limiteDoControle(80, 'aumentar', '%'), 20); // percentual para em 100
+  // Alvo digitado -> posição do controle.
+  assert.equal(controleDoAlvo(35, 28, 'reduzir', 17.5), 7);
+  assert.equal(controleDoAlvo(35, 40, 'reduzir', 17.5), 0); // piorou: fica na base
+  assert.equal(controleDoAlvo(35, 5, 'reduzir', 17.5), 17.5); // passou do limite: fica no fim
 });
 
 test('validação do alvo: igual à base ou no sentido de piorar', () => {
