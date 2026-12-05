@@ -68,7 +68,7 @@ function BotaoMeta(props: {
     <div className="botao-meta">
       <button
         type="button"
-        className="botao botao-secundario"
+        className="botao"
         disabled={!!criadaPor || enviando}
         onClick={() => aoCriar(titulo, meta)}
       >
@@ -374,66 +374,7 @@ export default function Diagnostico() {
             ))}
           </section>
 
-          <section aria-labelledby="titulo-prioridades">
-            <h2 id="titulo-prioridades">O que fazer primeiro</h2>
-            {r.recomendacoes.length === 0 && <Vazio>Nenhuma recomendação: todas as práticas estão em dia.</Vazio>}
-            <ol className="lista-prioridades">
-              {ordenarDisponiveisPrimeiro(r.recomendacoes, emAcompanhamento).map((rec, i) => (
-                <li key={rec.titulo} className="cartao cartao-prioridade"
-                  style={{ borderLeftColor: PILARES[rec.pilar].cor, animationDelay: `${i * 60}ms` }}
-                >
-                  <div className="prioridade-topo">
-                    <span className="prioridade-numero">Prioridade {i + 1}</span>
-                    <span className="etiqueta-pilar" style={{ color: PILARES[rec.pilar].texto, borderColor: PILARES[rec.pilar].cor }}>
-                      {PILARES[rec.pilar].nome}
-                    </span>
-                  </div>
-                  <h3>{rec.titulo}</h3>
-                  <p className="texto-suave">{rec.porque}</p>
-                  {rec.metaSugerida ? (
-                    <p className="meta-destaque">
-                      <strong>Meta:</strong> {minuscula(rec.metaSugerida.titulo)} até o fim do trimestre
-                      <span className="dica-campo bloco">
-                        De {formatarValor(rec.metaSugerida.valorBase)} para {formatarValor(rec.metaSugerida.valorAlvo)}{' '}
-                        {rec.metaSugerida.unidade}
-                      </span>
-                    </p>
-                  ) : (
-                    // Sem indicador no catálogo: vira um lançamento em Registrar ações, com a descrição já escrita.
-                    <p className="meta-destaque">Prática: registre como ação quando implementar.</p>
-                  )}
-                  {!rec.metaSugerida && podeEditar && (
-                    <div className="botao-meta">
-                      <Link
-                        className="botao botao-secundario"
-                        to="/acoes"
-                        state={{ descricao: `${PILARES[rec.pilar].nome}: ${rec.titulo}` }}
-                      >
-                        Registrar ação
-                      </Link>
-                    </div>
-                  )}
-                  {rec.metaSugerida && emAcompanhamento(rec.metaSugerida.indicadorId) && (
-                    <p className="mensagem-sucesso">
-                      Já em acompanhamento ✓ <Link to="/painel">Ver no painel</Link>
-                    </p>
-                  )}
-                  {rec.metaSugerida && !emAcompanhamento(rec.metaSugerida.indicadorId) && podeEditar && (
-                    <BotaoMeta
-                      titulo={rec.titulo}
-                      meta={rec.metaSugerida}
-                      criadaPor={criadas[rec.metaSugerida.indicadorId]}
-                      enviando={enviando === rec.titulo}
-                      erro={erro.titulo === rec.titulo ? erro.mensagem : ''}
-                      aoCriar={criarMeta}
-                    />
-                  )}
-                </li>
-              ))}
-            </ol>
-          </section>
-
-          <section className="grade-duas-colunas grade-diagnostico">
+          <section className="grade-duas-colunas grade-simulador">
             <div className="cartao simulador">
               <h2>E se…?</h2>
               <label>
@@ -497,6 +438,68 @@ export default function Diagnostico() {
               </p>
             </div>
           </section>
+
+          <section aria-labelledby="titulo-prioridades">
+            <h2 id="titulo-prioridades">O que fazer primeiro</h2>
+            {r.recomendacoes.length === 0 && <Vazio>Nenhuma recomendação: todas as práticas estão em dia.</Vazio>}
+            <ol className="lista-prioridades">
+              {ordenarDisponiveisPrimeiro(r.recomendacoes, emAcompanhamento).map((rec, i) => (
+                <li key={rec.titulo} className="cartao cartao-prioridade"
+                  style={{ borderLeftColor: PILARES[rec.pilar].cor, animationDelay: `${i * 60}ms` }}
+                >
+                  <div className="prioridade-texto">
+                    <div className="prioridade-topo">
+                      <span className="prioridade-numero">Prioridade {i + 1}</span>
+                      <span className="etiqueta-pilar" style={{ color: PILARES[rec.pilar].texto, borderColor: PILARES[rec.pilar].cor }}>
+                        {PILARES[rec.pilar].nome}
+                      </span>
+                    </div>
+                    <h3>{rec.titulo}</h3>
+                    <p className="texto-suave">{rec.porque}</p>
+                    {rec.metaSugerida ? (
+                      <p className="meta-linha">
+                        <strong>Meta:</strong> {minuscula(rec.metaSugerida.titulo)} até o fim do trimestre (
+                        {formatarValor(rec.metaSugerida.valorBase)} → {formatarValor(rec.metaSugerida.valorAlvo)}{' '}
+                        {rec.metaSugerida.unidade})
+                      </p>
+                    ) : (
+                      // Sem indicador no catálogo: vira um lançamento em Registrar ações, com a descrição já escrita.
+                      <p className="meta-linha">Prática: registre como ação quando implementar.</p>
+                    )}
+                  </div>
+
+                  {/* Ação à direita do cartão (no celular, embaixo). */}
+                  <div className="prioridade-acao">
+                    {!rec.metaSugerida && podeEditar && (
+                      <Link
+                        className="botao"
+                        to="/acoes"
+                        state={{ descricao: `${PILARES[rec.pilar].nome}: ${rec.titulo}` }}
+                      >
+                        Registrar ação
+                      </Link>
+                    )}
+                    {rec.metaSugerida && emAcompanhamento(rec.metaSugerida.indicadorId) && (
+                      <p className="mensagem-sucesso">
+                        Já em acompanhamento ✓ <Link to="/painel">Ver no painel</Link>
+                      </p>
+                    )}
+                    {rec.metaSugerida && !emAcompanhamento(rec.metaSugerida.indicadorId) && podeEditar && (
+                      <BotaoMeta
+                        titulo={rec.titulo}
+                        meta={rec.metaSugerida}
+                        criadaPor={criadas[rec.metaSugerida.indicadorId]}
+                        enviando={enviando === rec.titulo}
+                        erro={erro.titulo === rec.titulo ? erro.mensagem : ''}
+                        aoCriar={criarMeta}
+                      />
+                    )}
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </section>
+
 
           <div className="botoes navegacao-etapas">
             <button type="button" className="botao botao-secundario" onClick={() => irPara(2)}>

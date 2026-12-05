@@ -1528,8 +1528,8 @@ select:disabled {
 
 /* ----- Diagnóstico Rápido ----- */
 
-/* Formulário à esquerda, resultado (que muda a cada resposta) à direita; no celular empilha (regra do 860px). */
-.grade-diagnostico {
+/* Resultado: "E se…?" e "CO₂ da energia" lado a lado; no celular empilham (regra do 860px). */
+.grade-simulador {
   align-items: start;
 }
 
@@ -1800,14 +1800,31 @@ select:disabled {
 
 .cartao-prioridade {
   border-left: 5px solid;
+  padding: 14px 20px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto; /* texto | ação */
+  align-items: center;
+  gap: 10px 24px;
+}
+
+.prioridade-texto {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 4px;
+}
+
+.prioridade-acao {
+  max-width: 260px;
+  justify-self: end;
 }
 
 .cartao-prioridade h3 {
-  font-size: 19px;
+  font-size: 17px;
   margin: 0;
+}
+
+.meta-linha {
+  font-size: 14px;
 }
 
 .cartao-prioridade p {
@@ -1836,14 +1853,17 @@ select:disabled {
   border-radius: 99px;
 }
 
-.meta-destaque {
-  padding: 10px 12px;
-  background: var(--fundo-claro);
-  border-radius: 8px;
-  font-size: 15px;
-}
 
 @media (max-width: 560px) {
+  .cartao-prioridade {
+    grid-template-columns: 1fr;
+  }
+
+  .prioridade-acao {
+    justify-self: start;
+    max-width: none;
+  }
+
   .pergunta-sim-nao {
     flex-direction: column;
     align-items: stretch;
