@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { useOutletContext } from 'react-router-dom';
+import { useLocation, useOutletContext } from 'react-router-dom';
 import { api, comPeriodo } from '../api';
 import type { ContextoLayout } from '../components/Layout';
 import CabecalhoPagina from '../components/CabecalhoPagina';
@@ -17,9 +17,11 @@ export default function Acoes() {
   const [periodoId, setPeriodoId] = useState('');
   const [acoes, setAcoes] = useState<Acao[] | null>(null); // null = lista ainda carregando
   const [versao, setVersao] = useState(0); // muda para forçar o recarregamento da tabela
-  const [formulario, setFormulario] = useState(FORMULARIO_VAZIO);
+  // Vindo do Diagnóstico Rápido ("Registrar ação"): o formulário já abre com a descrição preenchida.
+  const sugestao = (useLocation().state as { descricao?: string } | null)?.descricao;
+  const [formulario, setFormulario] = useState({ ...FORMULARIO_VAZIO, descricao: sugestao ?? '' });
   const [editandoId, setEditandoId] = useState<string | null>(null);
-  const [aberto, setAberto] = useState(false); // formulário visível (Novo lançamento ou Editar)
+  const [aberto, setAberto] = useState(!!sugestao); // formulário visível (Novo lançamento ou Editar)
   const formRef = useRef<HTMLFormElement>(null);
   const [previa, setPrevia] = useState<number | null>(null);
   const [erro, setErro] = useState('');

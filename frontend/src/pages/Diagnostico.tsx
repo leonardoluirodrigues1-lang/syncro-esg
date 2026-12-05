@@ -307,6 +307,21 @@ export default function Diagnostico() {
                       {formatarValor(rec.metaSugerida.valorAlvo)} {rec.metaSugerida.unidade}, até o fim do trimestre)
                     </p>
                   )}
+                  {/* Sem indicador no catálogo: vira um lançamento em Registrar ações, com a descrição já escrita. */}
+                  {!rec.metaSugerida && (
+                    <p className="dica-campo">Prática de gestão: registre como ação quando implementar.</p>
+                  )}
+                  {!rec.metaSugerida && podeEditar && (
+                    <div className="botao-meta">
+                      <Link
+                        className="botao botao-secundario"
+                        to="/acoes"
+                        state={{ descricao: `${PILARES[rec.pilar].nome}: ${rec.titulo}` }}
+                      >
+                        Registrar ação
+                      </Link>
+                    </div>
+                  )}
                   {rec.metaSugerida && podeEditar && (
                     <BotaoMeta
                       titulo={rec.titulo}

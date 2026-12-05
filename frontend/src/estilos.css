@@ -531,6 +531,12 @@ legend {
   cursor: pointer;
 }
 
+/* Link com cara de botão (ex.: "Registrar ação", "Fazer o diagnóstico"). */
+a.botao {
+  display: inline-block;
+  text-decoration: none;
+}
+
 .botao:disabled {
   opacity: 0.6;
   cursor: default;
