@@ -1,0 +1,221 @@
+// Cálculo do Diagnóstico Rápido: só contas, sem tela e sem API (testado em frontend/test).
+
+import type { Pilar } from '../tipos';
+
+// Fator médio de emissão do SIN publicado pelo MCTI (abril/2025): 0,0289 tCO2/MWh = 0,0289 kg CO2/kWh.
+// Fonte: MCTI/SIRENE. É uma ESTIMATIVA, não um inventário oficial.
+export const FATOR_EMISSAO_KG_POR_KWH = 0.0289;
+
+export interface DadosDiagnostico {
+  energiaKwhMes: number; // >= 0
+  funcionarios: number; // inteiro >= 1
+  tarifaKwh: number; // R$/kWh
+  reducaoEnergiaPercent: number; // 0 a 50, vem do simulador
+  // Ambiental
+  temColetaSeletiva: boolean;
+  usaEnergiaRenovavel: boolean;
+  medeConsumoMensal: boolean;
+  // Social
+  temTreinamentoEquipe: boolean;
+  temAcaoComunidade: boolean;
+  temBeneficiosBemEstar: boolean;
+  // Governança
+  temPoliticaEtica: boolean;
+  temResponsavelEsg: boolean;
+  publicaRelatorioAnual: boolean;
+}
+
+// Meta no formato do POST /metas: indicador do catálogo + base + alvo.
+// A meta do sistema vale até o fim do trimestre; prazoDias é só a sugestão mostrada na tela.
+export interface MetaSugerida {
+  indicadorId: number;
+  titulo: string;
+  valorBase: number;
+  valorAlvo: number;
+  unidade: string;
+  prazoDias: 90;
+}
+
+export interface Recomendacao {
+  pilar: Pilar;
+  titulo: string;
+  porque: string;
+  metaSugerida: MetaSugerida | null; // null = ainda não há indicador no sistema para medir isso
+}
+
+export interface ResultadoDiagnostico {
+  co2KgMes: number;
+  co2KgAno: number;
+  energiaPorFuncionario: number; // kWh/mês, só informativo
+  energiaReduzidaKwh: number; // por mês
+  co2EvitadoKgAno: number;
+  economiaReaisAno: number;
+  scores: { ambiental: number; social: number; governanca: number; geral: number };
+  recomendacoes: Recomendacao[];
+}
+
+export const EXEMPLO_PADARIA: DadosDiagnostico = {
+  energiaKwhMes: 1800,
+  funcionarios: 8,
+  tarifaKwh: 0.8,
+  reducaoEnergiaPercent: 0,
+  temColetaSeletiva: false,
+  usaEnergiaRenovavel: false,
+  medeConsumoMensal: true,
+  temTreinamentoEquipe: false,
+  temAcaoComunidade: false,
+  temBeneficiosBemEstar: true,
+  temPoliticaEtica: false,
+  temResponsavelEsg: true,
+  publicaRelatorioAnual: true,
+};
+
+export const DADOS_VAZIOS: DadosDiagnostico = {
+  energiaKwhMes: 0,
+  funcionarios: 1,
+  tarifaKwh: 0.8,
+  reducaoEnergiaPercent: 0,
+  temColetaSeletiva: false,
+  usaEnergiaRenovavel: false,
+  medeConsumoMensal: false,
+  temTreinamentoEquipe: false,
+  temAcaoComunidade: false,
+  temBeneficiosBemEstar: false,
+  temPoliticaEtica: false,
+  temResponsavelEsg: false,
+  publicaRelatorioAnual: false,
+};
+
+// Ids da tabela indicador (backend/db/schema.sql).
+const ENE_01 = 1; // Consumo de energia elétrica (kWh, reduzir)
+const RES_02 = 4; // Resíduos destinados à reciclagem (%, aumentar)
+const SOC_01 = 6; // Horas de treinamento por funcionário (h, aumentar)
+const SOC_04 = 9; // Ações comunitárias realizadas (un, aumentar)
+const GOV_01 = 10; // Políticas internas publicadas (un, aumentar)
+
+function meta(indicadorId: number, titulo: string, valorBase: number, valorAlvo: number, unidade: string): MetaSugerida {
+  return { indicadorId, titulo, valorBase, valorAlvo, unidade, prazoDias: 90 };
+}
+
+// Meta de energia: precisa de consumo > 0, porque o alvo tem de ficar abaixo da base.
+function metaEnergia(titulo: string, energia: number, fracaoAlvo: number) {
+  return energia > 0 ? meta(ENE_01, titulo, energia, Math.round(energia * fracaoAlvo), 'kWh/mês') : null;
+}
+
+// Soma os pontos das práticas marcadas como "sim".
+function pontos(praticas: boolean[], pesos: number[]) {
+  return praticas.reduce((total, sim, i) => total + (sim ? pesos[i] : 0), 0);
+}
+
+export function calcularDiagnostico(dados: DadosDiagnostico): ResultadoDiagnostico {
+  // Campo vazio na tela chega como NaN: vira o mínimo permitido.
+  const energia = Math.max(0, dados.energiaKwhMes || 0);
+  const pessoas = Math.max(1, Math.round(dados.funcionarios || 1));
+  const tarifa = Math.max(0, dados.tarifaKwh || 0);
+  const reducao = Math.min(50, Math.max(0, dados.reducaoEnergiaPercent || 0));
+
+  const co2KgMes = energia * FATOR_EMISSAO_KG_POR_KWH;
+  const energiaReduzidaKwh = energia * (reducao / 100);
+
+  // Ter plano de redução de pelo menos 10% conta como a quarta prática ambiental.
+  const ambiental = pontos(
+    [dados.temColetaSeletiva, dados.usaEnergiaRenovavel, dados.medeConsumoMensal, reducao >= 10],
+    [25, 25, 25, 25],
+  );
+  const social = pontos([dados.temTreinamentoEquipe, dados.temAcaoComunidade, dados.temBeneficiosBemEstar], [34, 33, 33]);
+  const governanca = pontos([dados.temPoliticaEtica, dados.temResponsavelEsg, dados.publicaRelatorioAnual], [34, 33, 33]);
+  const scores = { ambiental, social, governanca, geral: Math.round((ambiental + social + governanca) / 3) };
+
+  // Uma recomendação para cada prática "não".
+  const todas: (Recomendacao & { falta: boolean })[] = [
+    {
+      falta: !dados.temColetaSeletiva,
+      pilar: 'E',
+      titulo: 'Separar o lixo reciclável',
+      porque: 'Papelão, plástico e lata separados podem ser vendidos ou doados, em vez de ir para o lixão.',
+      metaSugerida: meta(RES_02, 'Mandar 30% do lixo para reciclagem', 0, 30, '%'),
+    },
+    {
+      falta: !dados.usaEnergiaRenovavel,
+      pilar: 'E',
+      titulo: 'Usar energia limpa',
+      porque: 'Placa solar no telhado diminui a conta de luz e a energia que vem da rede.',
+      metaSugerida: metaEnergia('Comprar 20% menos energia da rede', energia, 0.8),
+    },
+    {
+      falta: !dados.medeConsumoMensal,
+      pilar: 'E',
+      titulo: 'Anotar a conta de luz todo mês',
+      porque: 'Quem acompanha o gasto mês a mês percebe logo quando algum aparelho está gastando demais.',
+      metaSugerida: metaEnergia('Gastar 5% menos energia acompanhando a conta', energia, 0.95),
+    },
+    {
+      falta: energia > 0 && reducao < 10,
+      pilar: 'E',
+      titulo: 'Reduzir consumo de energia em 10%',
+      porque: 'Desligar forno e freezer vazios e trocar lâmpadas por LED já faz diferença na conta.',
+      metaSugerida: metaEnergia('Reduzir consumo de energia em 10%', energia, 0.9),
+    },
+    {
+      falta: !dados.temTreinamentoEquipe,
+      pilar: 'S',
+      titulo: 'Treinar a equipe',
+      porque: 'Equipe treinada erra menos, desperdiça menos e fica mais tempo na empresa.',
+      metaSugerida: meta(SOC_01, '4 horas de treinamento por funcionário', 0, 4, 'h'),
+    },
+    {
+      falta: !dados.temAcaoComunidade,
+      pilar: 'S',
+      titulo: 'Fazer uma ação no bairro',
+      porque: 'Doar o pão que sobrou ou apoiar uma festa da escola aproxima a empresa dos clientes.',
+      metaSugerida: meta(SOC_04, '1 ação no bairro no trimestre', 0, 1, 'un'),
+    },
+    {
+      falta: !dados.temBeneficiosBemEstar,
+      pilar: 'S',
+      titulo: 'Cuidar do bem-estar da equipe',
+      porque: 'Vale-refeição, folga no aniversário ou plano de saúde ajudam a segurar quem trabalha bem.',
+      metaSugerida: null,
+    },
+    {
+      falta: !dados.temPoliticaEtica,
+      pilar: 'G',
+      titulo: 'Escrever as regras da casa',
+      porque: 'Uma folha simples dizendo o que pode e o que não pode evita confusão com funcionário e fornecedor.',
+      metaSugerida: meta(GOV_01, 'Publicar 1 regra interna (política de ética)', 0, 1, 'un'),
+    },
+    {
+      falta: !dados.temResponsavelEsg,
+      pilar: 'G',
+      titulo: 'Escolher alguém para cuidar do ESG',
+      porque: 'Quando uma pessoa é responsável pelo assunto, as boas ideias saem do papel.',
+      metaSugerida: null,
+    },
+    {
+      falta: !dados.publicaRelatorioAnual,
+      pilar: 'G',
+      titulo: 'Mostrar os resultados uma vez por ano',
+      porque: 'Contar o que a empresa fez ganha a confiança de clientes, banco e fornecedores.',
+      metaSugerida: null,
+    },
+  ];
+
+  // Pilar com a menor nota primeiro; empate mantém a ordem E, S, G (sort é estável).
+  const notaDoPilar: Record<Pilar, number> = { E: ambiental, S: social, G: governanca };
+  const recomendacoes = todas
+    .filter((r) => r.falta)
+    .sort((a, b) => notaDoPilar[a.pilar] - notaDoPilar[b.pilar])
+    .slice(0, 5)
+    .map(({ falta, ...r }) => r);
+
+  return {
+    co2KgMes,
+    co2KgAno: co2KgMes * 12,
+    energiaPorFuncionario: energia / pessoas,
+    energiaReduzidaKwh,
+    co2EvitadoKgAno: energiaReduzidaKwh * FATOR_EMISSAO_KG_POR_KWH * 12,
+    economiaReaisAno: energiaReduzidaKwh * tarifa * 12,
+    scores,
+    recomendacoes,
+  };
+}
