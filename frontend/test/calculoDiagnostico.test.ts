@@ -51,8 +51,8 @@ test('simulador 0%: nada evitado nem economizado', () => {
   assert.equal(r.energiaReduzidaKwh, 0);
   assert.equal(r.co2EvitadoKgAno, 0);
   assert.equal(r.economiaReaisAno, 0);
-  assert.ok(Math.abs(r.co2KgMes - 52.02) < 1e-9); // 1.800 kWh x 0,0289
-  assert.ok(Math.abs(r.co2KgAno - 624.24) < 1e-9);
+  assert.ok(Math.abs(r.co2KgMes - 83.16) < 1e-9); // 1.800 kWh x 0,0462
+  assert.ok(Math.abs(r.co2KgAno - 997.92) < 1e-9);
   assert.equal(r.energiaPorFuncionario, 225);
 });
 
@@ -60,7 +60,7 @@ test('simulador 20%: energia, CO2 e R$ reduzidos e +25 no Ambiental', () => {
   const antes = calcularDiagnostico(EXEMPLO_PADARIA);
   const r = calcularDiagnostico({ ...EXEMPLO_PADARIA, reducaoEnergiaPercent: 20 });
   assert.equal(r.energiaReduzidaKwh, 360);
-  assert.ok(Math.abs(r.co2EvitadoKgAno - 124.848) < 1e-9); // 360 x 0,0289 x 12
+  assert.ok(Math.abs(r.co2EvitadoKgAno - 199.584) < 1e-9); // 360 x 0,0462 x 12
   assert.ok(Math.abs(r.economiaReaisAno - 3456) < 1e-9); // 360 x 0,80 x 12
   assert.equal(r.scores.ambiental, antes.scores.ambiental + 25);
   assert.ok(!r.recomendacoes.some((x) => x.titulo === 'Reduzir consumo de energia em 10%'));

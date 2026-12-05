@@ -2,9 +2,11 @@
 
 import type { Pilar } from '../tipos';
 
-// Fator médio de emissão do SIN publicado pelo MCTI (abril/2025): 0,0289 tCO2/MWh = 0,0289 kg CO2/kWh.
+// Fator médio de emissão do SIN, o mesmo do resto do sistema: o mais recente da tabela fator_emissao
+// (backend/db/schema.sql, set/2026 = 0,0462 tCO2/MWh = 0,0462 kg CO2/kWh). O back usa o mais recente
+// para meses sem fator próprio (IndicadoresService.previaEmissao). Se a tabela ganhar um mês novo, atualize aqui.
 // Fonte: MCTI/SIRENE. É uma ESTIMATIVA, não um inventário oficial.
-export const FATOR_EMISSAO_KG_POR_KWH = 0.0289;
+export const FATOR_EMISSAO_KG_POR_KWH = 0.0462;
 
 export interface DadosDiagnostico {
   energiaKwhMes: number; // >= 0

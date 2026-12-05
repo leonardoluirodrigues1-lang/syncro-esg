@@ -187,7 +187,7 @@ export default function Diagnostico() {
 
   const rodape = (
     <p className="texto-suave rodape-diagnostico">
-      Estimativa baseada no fator médio de emissão do SIN (MCTI). Diagnóstico preliminar, não substitui inventário oficial.
+      Estimativa baseada no fator médio de emissão do SIN de set/2026 (MCTI). Diagnóstico preliminar, não substitui inventário oficial.
     </p>
   );
 
