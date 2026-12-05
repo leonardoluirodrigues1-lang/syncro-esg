@@ -42,8 +42,9 @@ export default function Landing() {
       <Menu />
       <main id="principal" tabIndex={-1}>
         <Topo />
-        <Numeros />
         <ComoFunciona />
+        <Painel />
+        <Recursos />
         <Nota />
         <Chamada />
       </main>
@@ -89,53 +90,64 @@ function Topo() {
           </h1>
           <div className="l-topo-lado">
             <Folhas lugar="topo" />
-            <p>
-              Cadastre metas ambientais, sociais e de governança, lance os números do mês e veja no painel o que está
-              em dia e o que ficou para trás. Feito para PMEs que não têm um time de sustentabilidade.
-            </p>
+            <p>Metas, emissões e relatório ESG num só lugar, para quem não tem time de sustentabilidade.</p>
             <div className="l-topo-acoes">
               <BotaoDemo texto="Testar a demo" />
-              <a href="#como-funciona" className="l-link-sublinhado">
+              <a href="#como-funciona" className="l-botao l-botao-secundario">
                 Ver como funciona
               </a>
             </div>
           </div>
         </div>
-        <figure className="l-topo-figura">
-          <img
-            src="/landing/landing-painel.webp"
-            width={1200}
-            height={750}
-            fetchPriority="high"
-            alt="Painel do Syncro ESG: nota geral da empresa, notas de Ambiental, Social e Governança, situação das metas do trimestre, emissões de CO₂ e últimos lançamentos."
-          />
-          <figcaption>Tela do painel do Syncro com os dados da empresa de demonstração.</figcaption>
-        </figure>
       </div>
     </section>
   );
 }
 
-// Conferidos no código: pesos em painel.service.ts, fórmula do pilar e fator em db/schema.sql,
-// ODS em indicadores/referencias.ts.
-const NUMEROS = [
-  ['40 · 30 · 30', 'Peso de Ambiental, Social e Governança na nota geral.'],
-  ['70 + 30', 'Nota de cada pilar: 70% progresso das metas, 30% cobertura dos indicadores.'],
-  ['0,0462', 'tCO₂ por MWh, fator do MCTI para a rede elétrica nacional (set/2026).'],
-  ['8 ODS', 'Metas ligadas aos ODS 4, 5, 6, 7, 8, 12, 13 e 16 da ONU.'],
+// O caminho de quem usa, em 3 passos curtos (o detalhe de cada recurso vem mais abaixo).
+const COMO_FUNCIONA = [
+  ['Responda o diagnóstico', 'Nove perguntas de sim ou não e o consumo da conta de luz.'],
+  ['Transforme em metas', 'Cada recomendação vira uma meta do trimestre com um clique.'],
+  ['Acompanhe no painel', 'Lance os números do mês e veja o que está em dia e o que atrasou.'],
 ];
 
-function Numeros() {
+function ComoFunciona() {
   return (
-    <section className="l-numeros" aria-label="O Syncro em números">
-      <dl className="l-caixa l-numeros-grade">
-        {NUMEROS.map(([numero, texto]) => (
-          <div key={numero} className="l-numero">
-            <dt>{numero}</dt>
-            <dd>{texto}</dd>
-          </div>
-        ))}
-      </dl>
+    <section id="como-funciona" className="l-como" aria-labelledby="titulo-como-funciona">
+      <div className="l-caixa">
+        <h2 id="titulo-como-funciona">Como funciona</h2>
+        <ol className="l-como-lista">
+          {COMO_FUNCIONA.map(([titulo, texto], i) => (
+            <li key={titulo}>
+              <span className="l-passo-numero" aria-hidden="true">
+                {String(i + 1).padStart(2, '0')}
+              </span>
+              <h3>{titulo}</h3>
+              <p>{texto}</p>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  );
+}
+
+function Painel() {
+  return (
+    <section className="l-painel" aria-labelledby="titulo-painel">
+      <div className="l-caixa">
+        <h2 id="titulo-painel">É assim que fica o seu painel</h2>
+        <figure className="l-topo-figura">
+          <img
+            src="/landing/landing-painel.webp"
+            width={1200}
+            height={750}
+            loading="lazy"
+            alt="Painel do Syncro ESG: nota geral da empresa, notas de Ambiental, Social e Governança, situação das metas do trimestre e emissões de CO₂."
+          />
+          <figcaption>Dados da empresa de demonstração.</figcaption>
+        </figure>
+      </div>
     </section>
   );
 }
@@ -233,7 +245,7 @@ const PASSOS = [
   {
     titulo: 'Avisa quando uma meta atrasou',
     texto:
-      'Cada meta tem prazo. O Syncro compara o progresso com o tempo que já passou e marca o que está em dia, em atenção ou atrasado. Você não precisa abrir planilha nenhuma para saber.',
+      'O Syncro compara o progresso de cada meta com o tempo que já passou e marca o que está em dia, em atenção ou atrasado.',
     resumo:
       'Exemplo de tela: quatro metas da empresa de demonstração. Consumo de energia e fornecedores com código de conduta estão no prazo, consumo de água está em atenção e mulheres em cargos de liderança está em risco.',
     tela: <TelaMetas />,
@@ -241,7 +253,7 @@ const PASSOS = [
   {
     titulo: 'Transforma conta de luz em emissões',
     texto:
-      'Você lança o consumo em kWh. O sistema converte em toneladas de CO₂ do escopo 2 usando o fator oficial do MCTI para o Sistema Interligado Nacional.',
+      'Você lança o consumo em kWh e o sistema converte em toneladas de CO₂, com o fator oficial do MCTI.',
     resumo:
       'Exemplo de tela: 4.144 kWh em setembro de 2026, vezes 0,0462 tCO₂ por MWh, divididos por 1.000, dão 0,191 tonelada de CO₂ equivalente.',
     tela: <TelaEmissoes />,
@@ -249,17 +261,17 @@ const PASSOS = [
   {
     titulo: 'Gera o relatório que o cliente pede',
     texto:
-      'Baixe em PDF um resumo por pilar, com metas, números e nota. Serve para o cliente, o banco ou o edital que pergunta o que a empresa faz em ESG.',
+      'Um PDF por pilar, com metas, números e nota, para o cliente, o banco ou o edital.',
     resumo: 'Exemplo de tela: relatório com nota geral 59, Ambiental 65, Social 40 e Governança 71, e o botão Baixar PDF.',
     tela: <TelaRelatorio />,
   },
 ];
 
-function ComoFunciona() {
+function Recursos() {
   return (
-    <section id="como-funciona" className="l-passos" aria-labelledby="titulo-como-funciona">
+    <section id="recursos" className="l-passos" aria-labelledby="titulo-recursos">
       <div className="l-caixa">
-        <h2 id="titulo-como-funciona">Três coisas que a planilha não faz por você.</h2>
+        <h2 id="titulo-recursos">Três coisas que a planilha não faz por você.</h2>
         <ol className="l-passos-lista">
           {PASSOS.map((passo, i) => (
             <li key={passo.titulo} className={i % 2 ? 'l-passo l-passo-invertido' : 'l-passo'}>
@@ -295,8 +307,8 @@ function Nota() {
         <div className="l-nota-texto">
           <h2 id="titulo-nota">Sem caixa-preta.</h2>
           <p>
-            Toda nota que aparece no painel pode ser refeita à mão. Os pesos são fixos e estão aqui embaixo, então dá
-            para conferir antes de confiar.
+            Toda nota do painel pode ser refeita à mão: os pesos estão aqui ao lado. O fator de emissão é o oficial do
+            MCTI, e cada indicador aponta o ODS da ONU a que se liga.
           </p>
           <Folhas lugar="nota" />
         </div>
@@ -315,7 +327,7 @@ function Chamada() {
       <div className="l-caixa l-cta-grade">
         <div className="l-cta-texto">
           <h2 id="titulo-cta">Veja o painel com os dados de uma empresa de demonstração.</h2>
-          <p>Não precisa criar conta. A demo já vem com metas, lançamentos e relatório prontos.</p>
+          <p>Sem criar conta: a demo já vem com metas e lançamentos.</p>
         </div>
         <BotaoDemo texto="Entrar na demo" classe="l-botao l-botao-claro" />
       </div>
