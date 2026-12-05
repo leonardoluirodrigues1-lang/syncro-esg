@@ -1475,3 +1475,56 @@ select:disabled {
   gap: 8px;
   margin-top: 8px;
 }
+
+/* ----- Painel: seções recolhíveis ("Ver detalhes"), fechadas por padrão ----- */
+
+.recolhivel summary {
+  cursor: pointer;
+  list-style: none; /* o "Ver detalhes" já indica que abre */
+}
+
+.recolhivel summary::-webkit-details-marker {
+  display: none;
+}
+
+.recolhivel summary h2 {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  margin: 0;
+}
+
+.recolhivel[open] summary h2 {
+  margin-bottom: 12px;
+}
+
+.ver-detalhes {
+  font-family: var(--fonte-texto);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--verde-escuro);
+  text-decoration: underline;
+}
+
+/* Aberto, o link vira "Fechar". */
+.recolhivel[open] .ver-detalhes {
+  font-size: 0;
+}
+
+.recolhivel[open] .ver-detalhes::after {
+  content: 'Fechar';
+  font-size: 14px;
+}
+
+.chamada-diagnostico {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.chamada-diagnostico h2,
+.chamada-diagnostico p {
+  margin: 0;
+}

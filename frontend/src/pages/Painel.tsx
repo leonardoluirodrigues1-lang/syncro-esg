@@ -123,9 +123,6 @@ export default function Painel() {
         <SeletorPeriodo periodos={dados.periodos} valor={dados.periodo.id} aoMudar={setPeriodoId} />
       </CabecalhoPagina>
 
-      <Resumo nota={scores.geral} anterior={anterior?.geral} nomeAnterior={nomeAnterior} metas={dados.metas} />
-      <PrimeirosPassos passos={dados.primeirosPassos} />
-
       <section className="grade-scores">
         <div className="cartao cartao-score-geral">
           <Folhas lugar="score" tom="claro" />
@@ -146,6 +143,21 @@ export default function Painel() {
         ))}
       </section>
 
+      {/* Logo abaixo das notas, um só alerta: metas que pedem ação (ou que está tudo no prazo). */}
+      <Resumo nota={scores.geral} anterior={anterior?.geral} nomeAnterior={nomeAnterior} metas={dados.metas} />
+      {dados.metas.length === 0 && (
+        <section className="cartao chamada-diagnostico">
+          <h2>Comece pelo Diagnóstico Rápido</h2>
+          <p className="texto-suave">
+            Responda 9 perguntas, veja as notas E, S e G na hora e transforme as recomendações em metas com um clique.
+          </p>
+          <Link className="botao" to="/diagnostico">
+            Fazer o diagnóstico
+          </Link>
+        </section>
+      )}
+      <PrimeirosPassos passos={dados.primeirosPassos} />
+
       <section className="grade-duas-colunas grade-painel">
         <div className="cartao">
           <h2>Metas do trimestre</h2>
@@ -165,8 +177,12 @@ export default function Painel() {
         </div>
 
         <div className="coluna">
-          <div className="cartao">
-            <h2>Emissões (escopo 2)</h2>
+          <details className="cartao recolhivel">
+            <summary>
+              <h2>
+                Emissões (escopo 2) <span className="ver-detalhes">Ver detalhes</span>
+              </h2>
+            </summary>
             {/* Detalhe a um clique: explicação, kWh, fator do SIN e metodologia ficam dentro do "?". */}
             <Ajuda pergunta="Como as emissões são calculadas?">
               <p>
@@ -192,10 +208,14 @@ export default function Painel() {
               {formatarValor(dados.emissoes.tco2e, 'tCO₂e')} tCO<sub>2</sub>e
             </strong>
             <p className="texto-suave">a partir do consumo de energia do trimestre</p>
-          </div>
+          </details>
 
-          <div className="cartao">
-            <h2>Score geral por trimestre</h2>
+          <details className="cartao recolhivel">
+            <summary>
+              <h2>
+                Score geral por trimestre <span className="ver-detalhes">Ver detalhes</span>
+              </h2>
+            </summary>
             <div className="grafico">
               <ResponsiveContainer width="100%" height={220}>
                 <BarChart data={dados.historico} margin={{ top: 20 }}>
@@ -209,7 +229,7 @@ export default function Painel() {
                 </BarChart>
               </ResponsiveContainer>
             </div>
-          </div>
+          </details>
         </div>
       </section>
 
