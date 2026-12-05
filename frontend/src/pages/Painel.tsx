@@ -17,31 +17,32 @@ const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'o
 const DESCRICAO =
   'Resumo do desempenho ESG da empresa no trimestre: notas, metas e emissões. Escolha o trimestre ao lado para comparar.';
 
-// Faixa do topo: responde "estamos bem e o que fazer agora?" (variação da nota e metas que pedem ação; a nota está no cartão verde).
-function Resumo({ nota, anterior, nomeAnterior, metas }: { nota: number; anterior?: number; nomeAnterior: string; metas: Meta[] }) {
-  const d = anterior === undefined ? null : Math.round(nota - anterior);
+// "Subiu 16 desde o 3º tri": fica no cartão verde, junto da nota (só quando há trimestre anterior).
+function textoVariacao(nota: number, anterior: number, nomeAnterior: string) {
+  const d = Math.round(nota - anterior);
+  return d > 0 ? `Subiu ${d} desde o ${nomeAnterior}` : d < 0 ? `Caiu ${-d} desde o ${nomeAnterior}` : `Igual ao ${nomeAnterior}`;
+}
+
+// Faixa abaixo das notas: um só alerta, as metas que pedem ação (ou que está tudo em dia).
+function Resumo({ metas }: { metas: Meta[] }) {
   // Trimestre em andamento: metas em risco ou atenção. Encerrado: o status já é final (Atingida / Não atingida).
   const andamento = metas.some(emAndamento);
   const pendentes = metas.filter((m) => (andamento ? m.status === 'em_risco' || m.status === 'atencao' : m.status === 'nao_atingida'));
   const classe = pendentes.some((m) => m.status !== 'atencao') ? 'resumo-risco' : 'resumo-atencao';
   const n = pendentes.length;
-  if (d === null && metas.length === 0) return null; // nada a dizer: sem trimestre anterior e sem metas
+  if (metas.length === 0) return null; // sem metas, o painel mostra a chamada para o Diagnóstico
   return (
-    <section className="resumo-painel" aria-label="Resumo do trimestre">
-      {d !== null && (
-        <span>{d > 0 ? `Subiu ${d} desde o ${nomeAnterior}` : d < 0 ? `Caiu ${-d} desde o ${nomeAnterior}` : `Igual ao ${nomeAnterior}`}</span>
+    <section className="resumo-painel" aria-label="Situação das metas">
+      {n > 0 ? (
+        <span className={classe}>
+          {andamento
+            ? n === 1 ? '1 meta precisa de atenção' : `${n} metas precisam de atenção`
+            : n === 1 ? '1 meta não atingida' : `${n} metas não atingidas`}{' '}
+          <Link to="/metas">Ver metas</Link>
+        </span>
+      ) : (
+        <span className="resumo-ok">{andamento ? 'Todas as metas no prazo' : 'Todas as metas atingidas'}</span>
       )}
-      {metas.length > 0 &&
-        (n > 0 ? (
-          <span className={classe}>
-            {andamento
-              ? n === 1 ? '1 meta precisa de atenção' : `${n} metas precisam de atenção`
-              : n === 1 ? '1 meta não atingida' : `${n} metas não atingidas`}{' '}
-            <Link to="/metas">Ver metas</Link>
-          </span>
-        ) : (
-          <span className="resumo-ok">{andamento ? 'Todas as metas no prazo' : 'Todas as metas atingidas'}</span>
-        ))}
     </section>
   );
 }
@@ -128,6 +129,7 @@ export default function Painel() {
           <Folhas lugar="score" tom="claro" />
           <span className="rotulo">Score ESG geral</span>
           <strong className="score-grande">{scores.geral}</strong>
+          {anterior && <span className="texto-suave">{textoVariacao(scores.geral, anterior.geral, nomeAnterior)}</span>}
           <Link className="link-discreto" to="/relatorio#como-calculamos">
             Como calculamos
           </Link>
@@ -144,7 +146,7 @@ export default function Painel() {
       </section>
 
       {/* Logo abaixo das notas, um só alerta: metas que pedem ação (ou que está tudo no prazo). */}
-      <Resumo nota={scores.geral} anterior={anterior?.geral} nomeAnterior={nomeAnterior} metas={dados.metas} />
+      <Resumo metas={dados.metas} />
       {dados.metas.length === 0 && (
         <section className="cartao chamada-diagnostico">
           <h2>Comece pelo Diagnóstico Rápido</h2>
