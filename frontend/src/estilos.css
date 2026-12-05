@@ -1890,3 +1890,14 @@ select:disabled {
 .alerta-metas a + .botao-fechar {
   margin-left: 0;
 }
+
+/* Erro junto do campo (ex.: energia vazia no Diagnóstico). */
+.erro-campo {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--risco);
+}
+
+input[aria-invalid='true'] {
+  border-color: var(--risco);
+}

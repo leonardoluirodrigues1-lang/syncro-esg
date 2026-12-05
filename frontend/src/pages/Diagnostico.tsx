@@ -151,6 +151,8 @@ export default function Diagnostico() {
   // Meta que já existia antes desta visita (as criadas agora mostram "Meta criada ✓" no próprio botão).
   const emAcompanhamento = (indicadorId: number) => comMeta.has(indicadorId) && !criadas[indicadorId];
   const tituloEtapa = useRef<HTMLHeadingElement>(null);
+  const campoEnergia = useRef<HTMLInputElement>(null);
+  const [erroEnergia, setErroEnergia] = useState(false); // tentou avançar sem informar a energia
 
   // A cada troca de etapa: volta ao topo e leva o foco ao título (o leitor de tela anuncia a etapa nova).
   useEffect(() => {
@@ -263,6 +265,12 @@ export default function Diagnostico() {
           className="cartao formulario etapa-diagnostico campos-grandes"
           onSubmit={(e) => {
             e.preventDefault();
+            // A energia é a base do CO₂ e da meta de energia: sem ela (vazia ou zero), não avança.
+            if (!(dados.energiaKwhMes > 0)) {
+              setErroEnergia(true);
+              campoEnergia.current?.focus();
+              return;
+            }
             irPara(2);
           }}
         >
@@ -271,8 +279,23 @@ export default function Diagnostico() {
           </h2>
           <label>
             Quanta energia a empresa gasta por mês? (kWh)
-            <input type="number" min={0} step={10} inputMode="decimal" placeholder="ex.: 1800" {...numero('energiaKwhMes')} />
+            <input
+              ref={campoEnergia}
+              type="number"
+              min={0}
+              step={10}
+              inputMode="decimal"
+              placeholder="ex.: 1800"
+              aria-invalid={erroEnergia}
+              aria-describedby={erroEnergia ? 'erro-energia' : undefined}
+              {...numero('energiaKwhMes')}
+            />
             <span className="dica-campo">Está na sua conta de luz, no campo "consumo".</span>
+            {erroEnergia && !(dados.energiaKwhMes > 0) && (
+              <span id="erro-energia" className="erro-campo" role="alert">
+                Informe o consumo de energia do mês (maior que zero) para continuar.
+              </span>
+            )}
           </label>
           <label>
             Quantas pessoas trabalham na empresa?
