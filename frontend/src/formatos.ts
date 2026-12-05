@@ -6,13 +6,12 @@ export const PAPEIS: Record<Papel, string> = {
   visualizador: 'Visualizador',
 };
 
-// cor: barras, bolinhas e bordas. texto: o nome do pilar escrito (contraste >= 4,5:1 sobre branco).
-// O verde #3a9b4c como texto fica em 3,5:1, então o Ambiental escreve em verde escuro (9,8:1).
-// Social #2b7a8c: 4,9:1. Governança #4a5c7a: 6,8:1.
+// cor: barras, bolinhas e bordas. texto: o nome do pilar escrito (contraste >= 4,5:1).
+// Os valores ficam em variáveis CSS (estilos.css), que mudam no modo escuro.
 export const PILARES: Record<Pilar, { nome: string; cor: string; texto: string }> = {
-  E: { nome: 'Ambiental', cor: '#3a9b4c', texto: '#1f4d2b' },
-  S: { nome: 'Social', cor: '#2b7a8c', texto: '#2b7a8c' },
-  G: { nome: 'Governança', cor: '#4a5c7a', texto: '#4a5c7a' },
+  E: { nome: 'Ambiental', cor: 'var(--pilar-e)', texto: 'var(--pilar-e-texto)' },
+  S: { nome: 'Social', cor: 'var(--pilar-s)', texto: 'var(--pilar-s-texto)' },
+  G: { nome: 'Governança', cor: 'var(--pilar-g)', texto: 'var(--pilar-g-texto)' },
 };
 
 export const STATUS: Record<Status, string> = {

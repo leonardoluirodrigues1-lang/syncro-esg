@@ -220,13 +220,20 @@ export default function Painel() {
             </summary>
             <div className="grafico">
               <ResponsiveContainer width="100%" height={220}>
+                {/* Cores pelas variáveis CSS, para o gráfico acompanhar o modo escuro. */}
                 <BarChart data={dados.historico} margin={{ top: 20 }}>
-                  <CartesianGrid strokeDasharray="3 3" vertical={false} />
-                  <XAxis dataKey="nome" fontSize={12} />
-                  <YAxis domain={[0, 100]} fontSize={12} width={32} />
-                  <Tooltip formatter={(valor) => [valor, 'Score geral']} />
-                  <Bar dataKey="geral" fill="#3a9b4c" radius={[4, 4, 0, 0]}>
-                    <LabelList dataKey="geral" position="top" fontSize={12} fill="#16211a" />
+                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--linha)" />
+                  <XAxis dataKey="nome" fontSize={12} tick={{ fill: 'var(--suave)' }} stroke="var(--linha)" />
+                  <YAxis domain={[0, 100]} fontSize={12} width={32} tick={{ fill: 'var(--suave)' }} stroke="var(--linha)" />
+                  <Tooltip
+                    formatter={(valor) => [valor, 'Score geral']}
+                    cursor={{ fill: 'var(--fundo-claro)' }}
+                    contentStyle={{ background: 'var(--branco)', border: '1px solid var(--linha)', color: 'var(--tinta)' }}
+                    labelStyle={{ color: 'var(--tinta)' }}
+                    itemStyle={{ color: 'var(--tinta)' }}
+                  />
+                  <Bar dataKey="geral" fill="var(--verde)" radius={[4, 4, 0, 0]}>
+                    <LabelList dataKey="geral" position="top" fontSize={12} fill="var(--tinta)" />
                   </Bar>
                 </BarChart>
               </ResponsiveContainer>

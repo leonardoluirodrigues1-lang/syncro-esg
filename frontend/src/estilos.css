@@ -1,6 +1,8 @@
 /* ===== Syncro ESG - estilos de todas as telas ===== */
 
-:root {
+/* Tema claro (padrão). A landing (.landing) repete esta paleta para continuar clara no modo escuro. */
+:root,
+.landing {
   /* Paleta da landing, a mesma em todas as telas. */
   --tinta: #16211a; /* texto principal */
   --suave: #4a564e; /* texto secundário: 7,7:1 sobre branco, 6,9:1 sobre --fundo-claro */
@@ -16,11 +18,59 @@
   --atencao-fundo: #fff2d9;
   --risco: #c62828; /* 4,8:1 sobre --risco-fundo (já passava) */
   --risco-fundo: #fde7e7;
+  /* Botões e cartão da nota: fundo verde com texto branco. */
+  --verde-forte: #1f4d2b;
+  --sobre-verde: #ffffff;
+  --sobre-verde-suave: #d6e4d3; /* textos secundários do cartão da nota */
+  --campo-borda: #cdd2d8; /* bordas de input e select */
+  /* Pilares (formatos.ts): cor = barras e bolinhas; texto = nome escrito (>= 4,5:1). */
+  --pilar-e: #3a9b4c;
+  --pilar-e-texto: #1f4d2b;
+  --pilar-s: #2b7a8c;
+  --pilar-s-texto: #2b7a8c;
+  --pilar-g: #4a5c7a;
+  --pilar-g-texto: #4a5c7a;
+  color-scheme: light;
   --raio: 10px;
   /* Fontes da landing (@fontsource, carregadas em main.tsx), comuns a todas as telas. */
   --fonte-titulo: 'Newsreader', Georgia, serif;
   --fonte-texto: 'Public Sans', Arial, sans-serif;
   --fonte-mono: 'IBM Plex Mono', 'Courier New', monospace;
+}
+
+/* Tema escuro: Configurações > Aparência põe data-tema="escuro" no <html> (ver src/tema.ts).
+   Mesmo verde da marca; fundo quase preto, cartões um tom acima. Contrastes medidos sobre o cartão (#1a241f). */
+@media screen {
+  [data-tema='escuro'] {
+    color-scheme: dark;
+    --tinta: #e4ebe6; /* 13,2:1 */
+    --suave: #a7b3ab; /* 7,4:1 */
+    --linha: #34413a;
+    --verde: #4caf60; /* formas: 5,8:1 */
+    --verde-escuro: #8fd19c; /* texto e links verdes: 8,9:1 */
+    --fundo-claro: #121a16; /* fundo da página */
+    --branco: #1a241f; /* fundo dos cartões e campos */
+    --ok: #9be0a6; /* 8,9:1 sobre --ok-fundo */
+    --ok-fundo: #183323;
+    --atencao: #f3c26b; /* 8,1:1 */
+    --atencao-fundo: #3a2d12;
+    --risco: #ff9a92; /* 7,2:1 */
+    --risco-fundo: #3e1f1f;
+    --verde-forte: #2a6a3c; /* texto branco: 6,5:1 */
+    --sobre-verde-suave: #d6e4d3; /* 4,9:1 */
+    --campo-borda: #6b7c72; /* 3,6:1 */
+    --pilar-e: #4caf60;
+    --pilar-e-texto: #8fd19c;
+    --pilar-s: #3fa3b8;
+    --pilar-s-texto: #7cc8d8;
+    --pilar-g: #8394b8;
+    --pilar-g-texto: #aebbd6;
+  }
+
+  /* No escuro, o fundo da página é mais escuro que o cartão: o trilho da barra usa a cor das linhas para aparecer. */
+  [data-tema='escuro'] .barra {
+    background: var(--linha);
+  }
 }
 
 * {
@@ -83,8 +133,8 @@ textarea:focus-visible {
   top: -100px;
   z-index: 100;
   padding: 8px 14px;
-  background: var(--verde-escuro);
-  color: var(--branco);
+  background: var(--verde-forte);
+  color: var(--sobre-verde);
   border-radius: var(--raio);
   font-weight: 600;
 }
@@ -246,14 +296,14 @@ textarea:focus-visible {
 }
 
 .cartao-score-geral {
-  background: var(--verde-escuro);
-  color: var(--branco);
-  border-color: var(--verde-escuro);
+  background: var(--verde-forte);
+  color: var(--sobre-verde);
+  border-color: var(--verde-forte);
 }
 
 .cartao-score-geral .texto-suave,
 .cartao-score-geral .rotulo {
-  color: #d6e4d3;
+  color: var(--sobre-verde-suave);
 }
 
 .grade-duas-colunas {
@@ -458,7 +508,7 @@ select,
 textarea {
   font: inherit;
   padding: 9px 11px;
-  border: 1px solid #cdd2d8;
+  border: 1px solid var(--campo-borda);
   border-radius: 8px;
   background: var(--branco);
   color: var(--tinta);
@@ -523,8 +573,8 @@ legend {
 .botao {
   font: inherit;
   font-weight: 600;
-  background: var(--verde-escuro);
-  color: var(--branco);
+  background: var(--verde-forte);
+  color: var(--sobre-verde);
   border: none;
   border-radius: 8px;
   padding: 10px 18px;
@@ -1392,10 +1442,10 @@ select:disabled {
 .cartao-score-geral .link-discreto {
   margin-top: auto;
   font-size: 13px;
-  color: #d6e4d3;
+  color: var(--sobre-verde-suave);
 }
 .cartao-score-geral .link-discreto:hover {
-  color: var(--branco);
+  color: var(--sobre-verde);
 }
 .como-calculamos p {
   margin: 0 0 6px;
@@ -1602,9 +1652,9 @@ select:disabled {
 }
 
 .passo-atual .passo-numero {
-  background: var(--verde-escuro);
-  border-color: var(--verde-escuro);
-  color: var(--branco);
+  background: var(--verde-forte);
+  border-color: var(--verde-forte);
+  color: var(--sobre-verde);
 }
 
 /* Passos 1 e 2: uma coluna centralizada, largura confortável de leitura. */
@@ -1667,9 +1717,9 @@ select:disabled {
 }
 
 .sim-nao button[aria-pressed='true'] {
-  background: var(--verde-escuro);
-  border-color: var(--verde-escuro);
-  color: var(--branco);
+  background: var(--verde-forte);
+  border-color: var(--verde-forte);
+  color: var(--sobre-verde);
 }
 
 /* Passo 3: resultado */

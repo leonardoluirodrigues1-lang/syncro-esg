@@ -15,6 +15,15 @@
   </head>
   <body>
     <div id="raiz"></div>
+    <!-- Tema escolhido em Configurações, aplicado antes da primeira pintura (sem piscar branco). Mesma regra de src/tema.ts. -->
+    <script>
+      try {
+        var tema = localStorage.getItem('syncro_tema');
+        if (tema === 'escuro' || (tema === 'automatico' && matchMedia('(prefers-color-scheme: dark)').matches)) {
+          document.documentElement.dataset.tema = 'escuro';
+        }
+      } catch (e) {}
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

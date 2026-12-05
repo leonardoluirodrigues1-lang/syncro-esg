@@ -5,7 +5,36 @@ import CabecalhoPagina from '../components/CabecalhoPagina';
 import UsuariosEmpresa from '../components/UsuariosEmpresa';
 import { EMAIL_DEMO, type ContextoLayout } from '../components/Layout';
 import { formatarCnpj } from '../formatos';
+import { lerTema, salvarTema, type Tema } from '../tema';
 import type { Perfil } from '../tipos';
+
+const OPCOES_TEMA: { valor: Tema; nome: string }[] = [
+  { valor: 'claro', nome: 'Claro' },
+  { valor: 'escuro', nome: 'Escuro' },
+  { valor: 'automatico', nome: 'Automático (segue o sistema)' },
+];
+
+// Aparência: vale só neste navegador (fica no localStorage), não muda nada no servidor.
+function Aparencia() {
+  const [tema, setTema] = useState(lerTema);
+  function escolher(novo: Tema) {
+    setTema(novo);
+    salvarTema(novo);
+  }
+  return (
+    <section className="cartao formulario">
+      <fieldset>
+        <legend>Aparência</legend>
+        {OPCOES_TEMA.map((o) => (
+          <label key={o.valor} className="campo-aceite">
+            <input type="radio" name="tema" checked={tema === o.valor} onChange={() => escolher(o.valor)} />
+            {o.nome}
+          </label>
+        ))}
+      </fieldset>
+    </section>
+  );
+}
 
 // Mesmas regras do backend para a conta de demonstração.
 const MENSAGEM_DEMO = 'A conta de demonstração não permite trocar e-mail nem senha.';
@@ -220,6 +249,8 @@ export default function Configuracoes() {
           </fieldset>
         </form>
       </section>
+
+      <Aparencia />
 
       <section className="cartao sobre">
         <h2>Sobre o Syncro</h2>
