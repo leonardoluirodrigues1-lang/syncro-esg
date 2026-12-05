@@ -156,14 +156,15 @@ function Painel() {
   );
 }
 
-// Metas da empresa demo (seed-demo.mjs): 2 no prazo, 1 em atenção, 1 em risco.
-// Progresso ilustrativo, coerente com a regra da view: desvio = progresso - ritmo esperado.
-const RITMO_HOJE = 60;
+// Metas da empresa demo como o seed as deixa no dia da apresentação (npm run db:seed -- 2026-12-09):
+// ritmo esperado = 69/91 dias do 4º tri = 76%; no prazo = ritmo + 5; atenção = ritmo - 12; em risco = ritmo - 40
+// (progressoPara em backend/scripts/seed-demo.mjs). Mesma regra da view: desvio = progresso - ritmo esperado.
+const RITMO_HOJE = 76;
 const METAS_DEMO: [string, number, 'no_prazo' | 'atencao' | 'em_risco', string][] = [
-  ['Consumo de energia elétrica', 62, 'no_prazo', 'No prazo'],
-  ['Fornecedores com código de conduta', 58, 'no_prazo', 'No prazo'],
-  ['Consumo de água', 42, 'atencao', 'Atenção'],
-  ['Mulheres em cargos de liderança', 28, 'em_risco', 'Em risco'],
+  ['Consumo de energia elétrica', 81, 'no_prazo', 'No prazo'],
+  ['Fornecedores com código de conduta', 81, 'no_prazo', 'No prazo'],
+  ['Consumo de água', 64, 'atencao', 'Atenção'],
+  ['Mulheres em cargos de liderança', 36, 'em_risco', 'Em risco'],
 ];
 
 const PILARES_DEMO: [string, number][] = [
