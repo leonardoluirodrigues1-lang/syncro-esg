@@ -1115,6 +1115,7 @@ select:disabled {
 .cartao-score-geral {
   position: relative;
   isolation: isolate;
+  container-type: inline-size; /* o ramo do score olha a largura do próprio cartão (regra abaixo) */
 }
 .folhas {
   position: absolute;
@@ -1135,9 +1136,17 @@ select:disabled {
 .folhas-score {
   right: -6px;
   bottom: -4px;
-  width: 140px;
-  height: 56px;
+  width: 110px;
+  height: 44px;
   opacity: 0.35;
+}
+
+/* Cartão estreito (ex.: janela de ~1000 px, quatro cartões lado a lado): o ramo encostaria em
+   "Como calculamos". Abaixo de 300 px de cartão ele some; o link ocupa até ~150 px à esquerda. */
+@container (max-width: 300px) {
+  .folhas-score {
+    display: none;
+  }
 }
 /* Estados vazios e "Primeiros passos": ramo pequeno no fluxo do texto. */
 .folhas.folhas-vazio,
