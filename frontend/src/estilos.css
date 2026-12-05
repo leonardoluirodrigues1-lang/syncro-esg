@@ -1579,41 +1579,35 @@ select:disabled {
 
 /* ----- Painel: seções recolhíveis ("Ver detalhes"), fechadas por padrão ----- */
 
+.recolhivel {
+  margin-top: 12px;
+}
+
+/* O próprio summary é o link "Ver detalhes". */
 .recolhivel summary {
   cursor: pointer;
-  list-style: none; /* o "Ver detalhes" já indica que abre */
-}
-
-.recolhivel summary::-webkit-details-marker {
-  display: none;
-}
-
-.recolhivel summary h2 {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 12px;
-  margin: 0;
-}
-
-.recolhivel[open] summary h2 {
-  margin-bottom: 12px;
-}
-
-.ver-detalhes {
-  font-family: var(--fonte-texto);
+  list-style: none; /* o texto "Ver detalhes" já indica que abre */
+  width: fit-content;
   font-size: 14px;
   font-weight: 600;
   color: var(--verde-escuro);
   text-decoration: underline;
 }
 
+.recolhivel summary::-webkit-details-marker {
+  display: none;
+}
+
+.recolhivel[open] summary {
+  margin-bottom: 12px;
+}
+
 /* Aberto, o link vira "Fechar". */
-.recolhivel[open] .ver-detalhes {
+.recolhivel[open] summary {
   font-size: 0;
 }
 
-.recolhivel[open] .ver-detalhes::after {
+.recolhivel[open] summary::after {
   content: 'Fechar';
   font-size: 14px;
 }

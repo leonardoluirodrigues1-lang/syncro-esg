@@ -20,7 +20,7 @@ const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'o
 const DESCRICAO =
   'Resumo do desempenho ESG da empresa no trimestre: notas, metas e emissões. Escolha o trimestre ao lado para comparar.';
 
-// "Subiu 16 desde o 3º tri": fica no cartão verde, junto da nota (só quando há trimestre anterior).
+// "Subiu 16 desde o 3º tri": no card "Score geral por trimestre" (só quando há trimestre anterior).
 function textoVariacao(nota: number, anterior: number, nomeAnterior: string) {
   const d = Math.round(nota - anterior);
   return d > 0 ? `Subiu ${d} desde o ${nomeAnterior}` : d < 0 ? `Caiu ${-d} desde o ${nomeAnterior}` : `Igual ao ${nomeAnterior}`;
@@ -135,7 +135,6 @@ export default function Painel() {
           <strong className="score-grande">
             <NumeroSuave valor={scores.geral} formatar={inteiro} />
           </strong>
-          {anterior && <span className="texto-suave">{textoVariacao(scores.geral, anterior.geral, nomeAnterior)}</span>}
           <Link className="link-discreto" to="/relatorio#como-calculamos">
             Como calculamos
           </Link>
@@ -187,14 +186,18 @@ export default function Painel() {
         </div>
 
         <div className="coluna">
-          <details className="cartao recolhivel">
-            <summary>
-              <h2>
-                Emissões (escopo 2) <span className="ver-detalhes">Ver detalhes</span>
-              </h2>
-            </summary>
-            {/* Detalhe a um clique: explicação, kWh, fator do SIN e metodologia ficam dentro do "?". */}
-            <Ajuda pergunta="Como as emissões são calculadas?">
+          <div className="cartao">
+            <h2>Emissões (escopo 2)</h2>
+            <strong className="score-medio">
+              {formatarValor(dados.emissoes.tco2e, 'tCO₂e')} tCO<sub>2</sub>e
+            </strong>
+            <p className="texto-suave">a partir do consumo de energia do trimestre</p>
+            <details className="recolhivel">
+              <summary>
+                Ver detalhes<span className="visualmente-oculto"> das emissões</span>
+              </summary>
+              {/* Detalhe a um clique: explicação, kWh, fator do SIN e metodologia ficam dentro do "?". */}
+              <Ajuda pergunta="Como as emissões são calculadas?">
               <p>
                 Escopo 2 são as emissões indiretas da energia elétrica que a empresa compra. Multiplicamos os kWh
                 lançados pelo fator de emissão do SIN (Sistema Interligado Nacional, a rede elétrica do país) do mês,
@@ -213,20 +216,21 @@ export default function Painel() {
                 </p>
               )}
               <p>Metodologia: GHG Protocol – escopo 2 (abordagem por localização).</p>
-            </Ajuda>
-            <strong className="score-medio">
-              {formatarValor(dados.emissoes.tco2e, 'tCO₂e')} tCO<sub>2</sub>e
-            </strong>
-            <p className="texto-suave">a partir do consumo de energia do trimestre</p>
-          </details>
+              </Ajuda>
+            </details>
+          </div>
 
-          <details className="cartao recolhivel">
-            <summary>
-              <h2>
-                Score geral por trimestre <span className="ver-detalhes">Ver detalhes</span>
-              </h2>
-            </summary>
-            <div className="grafico">
+          {/* Evolução: a variação fica à vista; o gráfico, em "Ver detalhes". */}
+          <div className="cartao">
+            <h2>Score geral por trimestre</h2>
+            <strong className="score-medio">
+              {anterior ? textoVariacao(scores.geral, anterior.geral, nomeAnterior) : 'Primeiro trimestre'}
+            </strong>
+            <details className="recolhivel">
+              <summary>
+                Ver detalhes<span className="visualmente-oculto"> do score por trimestre</span>
+              </summary>
+              <div className="grafico">
               <ResponsiveContainer width="100%" height={220}>
                 {/* Cores pelas variáveis CSS, para o gráfico acompanhar o modo escuro. */}
                 <BarChart data={dados.historico} margin={{ top: 20 }}>
@@ -245,8 +249,9 @@ export default function Painel() {
                   </Bar>
                 </BarChart>
               </ResponsiveContainer>
-            </div>
-          </details>
+              </div>
+            </details>
+          </div>
         </div>
       </section>
 
