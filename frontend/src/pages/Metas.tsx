@@ -7,9 +7,11 @@ import AlertaMetas from '../components/AlertaMetas';
 import Barra, { LegendaHoje } from '../components/Barra';
 import SeletorPeriodo from '../components/SeletorPeriodo';
 import CabecalhoPagina from '../components/CabecalhoPagina';
+import EditorAlvo from '../components/EditorAlvo';
 import SeloStatus from '../components/SeloStatus';
 import Vazio from '../components/Vazio';
 import { agruparPorPilar, emAndamento, formatarPercentual, formatarValor, mediaMensal, periodoAtualId, PILARES } from '../formatos';
+import { erroDoAlvo } from '../metas/previaMeta';
 import type { Indicador, Meta, Periodo } from '../tipos';
 
 const FORMULARIO_VAZIO = { indicadorId: '', valorBase: '', valorAlvo: '' };
@@ -74,6 +76,8 @@ export default function Metas() {
     evento.preventDefault();
     setErro('');
     const valores = { valorBase: Number(formulario.valorBase), valorAlvo: Number(formulario.valorAlvo) };
+    // Alvo inválido: o erro já aparece junto do campo (EditorAlvo); o back recusaria do mesmo jeito.
+    if (indicador && erroDoAlvo(valores.valorBase, valores.valorAlvo, indicador.direcao)) return;
     try {
       if (editandoId) {
         // Na edição só a base e o alvo mudam; indicador e trimestre continuam os mesmos.
@@ -170,19 +174,14 @@ export default function Metas() {
             />
             <small className="dica-campo">Ponto de partida: quanto o indicador vale hoje, antes da meta.</small>
           </label>
-          <label>
-            Valor alvo
-            <input
-              type="number"
-              max={indicador?.unidade === '%' ? 100 : undefined} // percentuais vão até 100
-              step="any"
-              value={formulario.valorAlvo}
-              onChange={(e) => alterar('valorAlvo', e.target.value)}
-              required
-            />
-            <small className="dica-campo">Aonde a empresa quer chegar até o fim do trimestre.</small>
-          </label>
         </div>
+
+        <EditorAlvo
+          base={formulario.valorBase}
+          alvo={formulario.valorAlvo}
+          indicador={indicador}
+          aoMudar={(valor) => alterar('valorAlvo', valor)}
+        />
 
         {erro && <p className="mensagem-erro">{erro}</p>}
         <div className="botoes">

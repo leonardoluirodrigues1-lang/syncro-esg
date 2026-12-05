@@ -87,7 +87,8 @@
 
 /* Botões: leve elevação no hover/foco e um "aperto" no clique. */
 .botao,
-.sim-nao button {
+.sim-nao button,
+.botao-atalho {
   transition:
     transform var(--duracao-rapida) var(--suavizar),
     box-shadow var(--duracao-rapida) var(--suavizar),
