@@ -2045,3 +2045,22 @@ input[readonly] {
   color: var(--suave);
   cursor: default;
 }
+
+/* Diagnóstico, "E se…?": os 3 números (CO₂, economia, Ambiental) em três colunas iguais, numa linha só
+   até cartões estreitos (~1000 px de janela); o número fica menor que nos outros cartões para caber. */
+.simulador .numeros-lado-a-lado {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px 12px;
+}
+
+.simulador .score-medio {
+  font-size: 22px;
+}
+
+/* Celular bem estreito: um número por linha. */
+@media (max-width: 420px) {
+  .simulador .numeros-lado-a-lado {
+    grid-template-columns: 1fr;
+  }
+}
