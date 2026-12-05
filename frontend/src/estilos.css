@@ -2029,3 +2029,10 @@ input[aria-invalid='true'] {
     grid-template-columns: 1fr;
   }
 }
+
+/* Campo somente leitura (base na edição de meta): parece fixo, mas continua legível e focável. */
+input[readonly] {
+  background: var(--fundo-claro);
+  color: var(--suave);
+  cursor: default;
+}

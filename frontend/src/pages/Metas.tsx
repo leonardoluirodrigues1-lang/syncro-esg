@@ -163,7 +163,7 @@ export default function Metas() {
               <optgroup key={grupo.pilar} label={PILARES[grupo.pilar].nome}>
                 {grupo.itens.map((i) => (
                   <option key={i.id} value={i.id}>
-                    {i.codigo} · {i.nome}
+                    {i.nome}
                   </option>
                 ))}
               </optgroup>
@@ -189,9 +189,14 @@ export default function Metas() {
               step="any"
               value={formulario.valorBase}
               onChange={(e) => alterar('valorBase', e.target.value)}
+              readOnly={editandoId !== null} // na edição a base não muda: o progresso é medido a partir dela
               required
             />
-            <small className="dica-campo">Ponto de partida: quanto o indicador vale hoje, antes da meta.</small>
+            <small className="dica-campo">
+              {editandoId
+                ? 'A base é fixada quando a meta é criada.'
+                : 'Ponto de partida: quanto o indicador vale hoje, antes da meta.'}
+            </small>
           </label>
         </div>
 
