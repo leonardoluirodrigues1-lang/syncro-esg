@@ -5,6 +5,7 @@ import { api, comPeriodo } from '../api';
 import Ajuda from '../components/Ajuda';
 import Barra, { LegendaHoje } from '../components/Barra';
 import SeletorPeriodo from '../components/SeletorPeriodo';
+import AlertaFechavel from '../components/AlertaFechavel';
 import CabecalhoPagina from '../components/CabecalhoPagina';
 import Folhas from '../components/Folhas';
 import NumeroSuave from '../components/NumeroSuave';
@@ -34,7 +35,7 @@ function Resumo({ metas }: { metas: Meta[] }) {
   const n = pendentes.length;
   if (metas.length === 0) return null; // sem metas, o painel mostra a chamada para o Diagnóstico
   return (
-    <section className="resumo-painel" aria-label="Situação das metas">
+    <AlertaFechavel className="resumo-painel" role="status" aria-label="Situação das metas">
       {n > 0 ? (
         <span className={classe}>
           {andamento
@@ -45,7 +46,7 @@ function Resumo({ metas }: { metas: Meta[] }) {
       ) : (
         <span className="resumo-ok">{andamento ? 'Todas as metas no prazo' : 'Todas as metas atingidas'}</span>
       )}
-    </section>
+    </AlertaFechavel>
   );
 }
 

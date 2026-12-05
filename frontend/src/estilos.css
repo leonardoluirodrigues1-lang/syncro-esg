@@ -1493,7 +1493,7 @@ select:disabled {
   margin-left: 8px;
   color: var(--verde-escuro);
 }
-.resumo-painel > * + *::before {
+.resumo-painel > * + *:not(.botao-fechar)::before {
   content: '·';
   content: '·' / '';
   margin-right: 20px;
@@ -1856,4 +1856,37 @@ select:disabled {
   .passos-diagnostico li {
     font-size: 12px;
   }
+}
+
+/* ----- Alertas fecháveis (AlertaFechavel): X no canto direito ----- */
+.alerta-fechavel {
+  align-items: center;
+}
+
+.botao-fechar {
+  margin-left: auto;
+  flex-shrink: 0;
+  display: inline-grid;
+  place-items: center;
+  width: 32px; /* área de clique mínima */
+  height: 32px;
+  padding: 0;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--suave);
+  font: inherit;
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.botao-fechar:hover {
+  background: var(--fundo-claro);
+  color: var(--tinta);
+}
+
+/* Com "Ver metas" à direita, o link já empurra o X para o canto: sem margem dupla. */
+.alerta-metas a + .botao-fechar {
+  margin-left: 0;
 }

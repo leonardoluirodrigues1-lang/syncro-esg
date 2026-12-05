@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import AlertaFechavel from './AlertaFechavel';
 import { STATUS } from '../formatos';
 import type { Meta } from '../tipos';
 
@@ -13,7 +14,7 @@ export default function AlertaMetas({ metas, comLink = true }: { metas: Meta[]; 
   const texto =
     precisam.length === 1 ? '1 meta precisa de atenção' : `${precisam.length} metas precisam de atenção`;
   return (
-    <div className={`alerta-metas ${risco ? 'alerta-risco' : 'alerta-atencao'}`} role="status">
+    <AlertaFechavel className={`alerta-metas ${risco ? 'alerta-risco' : 'alerta-atencao'}`} role="status">
       <svg className="alerta-icone" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
         <path d="M8 1.8 15 14.2H1Z" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
         <path d="M8 6.2v3.6M8 11.9v.1" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
@@ -28,6 +29,6 @@ export default function AlertaMetas({ metas, comLink = true }: { metas: Meta[]; 
         ))}
       </ul>
       {comLink && <Link to="/metas">Ver metas</Link>}
-    </div>
+    </AlertaFechavel>
   );
 }

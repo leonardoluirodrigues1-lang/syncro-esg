@@ -135,6 +135,18 @@
   animation: confirmar var(--duracao-media) var(--suavizar) backwards;
 }
 
+/* Alerta fechado (X): some com um fade curto antes de sair da tela (AlertaFechavel.tsx). */
+@keyframes sumir {
+  to {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+.alerta-fechavel.saindo {
+  animation: sumir var(--duracao-rapida) var(--suavizar) forwards;
+}
+
 /* Troca de tema: tema.ts põe a classe por 300 ms, só durante a troca (fora disso não há transição de cor). */
 .trocando-tema,
 .trocando-tema * {
