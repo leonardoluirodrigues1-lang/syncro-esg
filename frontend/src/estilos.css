@@ -1420,11 +1420,6 @@ select:disabled {
   align-items: start;
 }
 
-/* Na coluna estreita, os 4 scores ficam em 2 x 2. */
-.grade-scores-compacta {
-  grid-template-columns: 1fr 1fr;
-}
-
 .numeros-lado-a-lado {
   display: flex;
   flex-wrap: wrap;
@@ -1443,19 +1438,6 @@ select:disabled {
 .simulador input[type='range'] {
   padding: 0;
   accent-color: var(--verde-escuro);
-}
-
-.lista-recomendacoes {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
-.lista-recomendacoes p {
-  margin: 4px 0 0;
 }
 
 .rodape-diagnostico {
@@ -1533,4 +1515,243 @@ select:disabled {
 .chamada-diagnostico h2,
 .chamada-diagnostico p {
   margin: 0;
+}
+
+/* ----- Diagnóstico em 3 passos ----- */
+
+.abertura-diagnostico {
+  max-width: 640px;
+  margin: 24px auto 0;
+  padding: 40px 32px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.abertura-diagnostico h1 {
+  font-family: var(--fonte-titulo);
+  font-size: clamp(26px, 4vw, 34px);
+  font-weight: 500;
+  line-height: 1.2;
+  margin: 0;
+}
+
+.abertura-diagnostico p {
+  margin: 0;
+  font-size: 16px;
+}
+
+.abertura-diagnostico .botoes {
+  justify-content: center;
+  margin-top: 8px;
+}
+
+.botao-grande {
+  min-height: 48px;
+  padding: 12px 24px;
+  font-size: 16px;
+}
+
+/* Título que recebe o foco ao trocar de etapa: sem contorno, porque não é clicável. */
+[tabindex='-1']:focus {
+  outline: none;
+}
+
+/* Barra de progresso: 1 Sua empresa · 2 Práticas · 3 Resultado */
+.passos-diagnostico {
+  list-style: none;
+  margin: 0 auto 20px;
+  padding: 0;
+  max-width: 640px;
+  display: flex;
+  gap: 8px;
+}
+
+.passos-diagnostico li {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-bottom: 8px;
+  border-bottom: 3px solid var(--linha);
+  color: var(--suave);
+  font-size: 14px;
+}
+
+.passos-diagnostico .passo-atual {
+  border-color: var(--verde);
+  color: var(--tinta);
+  font-weight: 600;
+}
+
+.passos-diagnostico .passo-feito {
+  border-color: var(--verde);
+}
+
+.passo-numero {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 1px solid currentColor;
+  font-size: 12px;
+  flex-shrink: 0;
+}
+
+.passo-atual .passo-numero {
+  background: var(--verde-escuro);
+  border-color: var(--verde-escuro);
+  color: var(--branco);
+}
+
+/* Passos 1 e 2: uma coluna centralizada, largura confortável de leitura. */
+.etapa-diagnostico {
+  max-width: 640px;
+  margin: 0 auto;
+}
+
+.etapa-diagnostico h2 {
+  margin: 0;
+}
+
+.campos-grandes label {
+  font-size: 15px;
+}
+
+.campos-grandes input {
+  font-size: 20px;
+  padding: 12px 14px;
+}
+
+.navegacao-etapas {
+  justify-content: space-between;
+  margin-top: 8px;
+}
+
+.bloco-perguntas {
+  gap: 0;
+}
+
+.pergunta-sim-nao {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 0;
+  border-top: 1px solid var(--linha);
+}
+
+.pergunta {
+  font-weight: 600;
+}
+
+.sim-nao {
+  display: flex;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.sim-nao button {
+  font: inherit;
+  font-weight: 600;
+  min-width: 72px;
+  min-height: 44px;
+  border-radius: 8px;
+  border: 1px solid var(--linha);
+  background: var(--branco);
+  color: var(--tinta);
+  cursor: pointer;
+}
+
+.sim-nao button[aria-pressed='true'] {
+  background: var(--verde-escuro);
+  border-color: var(--verde-escuro);
+  color: var(--branco);
+}
+
+/* Passo 3: resultado */
+.resultado-diagnostico {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.frase-resumo {
+  font-family: var(--fonte-titulo);
+  font-size: clamp(22px, 3vw, 28px);
+  font-weight: 500;
+  line-height: 1.25;
+  margin: 0;
+}
+
+.lista-prioridades {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.cartao-prioridade {
+  border-left: 5px solid;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.cartao-prioridade h3 {
+  font-size: 19px;
+  margin: 0;
+}
+
+.cartao-prioridade p {
+  margin: 0;
+}
+
+.prioridade-topo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.prioridade-numero {
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--suave);
+}
+
+.etiqueta-pilar {
+  font-size: 12px;
+  font-weight: 700;
+  padding: 2px 10px;
+  border: 1.5px solid;
+  border-radius: 99px;
+}
+
+.meta-destaque {
+  padding: 10px 12px;
+  background: var(--fundo-claro);
+  border-radius: 8px;
+  font-size: 15px;
+}
+
+@media (max-width: 560px) {
+  .pergunta-sim-nao {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .sim-nao button {
+    flex: 1;
+  }
+
+  .passos-diagnostico li {
+    font-size: 12px;
+  }
 }

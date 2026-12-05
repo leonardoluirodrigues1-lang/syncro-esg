@@ -109,8 +109,41 @@ function BotaoMeta(props: {
   );
 }
 
+
+// Etapas do fluxo guiado. 0 = tela de abertura (fora da barra de progresso).
+const ETAPAS = ['Sua empresa', 'Práticas', 'Resultado'];
+
+// Começa com a energia vazia (NaN) para o campo não aparecer com um "0" que atrapalha a digitação.
+const INICIO: DadosDiagnostico = { ...DADOS_VAZIOS, energiaKwhMes: NaN };
+
+const NOME_COM_ARTIGO: Record<'E' | 'S' | 'G', string> = { E: 'no Ambiental', S: 'no Social', G: 'na Governança' };
+
+// Frase do topo do resultado: o pilar mais forte e o que mais precisa de atenção.
+function fraseResumo(scores: { ambiental: number; social: number; governanca: number }) {
+  const notas = [
+    { pilar: 'E' as const, nota: scores.ambiental },
+    { pilar: 'S' as const, nota: scores.social },
+    { pilar: 'G' as const, nota: scores.governanca },
+  ].sort((a, b) => b.nota - a.nota);
+  const melhor = notas[0];
+  const pior = notas[2];
+  if (melhor.nota === pior.nota) {
+    return melhor.nota >= 67
+      ? 'Sua empresa vai bem nos três pilares.'
+      : 'Os três pilares estão no mesmo nível: comece pelas prioridades abaixo.';
+  }
+  if (melhor.nota < 50) {
+    return `Sua empresa está começando: o ponto mais forte está ${NOME_COM_ARTIGO[melhor.pilar]}, e o que mais pede atenção está ${NOME_COM_ARTIGO[pior.pilar]}.`;
+  }
+  return `Sua empresa vai bem ${NOME_COM_ARTIGO[melhor.pilar]} e precisa de atenção ${NOME_COM_ARTIGO[pior.pilar]}.`;
+}
+
+// "Mandar 30% do lixo..." -> "mandar 30% do lixo...", para caber no meio da frase "Meta: ...".
+const minuscula = (texto: string) => texto.charAt(0).toLowerCase() + texto.slice(1);
+
 export default function Diagnostico() {
-  const [dados, setDados] = useState<DadosDiagnostico>(EXEMPLO_PADARIA);
+  const [etapa, setEtapa] = useState(0);
+  const [dados, setDados] = useState<DadosDiagnostico>(INICIO);
   const r = calcularDiagnostico(dados); // recalcula a cada alteração: não há botão "calcular"
   const { podeEditar } = useOutletContext<ContextoLayout>();
   // Metas criadas nesta visita: indicador -> título da recomendação que criou.
@@ -118,6 +151,13 @@ export default function Diagnostico() {
   const [criadas, setCriadas] = useState<Record<number, string>>({});
   const [enviando, setEnviando] = useState('');
   const [erro, setErro] = useState({ titulo: '', mensagem: '' });
+  const tituloEtapa = useRef<HTMLHeadingElement>(null);
+
+  // A cada troca de etapa: volta ao topo e leva o foco ao título (o leitor de tela anuncia a etapa nova).
+  useEffect(() => {
+    window.scrollTo(0, 0);
+    tituloEtapa.current?.focus();
+  }, [etapa]);
 
   // Usa o POST /metas que a tela Metas já usa: sem periodoId, a meta vale para o trimestre atual
   // (empresa e usuário vêm do token). O backend não tem título nem prazo: o prazo é o fim do trimestre.
@@ -147,65 +187,163 @@ export default function Diagnostico() {
     onChange: (e: ChangeEvent<HTMLInputElement>) => alterar(campo, e.target.valueAsNumber),
   });
 
+  function usarExemplo() {
+    setDados(EXEMPLO_PADARIA);
+    setEtapa(3);
+  }
+
+  function refazer() {
+    setDados(INICIO);
+    setEtapa(1);
+  }
+
   const pilares = [
     { ...PILARES.E, score: r.scores.ambiental },
     { ...PILARES.S, score: r.scores.social },
     { ...PILARES.G, score: r.scores.governanca },
   ];
 
+  const rodape = (
+    <p className="texto-suave rodape-diagnostico">
+      Estimativa baseada no fator médio de emissão do SIN (MCTI). Diagnóstico preliminar, não substitui inventário oficial.
+    </p>
+  );
+
+  // Tela de abertura: uma frase, uma linha e dois caminhos.
+  if (etapa === 0) {
+    return (
+      <>
+        <section className="cartao abertura-diagnostico">
+          <Folhas lugar="passos" />
+          <h1 ref={tituloEtapa} tabIndex={-1}>
+            Descubra em 1 minuto onde sua empresa está no ESG
+          </h1>
+          <p className="texto-suave">Responda algumas perguntas simples e veja o que fazer primeiro.</p>
+          <div className="botoes">
+            <button type="button" className="botao botao-grande" onClick={() => setEtapa(1)}>
+              Começar
+            </button>
+            <button type="button" className="botao botao-secundario botao-grande" onClick={usarExemplo}>
+              Usar exemplo de uma padaria
+            </button>
+          </div>
+        </section>
+        {rodape}
+      </>
+    );
+  }
+
   return (
     <>
-      <CabecalhoPagina
-        titulo="Diagnóstico Rápido"
-        descricao="Responda em 2 minutos e veja na hora as notas E, S e G, o CO₂ da sua energia e por onde começar."
-      >
-        <button type="button" className="botao botao-secundario" onClick={() => setDados(DADOS_VAZIOS)}>
-          Limpar
-        </button>
-      </CabecalhoPagina>
+      <CabecalhoPagina titulo="Diagnóstico Rápido" descricao="Três passos: sua empresa, suas práticas e o que fazer primeiro." />
 
-      <div className="grade-duas-colunas grade-diagnostico">
-        <form className="cartao formulario" onSubmit={(e) => e.preventDefault()} aria-label="Dados da empresa">
-          <div className="linha-campos">
-            <label>
-              Energia elétrica por mês (kWh)
-              <input type="number" min={0} step={10} inputMode="decimal" {...numero('energiaKwhMes')} />
-              <span className="dica-campo">Está na conta de luz, em "consumo".</span>
-            </label>
-            <label>
-              Funcionários
-              <input type="number" min={1} step={1} inputMode="numeric" {...numero('funcionarios')} />
-              <span className="dica-campo">Contando o dono.</span>
-            </label>
-          </div>
+      {/* Barra de progresso: a etapa atual leva aria-current para o leitor de tela. */}
+      <ol className="passos-diagnostico" aria-label="Etapas do diagnóstico">
+        {ETAPAS.map((nome, i) => (
+          <li
+            key={nome}
+            className={i + 1 === etapa ? 'passo-atual' : i + 1 < etapa ? 'passo-feito' : undefined}
+            aria-current={i + 1 === etapa ? 'step' : undefined}
+          >
+            <span className="passo-numero" aria-hidden="true">
+              {i + 1 < etapa ? '✓' : i + 1}
+            </span>
+            {nome}
+          </li>
+        ))}
+      </ol>
+
+      {etapa === 1 && (
+        <form
+          className="cartao formulario etapa-diagnostico campos-grandes"
+          onSubmit={(e) => {
+            e.preventDefault();
+            setEtapa(2);
+          }}
+        >
+          <h2 ref={tituloEtapa} tabIndex={-1}>
+            Sua empresa
+          </h2>
           <label>
-            Preço do kWh (R$)
-            <input type="number" min={0} step={0.01} inputMode="decimal" {...numero('tarifaKwh')} />
-            <span className="dica-campo">Valor da conta dividido pelos kWh. Se não souber, deixe R$ 0,80.</span>
+            Quanta energia a empresa gasta por mês? (kWh)
+            <input type="number" min={0} step={10} inputMode="decimal" placeholder="ex.: 1800" {...numero('energiaKwhMes')} />
+            <span className="dica-campo">Está na sua conta de luz, no campo "consumo".</span>
           </label>
+          <label>
+            Quantas pessoas trabalham na empresa?
+            <input type="number" min={1} step={1} inputMode="numeric" {...numero('funcionarios')} />
+            <span className="dica-campo">Contando o dono.</span>
+          </label>
+          <label>
+            Quanto custa cada kWh? (R$)
+            <input type="number" min={0} step={0.01} inputMode="decimal" {...numero('tarifaKwh')} />
+            <span className="dica-campo">Já deixamos R$ 0,80, a média. Se souber o seu, troque.</span>
+          </label>
+          <div className="botoes navegacao-etapas">
+            <button type="button" className="botao botao-secundario" onClick={() => setEtapa(0)}>
+              Voltar
+            </button>
+            <button type="submit" className="botao">
+              Avançar
+            </button>
+          </div>
+        </form>
+      )}
 
+      {etapa === 2 && (
+        <form
+          className="cartao formulario etapa-diagnostico"
+          onSubmit={(e) => {
+            e.preventDefault();
+            setEtapa(3);
+          }}
+        >
+          <h2 ref={tituloEtapa} tabIndex={-1}>
+            Práticas
+          </h2>
+          <p className="texto-suave">Marque Sim para o que a empresa já faz hoje.</p>
           {PERGUNTAS.map(({ pilar, praticas }) => (
-            <fieldset key={pilar}>
+            <fieldset key={pilar} className="bloco-perguntas">
               <legend style={{ color: PILARES[pilar].texto }}>{PILARES[pilar].nome}</legend>
               {praticas.map((p) => (
-                <label key={p.campo} className="campo-aceite">
-                  <input
-                    type="checkbox"
-                    checked={dados[p.campo] as boolean}
-                    onChange={(e) => alterar(p.campo, e.target.checked)}
-                  />
-                  <span>
-                    {p.pergunta}
+                <div key={p.campo} className="pergunta-sim-nao">
+                  <div>
+                    <span id={`pergunta-${p.campo}`} className="pergunta">
+                      {p.pergunta}
+                    </span>
                     <span className="dica-campo bloco">{p.ajuda}</span>
-                  </span>
-                </label>
+                  </div>
+                  {/* Dois botões grandes; aria-pressed diz ao leitor de tela qual está escolhido. */}
+                  <div className="sim-nao" role="group" aria-labelledby={`pergunta-${p.campo}`}>
+                    <button type="button" aria-pressed={dados[p.campo] === true} onClick={() => alterar(p.campo, true)}>
+                      Sim
+                    </button>
+                    <button type="button" aria-pressed={dados[p.campo] === false} onClick={() => alterar(p.campo, false)}>
+                      Não
+                    </button>
+                  </div>
+                </div>
               ))}
             </fieldset>
           ))}
+          <div className="botoes navegacao-etapas">
+            <button type="button" className="botao botao-secundario" onClick={() => setEtapa(1)}>
+              Voltar
+            </button>
+            <button type="submit" className="botao">
+              Ver resultado
+            </button>
+          </div>
         </form>
+      )}
 
-        <section className="coluna" aria-label="Resultado do diagnóstico">
-          <div className="grade-scores grade-scores-compacta">
+      {etapa === 3 && (
+        <div className="resultado-diagnostico">
+          <h2 ref={tituloEtapa} tabIndex={-1} className="frase-resumo">
+            {fraseResumo(r.scores)}
+          </h2>
+
+          <section className="grade-scores" aria-label="Notas">
             <div className="cartao cartao-score-geral">
               <Folhas lugar="score" tom="claro" />
               <span className="rotulo">Score ESG geral</span>
@@ -224,92 +362,33 @@ export default function Diagnostico() {
                 <Barra fracao={p.score / 100} cor={p.cor} />
               </div>
             ))}
-          </div>
+          </section>
 
-          <div className="cartao">
-            <h2>
-              CO<sub>2</sub> da energia
-            </h2>
-            <p className="numeros-lado-a-lado">
-              <span>
-                <strong className="score-medio">
-                  <NumeroSuave valor={r.co2KgMes} formatar={(n) => formatarValor(n, 'kg')} />
-                </strong>{' '}
-                kg/mês
-              </span>
-              <span>
-                <strong className="score-medio">
-                  <NumeroSuave valor={r.co2KgAno / 1000} formatar={(n) => formatarValor(n, 'tCO₂e')} />
-                </strong>{' '}
-                t/ano
-              </span>
-            </p>
-            <p className="texto-suave">
-              {formatarValor(r.energiaPorFuncionario, 'kWh')} kWh por funcionário por mês.
-            </p>
-          </div>
-
-          <div className="cartao simulador">
-            <h2>E se…?</h2>
-            <label>
-              Reduzir a energia em {dados.reducaoEnergiaPercent}%
-              <input
-                type="range"
-                min={0}
-                max={50}
-                step={5}
-                value={dados.reducaoEnergiaPercent}
-                aria-valuetext={`${dados.reducaoEnergiaPercent}% de redução`}
-                onChange={(e) => alterar('reducaoEnergiaPercent', Number(e.target.value))}
-              />
-            </label>
-            <div className="numeros-lado-a-lado">
-              <span>
-                <span className="rotulo">CO₂ evitado por ano</span>
-                <strong className="score-medio">
-                  <NumeroSuave valor={r.co2EvitadoKgAno} formatar={(n) => formatarValor(n, 'kg')} />
-                </strong>{' '}
-                kg
-              </span>
-              <span>
-                <span className="rotulo">Economia por ano</span>
-                <strong className="score-medio">
-                  <NumeroSuave valor={r.economiaReaisAno} formatar={reais} />
-                </strong>
-              </span>
-              <span>
-                <span className="rotulo" style={{ color: PILARES.E.texto }}>
-                  Ambiental
-                </span>
-                <strong className="score-medio">
-                  <NumeroSuave valor={r.scores.ambiental} formatar={inteiro} />
-                </strong>
-              </span>
-            </div>
-            <p className="texto-suave">Planejar reduzir pelo menos 10% já soma 25 pontos no Ambiental.</p>
-          </div>
-
-          <div className="cartao">
-            <h2>Por onde começar</h2>
+          <section aria-labelledby="titulo-prioridades">
+            <h2 id="titulo-prioridades">O que fazer primeiro</h2>
             {r.recomendacoes.length === 0 && <Vazio>Nenhuma recomendação: todas as práticas estão em dia.</Vazio>}
-            <ul className="lista-recomendacoes">
-              {r.recomendacoes.map((rec) => (
-                <li key={rec.titulo}>
-                  <strong>
-                    <span className="ponto-pilar" style={{ background: PILARES[rec.pilar].cor }} aria-hidden="true" />
-                    {rec.titulo}
-                  </strong>
-                  <span className="visualmente-oculto"> (pilar {PILARES[rec.pilar].nome})</span>
+            <ol className="lista-prioridades">
+              {r.recomendacoes.map((rec, i) => (
+                <li key={rec.titulo} className="cartao cartao-prioridade" style={{ borderLeftColor: PILARES[rec.pilar].cor }}>
+                  <div className="prioridade-topo">
+                    <span className="prioridade-numero">Prioridade {i + 1}</span>
+                    <span className="etiqueta-pilar" style={{ color: PILARES[rec.pilar].texto, borderColor: PILARES[rec.pilar].cor }}>
+                      {PILARES[rec.pilar].nome}
+                    </span>
+                  </div>
+                  <h3>{rec.titulo}</h3>
                   <p className="texto-suave">{rec.porque}</p>
-                  {rec.metaSugerida && (
-                    <p className="dica-campo">
-                      Meta sugerida: {rec.metaSugerida.titulo} ({formatarValor(rec.metaSugerida.valorBase)} →{' '}
-                      {formatarValor(rec.metaSugerida.valorAlvo)} {rec.metaSugerida.unidade}, até o fim do trimestre)
+                  {rec.metaSugerida ? (
+                    <p className="meta-destaque">
+                      <strong>Meta:</strong> {minuscula(rec.metaSugerida.titulo)} até o fim do trimestre
+                      <span className="dica-campo bloco">
+                        De {formatarValor(rec.metaSugerida.valorBase)} para {formatarValor(rec.metaSugerida.valorAlvo)}{' '}
+                        {rec.metaSugerida.unidade}
+                      </span>
                     </p>
-                  )}
-                  {/* Sem indicador no catálogo: vira um lançamento em Registrar ações, com a descrição já escrita. */}
-                  {!rec.metaSugerida && (
-                    <p className="dica-campo">Prática de gestão: registre como ação quando implementar.</p>
+                  ) : (
+                    // Sem indicador no catálogo: vira um lançamento em Registrar ações, com a descrição já escrita.
+                    <p className="meta-destaque">Prática de gestão: registre como ação quando implementar.</p>
                   )}
                   {!rec.metaSugerida && podeEditar && (
                     <div className="botao-meta">
@@ -334,14 +413,86 @@ export default function Diagnostico() {
                   )}
                 </li>
               ))}
-            </ul>
-          </div>
-        </section>
-      </div>
+            </ol>
+          </section>
 
-      <p className="texto-suave rodape-diagnostico">
-        Estimativa baseada no fator médio de emissão do SIN (MCTI). Diagnóstico preliminar, não substitui inventário oficial.
-      </p>
+          <section className="grade-duas-colunas grade-diagnostico">
+            <div className="cartao simulador">
+              <h2>E se…?</h2>
+              <label>
+                Reduzir a energia em {dados.reducaoEnergiaPercent}%
+                <input
+                  type="range"
+                  min={0}
+                  max={50}
+                  step={5}
+                  value={dados.reducaoEnergiaPercent}
+                  aria-valuetext={`${dados.reducaoEnergiaPercent}% de redução`}
+                  onChange={(e) => alterar('reducaoEnergiaPercent', Number(e.target.value))}
+                />
+              </label>
+              <div className="numeros-lado-a-lado">
+                <span>
+                  <span className="rotulo">CO₂ evitado por ano</span>
+                  <strong className="score-medio">
+                    <NumeroSuave valor={r.co2EvitadoKgAno} formatar={(n) => formatarValor(n, 'kg')} />
+                  </strong>{' '}
+                  kg
+                </span>
+                <span>
+                  <span className="rotulo">Economia por ano</span>
+                  <strong className="score-medio">
+                    <NumeroSuave valor={r.economiaReaisAno} formatar={reais} />
+                  </strong>
+                </span>
+                <span>
+                  <span className="rotulo" style={{ color: PILARES.E.texto }}>
+                    Ambiental
+                  </span>
+                  <strong className="score-medio">
+                    <NumeroSuave valor={r.scores.ambiental} formatar={inteiro} />
+                  </strong>
+                </span>
+              </div>
+              <p className="texto-suave">Planejar reduzir pelo menos 10% já soma 25 pontos no Ambiental.</p>
+            </div>
+
+            <div className="cartao">
+              <h2>
+                CO<sub>2</sub> da energia
+              </h2>
+              <p className="numeros-lado-a-lado">
+                <span>
+                  <strong className="score-medio">
+                    <NumeroSuave valor={r.co2KgMes} formatar={(n) => formatarValor(n, 'kg')} />
+                  </strong>{' '}
+                  kg/mês
+                </span>
+                <span>
+                  <strong className="score-medio">
+                    <NumeroSuave valor={r.co2KgAno / 1000} formatar={(n) => formatarValor(n, 'tCO₂e')} />
+                  </strong>{' '}
+                  t/ano
+                </span>
+              </p>
+              <p className="texto-suave">
+                {formatarValor(r.energiaPorFuncionario, 'kWh')} kWh por pessoa por mês.
+              </p>
+            </div>
+          </section>
+
+          <div className="botoes navegacao-etapas">
+            <button type="button" className="botao botao-secundario" onClick={() => setEtapa(2)}>
+              Voltar
+            </button>
+            <button type="button" className="botao-link" onClick={refazer}>
+              Refazer diagnóstico
+            </button>
+          </div>
+        </div>
+      )}
+
+      {rodape}
     </>
   );
 }
