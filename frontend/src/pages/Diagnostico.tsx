@@ -188,6 +188,11 @@ export default function Diagnostico() {
     { ...PILARES.G, score: r.scores.governanca },
   ];
 
+  // Título e subtítulo iguais em todas as telas do Diagnóstico, inclusive na abertura.
+  const cabecalho = (
+    <CabecalhoPagina titulo="Diagnóstico Rápido" descricao="Três passos: sua empresa, suas práticas e o que fazer primeiro." />
+  );
+
   const rodape = (
     <p className="texto-suave rodape-diagnostico">
       Estimativa baseada no fator médio de emissão do SIN de set/2026 (MCTI). Diagnóstico preliminar, não substitui inventário oficial.
@@ -197,12 +202,13 @@ export default function Diagnostico() {
   // Tela de abertura: uma frase, uma linha e dois caminhos.
   if (etapa === 0) {
     return (
-      <>
+      <div className="pagina-diagnostico">
+        {cabecalho}
         <section className="cartao abertura-diagnostico">
           <Folhas lugar="diagnostico" />
-          <h1 ref={tituloEtapa} tabIndex={-1}>
+          <h2 ref={tituloEtapa} tabIndex={-1}>
             Descubra em 1 minuto onde sua empresa está no ESG
-          </h1>
+          </h2>
           <p className="texto-suave">Responda algumas perguntas simples e veja o que fazer primeiro.</p>
           <div className="botoes">
             <button type="button" className="botao botao-grande" onClick={() => irPara(1)}>
@@ -214,13 +220,14 @@ export default function Diagnostico() {
           </div>
         </section>
         {rodape}
-      </>
+      </div>
     );
   }
 
+  // Uma coluna só (.pagina-diagnostico): cabeçalho, barra de passos, conteúdo e aviso com a mesma largura.
   return (
-    <>
-      <CabecalhoPagina titulo="Diagnóstico Rápido" descricao="Três passos: sua empresa, suas práticas e o que fazer primeiro." />
+    <div className="pagina-diagnostico">
+      {cabecalho}
 
       {/* Barra de progresso: a etapa atual leva aria-current para o leitor de tela. */}
       <ol className="passos-diagnostico" aria-label="Etapas do diagnóstico">
@@ -515,6 +522,6 @@ export default function Diagnostico() {
       </div>
 
       {rodape}
-    </>
+    </div>
   );
 }

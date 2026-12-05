@@ -1556,6 +1556,17 @@ select:disabled {
 .rodape-diagnostico {
   margin-top: 24px;
   font-size: 12px;
+  text-align: center;
+}
+
+/* Diagnóstico numa coluna centralizada: tudo com a mesma largura e o mesmo alinhamento, em todos os passos. */
+.pagina-diagnostico {
+  max-width: 760px;
+  margin: 0 auto;
+}
+
+.pagina-diagnostico .cabecalho-pagina {
+  margin-bottom: 28px; /* respiro entre o subtítulo e a barra de passos */
 }
 
 .botao-meta {
@@ -1622,8 +1633,6 @@ select:disabled {
 /* ----- Diagnóstico em 3 passos ----- */
 
 .abertura-diagnostico {
-  max-width: 640px;
-  margin: 24px auto 0;
   padding: 40px 32px;
   text-align: center;
   display: flex;
@@ -1632,7 +1641,7 @@ select:disabled {
   gap: 14px;
 }
 
-.abertura-diagnostico h1 {
+.abertura-diagnostico h2 {
   font-family: var(--fonte-titulo);
   font-size: clamp(26px, 4vw, 34px);
   font-weight: 500;
@@ -1664,9 +1673,8 @@ select:disabled {
 /* Barra de progresso: 1 Sua empresa · 2 Práticas · 3 Resultado */
 .passos-diagnostico {
   list-style: none;
-  margin: 0 auto 20px;
+  margin: 0 0 20px;
   padding: 0;
-  max-width: 640px;
   display: flex;
   gap: 8px;
 }
@@ -1707,12 +1715,6 @@ select:disabled {
   background: var(--verde-forte);
   border-color: var(--verde-forte);
   color: var(--sobre-verde);
-}
-
-/* Passos 1 e 2: uma coluna centralizada, largura confortável de leitura. */
-.etapa-diagnostico {
-  max-width: 640px;
-  margin: 0 auto;
 }
 
 .etapa-diagnostico h2 {
