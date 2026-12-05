@@ -29,6 +29,7 @@ export interface DadosDiagnostico {
 
 // Meta no formato do POST /metas: indicador do catálogo + base + alvo.
 // A meta do sistema vale até o fim do trimestre; prazoDias é só a sugestão mostrada na tela.
+// O título não fala de prazo: a tela completa com "até o fim do trimestre".
 export interface MetaSugerida {
   indicadorId: number;
   titulo: string;
@@ -161,14 +162,14 @@ export function calcularDiagnostico(dados: DadosDiagnostico): ResultadoDiagnosti
       pilar: 'S',
       titulo: 'Treinar a equipe',
       porque: 'Equipe treinada erra menos, desperdiça menos e fica mais tempo na empresa.',
-      metaSugerida: meta(SOC_01, '4 horas de treinamento por funcionário', 0, 4, 'h'),
+      metaSugerida: meta(SOC_01, 'Dar 4 horas de treinamento por funcionário', 0, 4, 'h'),
     },
     {
       falta: !dados.temAcaoComunidade,
       pilar: 'S',
       titulo: 'Fazer uma ação no bairro',
       porque: 'Doar o pão que sobrou ou apoiar uma festa da escola aproxima a empresa dos clientes.',
-      metaSugerida: meta(SOC_04, '1 ação no bairro no trimestre', 0, 1, 'un'),
+      metaSugerida: meta(SOC_04, 'Fazer 1 ação no bairro', 0, 1, 'un'),
     },
     {
       falta: !dados.temBeneficiosBemEstar,
