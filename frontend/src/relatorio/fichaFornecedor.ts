@@ -34,6 +34,14 @@ const soma = (lista: Acao[]) => lista.reduce((total, a) => total + Number(a.valo
 // Indicadores mensais (energia, água, %): média dos lançamentos, a mesma conta do sistema. null = sem lançamento.
 const media = (lista: Acao[]) => (lista.length === 0 ? null : soma(lista) / lista.length);
 
+// Valor de um indicador no trimestre: soma (pontuais, ex.: ações) ou média dos lançamentos (mensais, ex.: %).
+// null = sem lançamento. Também usado no "Para ir além" do Diagnóstico.
+export function valorDoIndicador(acoes: Acao[], codigo: string, agregacao: 'soma' | 'media') {
+  const lista = doIndicador(acoes, codigo);
+  if (lista.length === 0) return null;
+  return agregacao === 'soma' ? soma(lista) : media(lista);
+}
+
 // Descrições dos lançamentos, sem repetir: "(Doação de pães para a ONG do bairro)".
 function descricoes(lista: Acao[]) {
   const textos = [...new Set(lista.map((a) => a.descricao).filter((d): d is string => !!d))];

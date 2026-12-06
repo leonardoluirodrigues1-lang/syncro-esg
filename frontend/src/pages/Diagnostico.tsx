@@ -11,6 +11,8 @@ import {
   DADOS_VAZIOS,
   EXEMPLO_PADARIA,
   fraseResumo,
+  INDICADORES_IR_ALEM,
+  paraIrAlem,
   riscosDoClima,
   type DadosDiagnostico,
   type MetaSugerida,
@@ -19,7 +21,8 @@ import {
 } from '../diagnostico/calculoDiagnostico';
 import { formatarReais, formatarValor, PILARES } from '../formatos';
 import type { ContextoLayout } from '../components/Layout';
-import type { Meta } from '../tipos';
+import { valorDoIndicador } from '../relatorio/fichaFornecedor';
+import type { Acao, Meta } from '../tipos';
 
 type Pratica = { campo: keyof DadosDiagnostico; pergunta: string; ajuda: string };
 
@@ -129,13 +132,18 @@ export default function Diagnostico() {
   const [erro, setErro] = useState({ titulo: '', mensagem: '' });
   // Indicadores que já têm meta no trimestre atual (GET /metas, o mesmo da tela Metas).
   const [comMeta, setComMeta] = useState<Set<number>>(new Set());
+  // Lançamentos do trimestre atual (GET /acoes), para o "Para ir além". Sem dados, a seção não aparece.
+  const [acoes, setAcoes] = useState<Acao[]>([]);
 
-  // Ao abrir o resultado, busca as metas do trimestre. Se falhar, segue sem essa informação:
+  // Ao abrir o resultado, busca as metas e os lançamentos do trimestre. Se falhar, segue sem essa informação:
   // o backend continua recusando meta repetida, com mensagem clara.
   useEffect(() => {
     if (etapa !== 3) return;
     api<Meta[]>('/metas')
       .then((metas) => setComMeta(new Set(metas.map((m) => m.indicador_id))))
+      .catch(() => {});
+    api<Acao[]>('/acoes')
+      .then(setAcoes)
       .catch(() => {});
   }, [etapa]);
 
@@ -200,6 +208,12 @@ export default function Diagnostico() {
     setRespondidas(new Set());
     irPara(1);
   }
+
+  // "Para ir além": valor atual de cada indicador, com a mesma conta da Ficha do fornecedor.
+  const valoresDoTrimestre = Object.fromEntries(
+    INDICADORES_IR_ALEM.map((i) => [i.codigo, valorDoIndicador(acoes, i.codigo, i.agregacao)]),
+  );
+  const irAlem = paraIrAlem(dados, valoresDoTrimestre, emAcompanhamento);
 
   const pilares = [
     { ...PILARES.E, score: r.scores.ambiental },
@@ -542,6 +556,46 @@ export default function Diagnostico() {
               ))}
             </ol>
           </section>
+
+          {/* Para ir além: o que a empresa já faz (Sim + dado no trimestre) vira o próximo passo. */}
+          {irAlem.length > 0 && (
+            <section aria-labelledby="titulo-ir-alem">
+              <h2 id="titulo-ir-alem">Para ir além</h2>
+              <ul className="lista-prioridades">
+                {irAlem.map((card) => (
+                  <li key={card.titulo} className="cartao cartao-prioridade" style={{ borderLeftColor: PILARES[card.pilar].cor }}>
+                    <div className="prioridade-texto">
+                      <h3>{card.titulo}</h3>
+                      <p className="texto-suave">{card.texto}</p>
+                      <p className="meta-linha">
+                        <strong>Meta:</strong> {card.metaSugerida.titulo} até o fim do trimestre (
+                        {formatarValor(card.metaSugerida.valorBase)} → {formatarValor(card.metaSugerida.valorAlvo)}{' '}
+                        {card.metaSugerida.unidade})
+                      </p>
+                    </div>
+                    <div className="prioridade-acao">
+                      {emAcompanhamento(card.metaSugerida.indicadorId) ? (
+                        <p className="mensagem-sucesso">
+                          Já em acompanhamento ✓ <Link to="/painel">Ver no painel</Link>
+                        </p>
+                      ) : (
+                        podeEditar && (
+                          <BotaoMeta
+                            titulo={card.titulo}
+                            meta={card.metaSugerida}
+                            criadaPor={criadas[card.metaSugerida.indicadorId]}
+                            enviando={enviando === card.titulo}
+                            erro={erro.titulo === card.titulo ? erro.mensagem : ''}
+                            aoCriar={criarMeta}
+                          />
+                        )
+                      )}
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
 
           {/* Riscos do clima: vêm das 3 perguntas do bloco Clima e não mudam as notas. */}
           <section aria-labelledby="titulo-clima">

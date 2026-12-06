@@ -292,3 +292,75 @@ export function riscosDoClima(dados: DadosDiagnostico): RiscoDoClima[] {
   ];
   return riscos.filter((r) => r.sim).map(({ sim, ...r }) => r);
 }
+
+export interface CardIrAlem {
+  pilar: Pilar;
+  titulo: string;
+  texto: string; // "Você já faz X."
+  metaSugerida: MetaSugerida; // alvo = um passo realista acima do valor atual
+}
+
+// Práticas que viram "Para ir além": quando a resposta é Sim e o indicador tem dado no trimestre.
+// agregacao: como o trimestre junta os lançamentos (a mesma do catálogo de indicadores).
+// proximo: um passo realista acima do atual; o alvo sempre maior que a base, como pede o EditorAlvo
+// (os quatro indicadores são de "aumentar").
+const IR_ALEM = [
+  {
+    campo: 'temColetaSeletiva', codigo: 'RES-02', indicadorId: RES_02, agregacao: 'media', pilar: 'E', unidade: '%',
+    titulo: 'Reciclar mais',
+    texto: (v: number) => `Você já manda ${numero(v)}% do lixo para reciclagem.`,
+    proximo: (v: number) => Math.min(100, Math.round(v) + 10), // % não passa de 100
+    alvoTexto: (a: number) => `${numero(a)}% do lixo reciclado`,
+  },
+  {
+    campo: 'temTreinamentoEquipe', codigo: 'SOC-01', indicadorId: SOC_01, agregacao: 'soma', pilar: 'S', unidade: 'h',
+    titulo: 'Treinar mais a equipe',
+    texto: (v: number) => `Você já deu ${numero(v)} h de treinamento por funcionário no trimestre.`,
+    proximo: (v: number) => Math.round(v) + 2,
+    alvoTexto: (a: number) => `${numero(a)} h de treinamento por funcionário`,
+  },
+  {
+    campo: 'temAcaoComunidade', codigo: 'SOC-04', indicadorId: SOC_04, agregacao: 'soma', pilar: 'S', unidade: 'un',
+    titulo: 'Mais uma ação no bairro',
+    texto: (v: number) => `Você já fez ${numero(v)} ${v === 1 ? 'ação' : 'ações'} no bairro no trimestre.`,
+    proximo: (v: number) => Math.round(v) + 1,
+    alvoTexto: (a: number) => `${numero(a)} ações no bairro`,
+  },
+  {
+    campo: 'temPoliticaEtica', codigo: 'GOV-01', indicadorId: GOV_01, agregacao: 'soma', pilar: 'G', unidade: 'un',
+    titulo: 'Mais uma política interna',
+    texto: (v: number) => `Você já publicou ${numero(v)} ${v === 1 ? 'política interna' : 'políticas internas'} no trimestre.`,
+    proximo: (v: number) => Math.round(v) + 1,
+    alvoTexto: (a: number) => `${numero(a)} políticas internas publicadas`,
+  },
+] as const;
+
+// 45.5 -> "45,5"
+const numero = (v: number) => v.toLocaleString('pt-BR', { maximumFractionDigits: 1 });
+
+// Os indicadores que "Para ir além" lê, com a regra de cada um (para a tela calcular os valores).
+export const INDICADORES_IR_ALEM = IR_ALEM.map(({ codigo, agregacao }) => ({ codigo, agregacao }));
+
+// Até 3 cards "Para ir além". valores: valor de cada indicador no trimestre, por código (null = sem dado).
+// temMeta: o indicador já tem meta no trimestre. Os que ainda podem virar meta vêm primeiro.
+export function paraIrAlem(
+  dados: DadosDiagnostico,
+  valores: Record<string, number | null>,
+  temMeta: (indicadorId: number) => boolean,
+): CardIrAlem[] {
+  const cards: CardIrAlem[] = [];
+  for (const p of IR_ALEM) {
+    const atual = valores[p.codigo];
+    if (!dados[p.campo] || atual == null) continue; // só o que a empresa disse que faz E tem dado
+    const alvo = p.proximo(atual);
+    if (alvo <= atual) continue; // já no máximo (ex.: 100% reciclado): não há passo acima
+    cards.push({
+      pilar: p.pilar,
+      titulo: p.titulo,
+      texto: p.texto(atual),
+      metaSugerida: meta(p.indicadorId, `chegar a ${p.alvoTexto(alvo)}`, atual, alvo, p.unidade),
+    });
+  }
+  const acompanhado = (c: CardIrAlem) => (temMeta(c.metaSugerida.indicadorId) ? 1 : 0);
+  return cards.sort((a, b) => acompanhado(a) - acompanhado(b)).slice(0, 3);
+}
