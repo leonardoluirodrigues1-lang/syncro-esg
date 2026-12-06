@@ -5,6 +5,7 @@ import Layout from "./components/Layout";
 import Acoes from "./pages/Acoes";
 import Cadastro from "./pages/Cadastro";
 import Configuracoes from "./pages/Configuracoes";
+import CreditoVerde from "./pages/CreditoVerde";
 import Diagnostico from "./pages/Diagnostico";
 import Login from "./pages/Login";
 import Metas from "./pages/Metas";
@@ -75,6 +76,7 @@ export default function App() {
         <Route path="/acoes" element={<Acoes />} />
         <Route path="/metas" element={<Metas />} />
         <Route path="/relatorio" element={<Relatorio />} />
+        <Route path="/credito-verde" element={<CreditoVerde />} />
         <Route path="/configuracoes" element={<Configuracoes />} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />

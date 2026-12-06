@@ -44,6 +44,7 @@ export default function Layout() {
           <NavLink to="/acoes">Registrar ações</NavLink>
           <NavLink to="/metas">Metas</NavLink>
           <NavLink to="/relatorio">Relatório</NavLink>
+          <NavLink to="/credito-verde">Crédito verde</NavLink>
           <NavLink to="/configuracoes">Configurações</NavLink>
         </nav>
         <Folhas lugar="menu" />

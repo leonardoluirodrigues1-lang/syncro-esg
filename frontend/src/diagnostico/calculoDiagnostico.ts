@@ -102,7 +102,7 @@ export const ENE_01 = 1; // Consumo de energia elétrica (kWh, reduzir)
 const RES_02 = 4; // Resíduos destinados à reciclagem (%, aumentar)
 const SOC_01 = 6; // Horas de treinamento por funcionário (h, aumentar)
 const SOC_04 = 9; // Ações comunitárias realizadas (un, aumentar)
-const GOV_01 = 10; // Políticas internas publicadas (un, aumentar)
+export const GOV_01 = 10; // Políticas internas publicadas (un, aumentar)
 
 function meta(indicadorId: number, titulo: string, valorBase: number, valorAlvo: number, unidade: string): MetaSugerida {
   return { indicadorId, titulo, valorBase, valorAlvo, unidade, prazoDias: 90 };

@@ -2088,3 +2088,34 @@ h2 .referencia {
   border-left: 4px solid var(--atencao);
   border-radius: var(--raio);
 }
+
+/* Crédito verde: checklist "O que você já tem" (✓ ou "ainda não", o item e o link que resolve). */
+.checklist,
+.lista-fontes {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.checklist li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+}
+
+.checklist .feito,
+.checklist .falta {
+  min-width: 96px;
+  font-weight: 600;
+}
+
+.checklist .feito { color: var(--ok); }
+.checklist .falta { color: var(--suave); }
+
+.checklist a,
+.lista-fontes a {
+  color: var(--verde-escuro);
+}
