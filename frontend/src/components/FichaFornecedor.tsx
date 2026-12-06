@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { api, comPeriodo } from '../api';
 import { formatarData, formatarValor, mediaMensal, STATUS } from '../formatos';
-import { montarFicha, NAO_INFORMADO, type GrupoFicha } from '../relatorio/fichaFornecedor';
+import { fichaEmTexto, montarFicha, NAO_INFORMADO, type GrupoFicha } from '../relatorio/fichaFornecedor';
 import type { Acao, DadosPainel, DadosRelatorio } from '../tipos';
 
 // Metas do trimestre na ficha: alvo, prazo (fim do trimestre) e status.
@@ -25,9 +25,11 @@ export default function FichaFornecedor({ dados }: { dados: DadosRelatorio }) {
   const periodoId = dados.periodo.id;
   const [extra, setExtra] = useState<{ acoes: Acao[]; emissoes: DadosPainel['emissoes'] } | null>(null);
   const [erro, setErro] = useState('');
+  const [copia, setCopia] = useState<'' | 'ok' | 'falhou'>(''); // resultado do "Copiar respostas"
 
   useEffect(() => {
     setExtra(null);
+    setCopia('');
     let atual = true; // ignora a resposta se o trimestre mudar antes de ela chegar
     Promise.all([api<Acao[]>(comPeriodo('/acoes', periodoId)), api<DadosPainel>(comPeriodo('/painel', periodoId))])
       .then(([acoes, painel]) => atual && setExtra({ acoes, emissoes: painel.emissoes }))
@@ -41,10 +43,31 @@ export default function FichaFornecedor({ dados }: { dados: DadosRelatorio }) {
   if (!extra) return <p className="texto-suave">Carregando a ficha...</p>;
 
   const grupos = [...montarFicha({ empresa: dados.empresa, ...extra }), grupoMetas(dados)];
+  const titulo = `Ficha ESG do fornecedor · ${dados.empresa.nome} · ${dados.periodo.nome}`;
+  const rodape = `Dados declarados pela empresa no Syncro ESG em ${new Date().toLocaleDateString('pt-BR')}. Emissões estimadas com o fator médio do SIN (MCTI).`;
+
+  // Texto simples (pergunta: resposta), pronto para colar no formulário do cliente.
+  function copiar() {
+    navigator.clipboard
+      .writeText(`${fichaEmTexto(titulo, grupos)}\n\n${rodape}`)
+      .then(() => setCopia('ok'), () => setCopia('falhou'));
+  }
 
   return (
     <article className="cartao relatorio ficha">
-      <h2>Ficha ESG do fornecedor · {dados.periodo.nome}</h2>
+      {/* Baixar PDF: a mesma impressão do Relatório (sempre no tema claro, sem menu e sem estes botões). */}
+      <div className="botoes nao-imprimir">
+        <button type="button" className="botao" onClick={copiar}>
+          {copia === 'ok' ? 'Copiado ✓' : 'Copiar respostas'}
+        </button>
+        <button type="button" className="botao botao-secundario" onClick={() => window.print()}>
+          Baixar PDF
+        </button>
+        <span role="status">
+          {copia === 'falhou' && <span className="mensagem-erro">Não foi possível copiar. Selecione o texto e use Ctrl+C.</span>}
+        </span>
+      </div>
+      <h2>{titulo}</h2>
       {grupos.map((g) => (
         <section key={g.titulo}>
           <h3>{g.titulo}</h3>
@@ -58,6 +81,7 @@ export default function FichaFornecedor({ dados }: { dados: DadosRelatorio }) {
           </dl>
         </section>
       ))}
+      <p className="texto-suave relatorio-rodape">{rodape}</p>
     </article>
   );
 }
