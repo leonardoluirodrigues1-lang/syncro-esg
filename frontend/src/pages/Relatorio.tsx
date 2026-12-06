@@ -30,10 +30,11 @@ function LinkPublico({ dados, aoMudar }: { dados: DadosRelatorio; aoMudar: (toke
   return (
     <section className="cartao link-publico nao-imprimir">
       <h2>Compartilhar</h2>
+      <p className="dica-campo">O link abre o relatório sem precisar de conta.</p>
       {url ? (
         <>
           <p className="dica-campo">
-            Quem tiver este link vê o relatório do {dados.periodo.nome}, só para leitura e sem precisar de login.
+            Quem tiver este link vê o relatório do {dados.periodo.nome}, só para leitura.
           </p>
           <div className="linha-link">
             <input value={url} readOnly aria-label="Link público do relatório" onFocus={(e) => e.target.select()} />
@@ -63,8 +64,7 @@ function LinkPublico({ dados, aoMudar }: { dados: DadosRelatorio; aoMudar: (toke
   );
 }
 
-const DESCRICAO =
-  'Resumo do trimestre pronto para apresentar ou enviar. Confira os números e clique em Baixar PDF para salvar.';
+const DESCRICAO = 'Envie para o cliente, banco ou edital que pediu informações ESG da sua empresa.';
 
 // Enquanto o relatório carrega: blocos cinza no formato do documento (cabeçalho, pilares e tabela), sem animação.
 function EsqueletoRelatorio() {
