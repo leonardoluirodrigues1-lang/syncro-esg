@@ -17,9 +17,15 @@ export default function Acoes() {
   const [periodoId, setPeriodoId] = useState('');
   const [acoes, setAcoes] = useState<Acao[] | null>(null); // null = lista ainda carregando
   const [versao, setVersao] = useState(0); // muda para forçar o recarregamento da tabela
-  // Vindo do Diagnóstico Rápido ("Registrar ação"): o formulário já abre com a descrição preenchida.
-  const sugestao = (useLocation().state as { descricao?: string } | null)?.descricao;
-  const [formulario, setFormulario] = useState({ ...FORMULARIO_VAZIO, descricao: sugestao ?? '' });
+  // Vindo de outra tela, o formulário já abre preenchido: a descrição (Diagnóstico Rápido, "Registrar ação")
+  // ou o indicador e a data (Painel, "Lançar agora" da conta de luz).
+  const sugestao = useLocation().state as { descricao?: string; indicadorId?: number; data?: string } | null;
+  const [formulario, setFormulario] = useState({
+    ...FORMULARIO_VAZIO,
+    descricao: sugestao?.descricao ?? '',
+    indicadorId: sugestao?.indicadorId ? String(sugestao.indicadorId) : '',
+    data: sugestao?.data ?? FORMULARIO_VAZIO.data,
+  });
   const [editandoId, setEditandoId] = useState<string | null>(null);
   const [aberto, setAberto] = useState(!!sugestao); // formulário visível (Novo lançamento ou Editar)
   const formRef = useRef<HTMLFormElement>(null);

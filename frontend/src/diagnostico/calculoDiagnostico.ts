@@ -98,7 +98,7 @@ export const DADOS_VAZIOS: DadosDiagnostico = {
 };
 
 // Ids da tabela indicador (backend/db/schema.sql).
-const ENE_01 = 1; // Consumo de energia elétrica (kWh, reduzir)
+export const ENE_01 = 1; // Consumo de energia elétrica (kWh, reduzir)
 const RES_02 = 4; // Resíduos destinados à reciclagem (%, aumentar)
 const SOC_01 = 6; // Horas de treinamento por funcionário (h, aumentar)
 const SOC_04 = 9; // Ações comunitárias realizadas (un, aumentar)

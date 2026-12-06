@@ -1,7 +1,7 @@
 // Testes das contas de energia do Painel. Rodar: npm test.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { diferencaDeEnergia, kwhPorMes } from '../src/painel/energia.ts';
+import { diferencaDeEnergia, kwhPorMes, lancouEnergiaNoMes, mesAnterior } from '../src/painel/energia.ts';
 import type { Acao } from '../src/tipos.ts';
 
 // Só os campos que as contas usam.
@@ -25,4 +25,16 @@ test('kwhPorMes: sem conta de luz lançada devolve null', () => {
 test('diferencaDeEnergia: kWh arredondado e reais pela tarifa', () => {
   assert.deepEqual(diferencaDeEnergia(4067.2, 4350, 0.8), { kwh: -283, reais: -283 * 0.8 }); // gastou menos
   assert.deepEqual(diferencaDeEnergia(4500, 4350, 0.8), { kwh: 150, reais: 120 }); // gastou mais
+});
+
+test('mesAnterior: volta um mês, e de janeiro para dezembro do ano anterior', () => {
+  assert.equal(mesAnterior('2026-12-09'), '2026-11');
+  assert.equal(mesAnterior('2026-10-01'), '2026-09');
+  assert.equal(mesAnterior('2027-01-15'), '2026-12');
+});
+
+test('lancouEnergiaNoMes: só conta de luz daquele mês', () => {
+  const acoes = [lancamento('ENE-01', 4000, '2026-10-01'), lancamento('AGU-01', 35, '2026-11-01')];
+  assert.equal(lancouEnergiaNoMes(acoes, '2026-10'), true);
+  assert.equal(lancouEnergiaNoMes(acoes, '2026-11'), false); // em novembro só há água
 });

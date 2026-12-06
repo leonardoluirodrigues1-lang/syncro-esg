@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useOutletContext } from 'react-router-dom';
 import { Bar, BarChart, CartesianGrid, LabelList, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { api, comPeriodo } from '../api';
 import Ajuda from '../components/Ajuda';
@@ -7,14 +7,15 @@ import Barra, { LegendaHoje } from '../components/Barra';
 import SeletorPeriodo from '../components/SeletorPeriodo';
 import AlertaFechavel from '../components/AlertaFechavel';
 import CabecalhoPagina from '../components/CabecalhoPagina';
+import type { ContextoLayout } from '../components/Layout';
 import Folhas from '../components/Folhas';
 import NumeroSuave from '../components/NumeroSuave';
 import PrimeirosPassos from '../components/PrimeirosPassos';
 import Vazio from '../components/Vazio';
 import SeloStatus from '../components/SeloStatus';
-import { TARIFA_MEDIA_KWH } from '../diagnostico/calculoDiagnostico';
-import { emAndamento, formatarReais, formatarValor, PILARES } from '../formatos';
-import { diferencaDeEnergia, kwhPorMes } from '../painel/energia';
+import { ENE_01, TARIFA_MEDIA_KWH } from '../diagnostico/calculoDiagnostico';
+import { emAndamento, formatarReais, formatarValor, hojeIso, PILARES } from '../formatos';
+import { diferencaDeEnergia, kwhPorMes, lancouEnergiaNoMes, mesAnterior } from '../painel/energia';
 import type { Acao, DadosPainel, Meta, Periodo } from '../tipos';
 
 const inteiro = (n: number) => String(Math.round(n));
@@ -81,6 +82,39 @@ function ComparacaoEnergia({ periodoId, anterior }: { periodoId: string; anterio
         : `${formatarValor(Math.abs(kwh), 'kWh')} kWh por mês a ${kwh < 0 ? 'menos' : 'mais'} que no ${nome} ≈ ${formatarReais(Math.abs(reais))}`}
       <small className="nota">estimativa com tarifa média de {formatarReais(TARIFA_MEDIA_KWH, 2)}/kWh</small>
     </p>
+  );
+}
+
+// Lembrete: falta a conta de luz do mês passado (conta pelo dia de hoje, não pelo trimestre escolhido).
+// Lê os lançamentos do trimestre daquele mês (GET /acoes). Só para quem pode registrar.
+function LembreteContaDeLuz({ periodos }: { periodos: Periodo[] }) {
+  const { podeEditar } = useOutletContext<ContextoLayout>();
+  const mes = mesAnterior(hojeIso()); // "2026-11"
+  const primeiroDia = `${mes}-01`;
+  const periodo = periodos.find((p) => p.data_inicio <= primeiroDia && primeiroDia <= p.data_fim);
+  const [falta, setFalta] = useState(false);
+
+  useEffect(() => {
+    // Sem trimestre para aquele mês, a empresa não lançou nada nele.
+    if (!periodo) {
+      setFalta(true);
+      return;
+    }
+    api<Acao[]>(comPeriodo('/acoes', periodo.id))
+      .then((acoes) => setFalta(!lancouEnergiaNoMes(acoes, mes)))
+      .catch(() => {}); // é só um lembrete: se falhar, não aparece
+  }, [periodo, mes]);
+
+  if (!podeEditar || !falta) return null;
+  const nomeDoMes = new Date(`${primeiroDia}T12:00`).toLocaleDateString('pt-BR', { month: 'long' }); // "novembro"
+  return (
+    <AlertaFechavel className="lembrete-luz" role="status">
+      <span>Você ainda não lançou a conta de luz de {nomeDoMes}.</span>
+      {/* Abre Registrar ações com a energia escolhida e a data no dia 1 daquele mês. */}
+      <Link className="botao" to="/acoes" state={{ indicadorId: ENE_01, data: primeiroDia }}>
+        Lançar agora
+      </Link>
+    </AlertaFechavel>
   );
 }
 
@@ -192,6 +226,7 @@ export default function Painel() {
 
       {/* Logo abaixo das notas, um só alerta: metas que pedem ação (ou que está tudo no prazo). */}
       <Resumo metas={dados.metas} />
+      <LembreteContaDeLuz periodos={dados.periodos} />
       {dados.metas.length === 0 && (
         <section className="cartao chamada-diagnostico">
           <h2>Comece pelo Diagnóstico Rápido</h2>

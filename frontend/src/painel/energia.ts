@@ -17,3 +17,14 @@ export function diferencaDeEnergia(atual: number, anterior: number, tarifa: numb
   return { kwh, reais: kwh * tarifa };
 }
 
+
+// Mês anterior ao de hoje: "2026-12-09" -> "2026-11"; "2027-01-15" -> "2026-12".
+export function mesAnterior(hojeIso: string) {
+  const [ano, mes] = hojeIso.split('-').map(Number);
+  return mes === 1 ? `${ano - 1}-12` : `${ano}-${String(mes - 1).padStart(2, '0')}`;
+}
+
+// Há conta de luz (ENE-01) lançada no mês "AAAA-MM"?
+export function lancouEnergiaNoMes(acoes: Acao[], mes: string) {
+  return acoes.some((a) => a.codigo === 'ENE-01' && a.data_referencia.startsWith(mes));
+}
