@@ -11,7 +11,7 @@ import EditorAlvo from '../components/EditorAlvo';
 import PreviaMeta from '../components/PreviaMeta';
 import SeloStatus from '../components/SeloStatus';
 import Vazio from '../components/Vazio';
-import { agruparPorPilar, emAndamento, formatarPercentual, formatarValor, mediaMensal, periodoAtualId, PILARES } from '../formatos';
+import { agruparPorPilar, emAndamento, formatarPercentual, formatarValor, mediaMensal, nomeDoIndicador, periodoAtualId, PILARES } from '../formatos';
 import { erroDoAlvo, valorNoTrimestre } from '../metas/previaMeta';
 import type { Acao, Indicador, Meta, Periodo } from '../tipos';
 
@@ -163,7 +163,7 @@ export default function Metas() {
               <optgroup key={grupo.pilar} label={PILARES[grupo.pilar].nome}>
                 {grupo.itens.map((i) => (
                   <option key={i.id} value={i.id}>
-                    {i.nome}
+                    {nomeDoIndicador(i.nome)}
                   </option>
                 ))}
               </optgroup>
@@ -284,7 +284,7 @@ export default function Metas() {
                     <td className="numero">
                       {m.lancamentos > 0
                         ? `${formatarValor(m.valor_atual, m.unidade)} ${m.unidade}${mediaMensal(m.codigo)}`
-                        : 'sem lançamentos'}
+                        : 'sem registros'}
                     </td>
                     <td className="celula-progresso">
                       <Barra fracao={m.progresso} cor={PILARES[m.pilar].cor} hoje={emAndamento(m) ? m.ritmo_esperado : undefined} />

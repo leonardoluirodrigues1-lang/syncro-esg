@@ -50,6 +50,18 @@ export function formatarReais(valor: number, casas = 0) {
   });
 }
 
+// Nome do indicador na tela: o banco guarda o nome técnico; aqui alguns ganham um nome mais simples.
+const NOMES_SIMPLES: Record<string, string> = { 'Rotatividade (turnover)': 'Rotatividade da equipe' };
+export function nomeDoIndicador(nome: string) {
+  return NOMES_SIMPLES[nome] ?? nome;
+}
+
+// "2026-11" -> "Novembro de 2026" (dia 1 ao meio-dia: o fuso não muda o mês)
+export function formatarMes(anoMes: string) {
+  const texto = new Date(`${anoMes}-01T12:00`).toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
+  return texto.charAt(0).toUpperCase() + texto.slice(1);
+}
+
 // 0.657 -> "66%"
 export function formatarPercentual(fracao: number) {
   return `${Math.round(fracao * 100)}%`;

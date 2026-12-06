@@ -58,7 +58,7 @@ export default function PreviaMeta(props: {
       {projecao === null ? (
         <p className="texto-suave">
           {lancamentos === 0
-            ? 'Ainda sem lançamentos para projetar.'
+            ? 'Ainda sem registros para projetar.'
             : 'Ainda é cedo para projetar: o trimestre acabou de começar.'}
         </p>
       ) : (

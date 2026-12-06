@@ -2191,3 +2191,45 @@ h2 .referencia {
 .simulador .rotulo {
   white-space: nowrap;
 }
+
+/* Registrar ações: 3 atalhos grandes no topo (empilham no celular). */
+.atalhos-registro {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.atalho-registro {
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-height: 88px;
+  cursor: pointer;
+  border-left: 4px solid var(--verde);
+}
+
+.atalho-registro strong {
+  font-size: 16px;
+}
+
+.atalho-registro:hover {
+  border-color: var(--verde-forte);
+}
+
+@media (max-width: 760px) {
+  .atalhos-registro {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Lista de registros: cabeçalho de cada mês ("Novembro de 2026"). */
+.linha-mes th {
+  padding-top: 18px;
+  font-size: 13px;
+  text-transform: none;
+  color: var(--suave);
+  background: var(--fundo-claro);
+}

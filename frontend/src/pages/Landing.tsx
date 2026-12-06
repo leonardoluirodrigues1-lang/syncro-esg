@@ -332,7 +332,7 @@ function Chamada() {
       <div className="l-caixa l-cta-grade">
         <div className="l-cta-texto">
           <h2 id="titulo-cta">Veja o painel com os dados de uma empresa de demonstração.</h2>
-          <p>Sem criar conta: a demo já vem com metas e lançamentos.</p>
+          <p>Sem criar conta: a demo já vem com metas e registros.</p>
         </div>
         <BotaoDemo texto="Entrar na demo" classe="l-botao l-botao-claro" />
       </div>

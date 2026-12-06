@@ -22,7 +22,7 @@ export default function SeletorPeriodo({ periodos, valor, aoMudar }: Props) {
       </label>
       {/* "?" ao lado do seletor: a dica não cabe na linha do cabeçalho sem empurrar os botões. */}
       <Ajuda pergunta="O que é o trimestre?" compacta>
-        <p>Período de 3 meses (1º tri = jan a mar) que agrupa lançamentos e metas.</p>
+        <p>Período de 3 meses (1º tri = jan a mar) que agrupa registros e metas.</p>
       </Ajuda>
     </div>
   );

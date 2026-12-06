@@ -72,7 +72,7 @@ export default function DocumentoRelatorio({ dados }: { dados: DadosRelatorio })
         <p>
           A variação mostra quanto o indicador mudou em relação ao trimestre anterior. Verde é melhora e vermelho é
           piora. Nos indicadores que devem diminuir (como o consumo de energia), cair é bom. "sem dado" quer dizer
-          que faltou lançamento em um dos dois trimestres.
+          que faltou registro em um dos dois trimestres.
         </p>
         <p>
           Indicadores que se acumulam no trimestre (emissões, horas de treinamento, ações e políticas) aparecem como
@@ -174,7 +174,7 @@ export default function DocumentoRelatorio({ dados }: { dados: DadosRelatorio })
       <section id="como-calculamos" className="como-calculamos">
         <h3>Como calculamos</h3>
         <p>
-          Cada pilar = 70% do progresso médio das metas + 30% da cobertura (indicadores obrigatórios com lançamento no
+          Cada pilar = 70% do progresso médio das metas + 30% da cobertura (indicadores obrigatórios com registro no
           trimestre).
         </p>
         <p>Geral = 40% Ambiental + 30% Social + 30% Governança.</p>

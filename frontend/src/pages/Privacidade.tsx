@@ -27,8 +27,8 @@ export default function Privacidade() {
             aceitou esta política.
           </li>
           <li>
-            <strong>Dados ESG:</strong> os lançamentos (indicador, valor, data e observação), as metas e quem fez cada
-            lançamento.
+            <strong>Dados ESG:</strong> os registros (indicador, valor, data e observação), as metas e quem fez cada
+            registro.
           </li>
         </ul>
         <p>Não guardamos dados sensíveis, dados de pagamento nem cookies de rastreamento ou publicidade.</p>

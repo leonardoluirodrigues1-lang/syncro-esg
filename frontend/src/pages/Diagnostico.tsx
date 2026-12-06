@@ -432,7 +432,7 @@ export default function Diagnostico() {
           </section>
           {/* Duas notas diferentes: esta é a prévia pelas respostas; a do Painel vem das metas e lançamentos. */}
           <p className="nota nota-previa">
-            Prévia pelas suas respostas. A nota oficial do Painel vem do progresso das metas e dos lançamentos.{' '}
+            Prévia pelas suas respostas. A nota oficial do Painel vem do progresso das metas e dos registros.{' '}
             <Link to="/painel">Ver nota no Painel</Link>
           </p>
 

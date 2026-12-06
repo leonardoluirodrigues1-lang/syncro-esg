@@ -7,7 +7,7 @@ import type { PrimeirosPassos as Passos } from '../tipos';
 const PASSOS: { chave: keyof Passos; texto: string; link: string; destino: string }[] = [
   { chave: 'empresa', texto: 'Completar os dados da empresa (setor e porte)', link: '/configuracoes', destino: 'Configurações' },
   { chave: 'meta', texto: 'Criar a primeira meta do trimestre', link: '/metas', destino: 'Metas' },
-  { chave: 'lancamento', texto: 'Registrar o primeiro lançamento', link: '/acoes', destino: 'Registrar ações' },
+  { chave: 'lancamento', texto: 'Fazer o primeiro registro', link: '/acoes', destino: 'Registrar ações' },
   { chave: 'relatorio', texto: 'Ver o relatório do trimestre', link: '/relatorio', destino: 'Relatório' },
 ];
 
