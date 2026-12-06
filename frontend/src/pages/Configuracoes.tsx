@@ -259,8 +259,8 @@ export default function Configuracoes() {
           (S) e de governança (G).
         </p>
         <p>
-          <strong>Score de cada pilar:</strong> 70% do progresso médio das metas + 30% da cobertura (indicadores
-          obrigatórios com registro no trimestre). <strong>Score geral:</strong> 40% Ambiental + 30% Social + 30%
+          <strong>Nota de cada pilar:</strong> 70% do progresso médio das metas + 30% da cobertura (indicadores
+          obrigatórios com registro no trimestre). <strong>Nota geral:</strong> 40% Ambiental + 30% Social + 30%
           Governança.
         </p>
         <p>

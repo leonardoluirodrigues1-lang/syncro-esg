@@ -47,7 +47,7 @@ export default function DocumentoRelatorio({ dados }: { dados: DadosRelatorio })
           </p>
         </div>
         <div className="relatorio-score">
-          <span className="rotulo">Score geral</span>
+          <span className="rotulo">Nota geral</span>
           <strong className="score-grande">{scores.geral}</strong>
         </div>
       </header>

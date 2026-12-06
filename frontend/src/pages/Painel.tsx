@@ -203,7 +203,7 @@ export default function Painel() {
       <section className="grade-scores">
         <div className="cartao cartao-score-geral">
           <Folhas lugar="score" tom="claro" />
-          <span className="rotulo">Score ESG geral</span>
+          <span className="rotulo">Nota ESG geral</span>
           <strong className="score-grande">
             <NumeroSuave valor={scores.geral} formatar={inteiro} />
           </strong>
@@ -298,13 +298,13 @@ export default function Painel() {
 
           {/* Evolução: a variação fica à vista; o gráfico, em "Ver detalhes". */}
           <div className="cartao">
-            <h2>Score geral por trimestre</h2>
+            <h2>Nota geral por trimestre</h2>
             <strong className="score-medio">
               {anterior ? textoVariacao(scores.geral, anterior.geral, nomeAnterior) : 'Primeiro trimestre'}
             </strong>
             <details className="recolhivel">
               <summary>
-                Ver detalhes<span className="visualmente-oculto"> do score por trimestre</span>
+                Ver detalhes<span className="visualmente-oculto"> da nota por trimestre</span>
               </summary>
               <div className="grafico">
               <ResponsiveContainer width="100%" height={220}>
@@ -314,7 +314,7 @@ export default function Painel() {
                   <XAxis dataKey="nome" fontSize={12} tick={{ fill: 'var(--suave)' }} stroke="var(--linha)" />
                   <YAxis domain={[0, 100]} fontSize={12} width={32} tick={{ fill: 'var(--suave)' }} stroke="var(--linha)" />
                   <Tooltip
-                    formatter={(valor) => [valor, 'Score geral']}
+                    formatter={(valor) => [valor, 'Nota geral']}
                     cursor={{ fill: 'var(--fundo-claro)' }}
                     contentStyle={{ background: 'var(--branco)', border: '1px solid var(--linha)', color: 'var(--tinta)' }}
                     labelStyle={{ color: 'var(--tinta)' }}

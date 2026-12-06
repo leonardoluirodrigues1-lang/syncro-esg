@@ -413,7 +413,7 @@ export default function Diagnostico() {
           <section className="grade-scores" aria-label="Notas">
             <div className="cartao cartao-score-geral">
               <Folhas lugar="score" tom="claro" />
-              <span className="rotulo">Score ESG geral</span>
+              <span className="rotulo">Nota ESG geral</span>
               <strong className="score-grande">
                 <NumeroSuave valor={r.scores.geral} formatar={inteiro} />
               </strong>
