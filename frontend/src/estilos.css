@@ -2233,3 +2233,9 @@ h2 .referencia {
   color: var(--suave);
   background: var(--fundo-claro);
 }
+
+/* Metas: "73% do trimestre já passou", uma linha acima da tabela (em vez de uma coluna repetida). */
+.tempo-trimestre {
+  margin: 0 0 8px;
+  font-weight: 600;
+}

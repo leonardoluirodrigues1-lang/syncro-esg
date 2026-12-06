@@ -20,14 +20,17 @@ export default function AlertaMetas({ metas, comLink = true }: { metas: Meta[]; 
         <path d="M8 6.2v3.6M8 11.9v.1" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
       </svg>
       <strong>{texto}</strong>
-      <ul className="alerta-chips">
-        {precisam.map((m) => (
-          <li key={m.id} className={`selo selo-${m.status}`} title={m.indicador}>
-            <span className="visualmente-oculto">{STATUS[m.status]}: </span>
-            {m.indicador}
-          </li>
-        ))}
-      </ul>
+      {/* Quando são todas as metas da lista, os chips só repetiriam a tabela: fica só a contagem. */}
+      {precisam.length < metas.length && (
+        <ul className="alerta-chips">
+          {precisam.map((m) => (
+            <li key={m.id} className={`selo selo-${m.status}`} title={m.indicador}>
+              <span className="visualmente-oculto">{STATUS[m.status]}: </span>
+              {m.indicador}
+            </li>
+          ))}
+        </ul>
+      )}
       {comLink && <Link to="/metas">Ver metas</Link>}
     </AlertaFechavel>
   );

@@ -257,16 +257,19 @@ export default function Metas() {
           <Vazio>Nenhuma meta cadastrada neste trimestre.</Vazio>
         ) : (
           <div className="tabela-rolavel">
+            {/* O tempo decorrido é o mesmo para todas as metas do trimestre: uma linha só, acima da tabela. */}
+            {metas.some(emAndamento) && (
+              <p className="tempo-trimestre">{formatarPercentual(metas[0].ritmo_esperado)} do trimestre já passou</p>
+            )}
             {metas.some(emAndamento) && <LegendaHoje />}
             <table>
               <thead>
                 <tr>
                   <th>Indicador</th>
+                  <th>Status</th>
                   <th className="numero">Base → Alvo</th>
                   <th className="numero">Atual</th>
                   <th>Progresso</th>
-                  <th className="numero">Tempo decorrido</th>
-                  <th>Status</th>
                   <th></th>
                 </tr>
               </thead>
@@ -276,6 +279,10 @@ export default function Metas() {
                     <td>
                       <span className="ponto-pilar" style={{ background: PILARES[m.pilar].cor }} />
                       {m.indicador}
+                    </td>
+                    {/* Status logo depois do nome: é a primeira coisa lida na linha. */}
+                    <td>
+                      <SeloStatus status={m.status} />
                     </td>
                     <td className="numero">
                       {formatarValor(m.valor_base, m.unidade)} → {formatarValor(m.valor_alvo, m.unidade)} {m.unidade}
@@ -289,10 +296,6 @@ export default function Metas() {
                     <td className="celula-progresso">
                       <Barra fracao={m.progresso} cor={PILARES[m.pilar].cor} hoje={emAndamento(m) ? m.ritmo_esperado : undefined} />
                       <span>{formatarPercentual(m.progresso)}</span>
-                    </td>
-                    <td className="numero">{formatarPercentual(m.ritmo_esperado)}</td>
-                    <td>
-                      <SeloStatus status={m.status} />
                     </td>
                     <td className="acoes-linha">
                       {podeEditar && (
