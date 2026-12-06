@@ -12,8 +12,10 @@ import NumeroSuave from '../components/NumeroSuave';
 import PrimeirosPassos from '../components/PrimeirosPassos';
 import Vazio from '../components/Vazio';
 import SeloStatus from '../components/SeloStatus';
-import { emAndamento, formatarValor, PILARES } from '../formatos';
-import type { DadosPainel, Meta } from '../tipos';
+import { TARIFA_MEDIA_KWH } from '../diagnostico/calculoDiagnostico';
+import { emAndamento, formatarReais, formatarValor, PILARES } from '../formatos';
+import { diferencaDeEnergia, kwhPorMes } from '../painel/energia';
+import type { Acao, DadosPainel, Meta, Periodo } from '../tipos';
 
 const inteiro = (n: number) => String(Math.round(n));
 const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
@@ -47,6 +49,38 @@ function Resumo({ metas }: { metas: Meta[] }) {
         <span className="resumo-ok">{andamento ? 'Todas as metas no prazo' : 'Todas as metas atingidas'}</span>
       )}
     </AlertaFechavel>
+  );
+}
+
+// "283 kWh por mês a menos que no 3º tri ≈ R$ 226": a conta de luz do trimestre contra a do anterior.
+// Compara a média por mês (o trimestre em andamento ainda não tem os 3 meses), lida do GET /acoes.
+// Sem trimestre anterior, ou sem conta de luz lançada em um dos dois, não mostra nada.
+function ComparacaoEnergia({ periodoId, anterior }: { periodoId: string; anterior: Periodo | undefined }) {
+  const [medias, setMedias] = useState<(number | null)[]>([]);
+
+  useEffect(() => {
+    setMedias([]);
+    if (!anterior) return;
+    let atual = true; // ignora a resposta se o trimestre mudar antes de ela chegar
+    Promise.all([periodoId, anterior.id].map((id) => api<Acao[]>(comPeriodo('/acoes', id)).then(kwhPorMes)))
+      .then((lista) => atual && setMedias(lista))
+      .catch(() => {}); // é um complemento: se falhar, o card fica só com as emissões
+    return () => {
+      atual = false;
+    };
+  }, [periodoId, anterior]);
+
+  const [agora, antes] = medias;
+  if (!anterior || agora == null || antes == null) return null;
+  const { kwh, reais } = diferencaDeEnergia(agora, antes, TARIFA_MEDIA_KWH);
+  const nome = anterior.nome.replace(/ \d{4}$/, ''); // "3º tri 2026" -> "3º tri"
+  return (
+    <p className="comparacao-energia">
+      {kwh === 0
+        ? `Mesmo consumo por mês que no ${nome}`
+        : `${formatarValor(Math.abs(kwh), 'kWh')} kWh por mês a ${kwh < 0 ? 'menos' : 'mais'} que no ${nome} ≈ ${formatarReais(Math.abs(reais))}`}
+      <small className="nota">estimativa com tarifa média de {formatarReais(TARIFA_MEDIA_KWH, 2)}/kWh</small>
+    </p>
   );
 }
 
@@ -115,6 +149,10 @@ export default function Painel() {
   const posicao = dados.historico.findIndex((h) => h.nome === scores.nome);
   const anterior = posicao > 0 ? dados.historico[posicao - 1] : undefined;
   const nomeAnterior = anterior?.nome.replace(/ \d{4}$/, '') ?? ''; // "3º tri 2026" -> "3º tri"
+  // Trimestre imediatamente antes do escolhido (o mais recente que termina antes de ele começar).
+  const periodoAnterior = dados.periodos
+    .filter((p) => p.data_fim < dados.periodo.data_inicio)
+    .sort((a, b) => b.data_inicio.localeCompare(a.data_inicio))[0];
   const pilares = [
     { ...PILARES.E, score: scores.ambiental },
     { ...PILARES.S, score: scores.social },
@@ -194,6 +232,7 @@ export default function Painel() {
             <strong className="score-medio">{formatarValor(dados.emissoes.tco2e, 'tCO₂e')}</strong>{' '}
             <span title="tCO₂e: toneladas de CO₂ equivalente">toneladas de CO₂</span>
             <p className="texto-suave">a partir da energia elétrica do trimestre</p>
+            <ComparacaoEnergia periodoId={dados.periodo.id} anterior={periodoAnterior} />
             <details className="recolhivel">
               <summary>
                 Ver detalhes<span className="visualmente-oculto"> das emissões</span>

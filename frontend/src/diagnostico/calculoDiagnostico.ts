@@ -8,6 +8,9 @@ import type { Pilar } from '../tipos';
 // Fonte: MCTI/SIRENE. É uma ESTIMATIVA, não um inventário oficial.
 export const FATOR_EMISSAO_KG_POR_KWH = 0.0462;
 
+// Tarifa média de energia (R$/kWh), a mesma no Diagnóstico e na economia do Painel. Estimativa, não a tarifa da sua conta.
+export const TARIFA_MEDIA_KWH = 0.8;
+
 export interface DadosDiagnostico {
   energiaKwhMes: number; // >= 0
   funcionarios: number; // inteiro >= 1
@@ -65,7 +68,7 @@ export interface ResultadoDiagnostico {
 export const EXEMPLO_PADARIA: DadosDiagnostico = {
   energiaKwhMes: 4144,
   funcionarios: 8,
-  tarifaKwh: 0.8,
+  tarifaKwh: TARIFA_MEDIA_KWH,
   reducaoEnergiaPercent: 0,
   temColetaSeletiva: true,
   usaEnergiaRenovavel: false,
@@ -81,7 +84,7 @@ export const EXEMPLO_PADARIA: DadosDiagnostico = {
 export const DADOS_VAZIOS: DadosDiagnostico = {
   energiaKwhMes: 0,
   funcionarios: 1,
-  tarifaKwh: 0.8,
+  tarifaKwh: TARIFA_MEDIA_KWH,
   reducaoEnergiaPercent: 0,
   temColetaSeletiva: false,
   usaEnergiaRenovavel: false,

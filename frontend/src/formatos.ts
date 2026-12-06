@@ -40,6 +40,16 @@ export function formatarValor(valor: number, unidade = '') {
   return valor.toLocaleString('pt-BR', { maximumFractionDigits: CASAS_POR_UNIDADE[unidade] ?? 2 });
 }
 
+// (226.4) -> "R$ 226" (estimativas, sem centavos); (0.8, 2) -> "R$ 0,80"
+export function formatarReais(valor: number, casas = 0) {
+  return valor.toLocaleString('pt-BR', {
+    style: 'currency',
+    currency: 'BRL',
+    minimumFractionDigits: casas,
+    maximumFractionDigits: casas,
+  });
+}
+
 // 0.657 -> "66%"
 export function formatarPercentual(fracao: number) {
   return `${Math.round(fracao * 100)}%`;

@@ -26,6 +26,7 @@ export interface Indicador {
 export interface Acao {
   id: string;
   indicador_id: number;
+  codigo: string; // ex.: "ENE-01"
   indicador: string;
   pilar: Pilar;
   unidade: string;

@@ -2070,3 +2070,9 @@ h2 .referencia {
   margin-top: 2px;
   font-weight: 400;
 }
+
+/* Painel, card da conta de luz: comparação com o trimestre anterior, em tom neutro (sem verde/vermelho). */
+.comparacao-energia {
+  margin: 12px 0 0;
+  font-size: 15px;
+}

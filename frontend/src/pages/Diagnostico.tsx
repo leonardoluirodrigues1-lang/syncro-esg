@@ -14,8 +14,9 @@ import {
   type DadosDiagnostico,
   type MetaSugerida,
   type Recomendacao,
+  TARIFA_MEDIA_KWH,
 } from '../diagnostico/calculoDiagnostico';
-import { formatarValor, PILARES } from '../formatos';
+import { formatarReais, formatarValor, PILARES } from '../formatos';
 import type { ContextoLayout } from '../components/Layout';
 import type { Meta } from '../tipos';
 
@@ -50,8 +51,6 @@ const PERGUNTAS: { pilar: 'E' | 'S' | 'G'; praticas: Pratica[] }[] = [
 ];
 
 const TODAS_AS_PERGUNTAS = PERGUNTAS.flatMap((bloco) => bloco.praticas.map((p) => p.campo));
-
-const reais = (valor: number) => valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 });
 
 const inteiro = (n: number) => String(Math.round(n));
 
@@ -303,7 +302,7 @@ export default function Diagnostico() {
           <label>
             Quanto custa cada kWh? (R$)
             <input type="number" min={0} step={0.01} inputMode="decimal" {...numero('tarifaKwh')} />
-            <span className="dica-campo">Já deixamos R$ 0,80, a média. Se souber o seu, troque.</span>
+            <span className="dica-campo">Já deixamos {formatarReais(TARIFA_MEDIA_KWH, 2)}, a média. Se souber o seu, troque.</span>
           </label>
           <div className="botoes navegacao-etapas">
             <button type="button" className="botao botao-secundario" onClick={() => irPara(0)}>
@@ -431,7 +430,7 @@ export default function Diagnostico() {
                 <span>
                   <span className="rotulo">Economia por ano</span>
                   <strong className="score-medio">
-                    <NumeroSuave valor={r.economiaReaisAno} formatar={reais} />
+                    <NumeroSuave valor={r.economiaReaisAno} formatar={formatarReais} />
                   </strong>
                 </span>
                 <span>
