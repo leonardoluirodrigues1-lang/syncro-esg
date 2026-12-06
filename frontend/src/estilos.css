@@ -1565,13 +1565,15 @@ select:disabled {
 .rodape-diagnostico {
   margin-top: 24px;
   font-size: 12px;
-  text-align: center;
 }
 
-/* Diagnóstico numa coluna centralizada: tudo com a mesma largura e o mesmo alinhamento, em todos os passos. */
-.pagina-diagnostico {
+/* Diagnóstico no mesmo container das outras telas (largura do .conteudo, alinhado à esquerda):
+   ao trocar de aba o conteúdo não "pula". Abertura, barra de passos e formulários (passos 1 e 2)
+   ficam numa largura de leitura confortável, também à esquerda; o resultado usa a largura toda. */
+.abertura-diagnostico,
+.passos-diagnostico,
+.etapa-diagnostico {
   max-width: 760px;
-  margin: 0 auto;
 }
 
 .pagina-diagnostico .cabecalho-pagina {
