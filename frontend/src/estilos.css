@@ -2064,3 +2064,9 @@ input[readonly] {
     grid-template-columns: 1fr;
   }
 }
+
+/* Termo técnico pequeno embaixo do título simples (ex.: "escopo 2" em "Emissões da conta de luz"). */
+h2 .referencia {
+  margin-top: 2px;
+  font-weight: 400;
+}

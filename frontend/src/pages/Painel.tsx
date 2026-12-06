@@ -187,11 +187,13 @@ export default function Painel() {
 
         <div className="coluna">
           <div className="cartao">
-            <h2>Emissões (escopo 2)</h2>
-            <strong className="score-medio">
-              {formatarValor(dados.emissoes.tco2e, 'tCO₂e')} tCO<sub>2</sub>e
-            </strong>
-            <p className="texto-suave">a partir do consumo de energia do trimestre</p>
+            {/* Linguagem do dono da empresa no título; o termo técnico fica pequeno, como detalhe. */}
+            <h2>
+              Emissões da conta de luz <small className="referencia">escopo 2</small>
+            </h2>
+            <strong className="score-medio">{formatarValor(dados.emissoes.tco2e, 'tCO₂e')}</strong>{' '}
+            <span title="tCO₂e: toneladas de CO₂ equivalente">toneladas de CO₂</span>
+            <p className="texto-suave">a partir da energia elétrica do trimestre</p>
             <details className="recolhivel">
               <summary>
                 Ver detalhes<span className="visualmente-oculto"> das emissões</span>
@@ -199,9 +201,9 @@ export default function Painel() {
               {/* Detalhe a um clique: explicação, kWh, fator do SIN e metodologia ficam dentro do "?". */}
               <Ajuda pergunta="Como as emissões são calculadas?">
               <p>
-                Escopo 2 são as emissões indiretas da energia elétrica que a empresa compra. Multiplicamos os kWh
-                lançados pelo fator de emissão do SIN (Sistema Interligado Nacional, a rede elétrica do país) do mês,
-                publicado pelo MCTI (Ministério da Ciência, Tecnologia e Inovação).
+                É o CO₂ que a geração da energia da sua conta de luz soltou no ar (no termo técnico, escopo 2).
+                Multiplicamos os kWh lançados pelo fator de emissão do SIN (Sistema Interligado Nacional, a rede
+                elétrica do país) do mês, publicado pelo MCTI (Ministério da Ciência, Tecnologia e Inovação).
               </p>
               <p>
                 Toneladas de CO₂ equivalente (tCO₂e), calculadas a partir de {formatarValor(dados.emissoes.kwh, 'kWh')} kWh de energia elétrica lançados no trimestre.

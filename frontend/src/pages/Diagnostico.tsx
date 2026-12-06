@@ -206,7 +206,8 @@ export default function Diagnostico() {
 
   const rodape = (
     <p className="texto-suave rodape-diagnostico">
-      Estimativa baseada no fator médio de emissão do SIN de set/2026 (MCTI). Diagnóstico preliminar, não substitui inventário oficial.
+      Estimativa com a média de emissão da rede elétrica do país (fator do SIN de set/2026, MCTI). Diagnóstico
+      preliminar, não substitui um inventário oficial de emissões.
     </p>
   );
 
@@ -447,7 +448,7 @@ export default function Diagnostico() {
 
             <div className="cartao">
               <h2>
-                CO<sub>2</sub> da energia
+                CO<sub>2</sub> da conta de luz
               </h2>
               <p className="numeros-lado-a-lado">
                 <span>
@@ -460,7 +461,7 @@ export default function Diagnostico() {
                   <strong className="score-medio">
                     <NumeroSuave valor={r.co2KgAno / 1000} formatar={(n) => formatarValor(n, 'tCO₂e')} />
                   </strong>{' '}
-                  t/ano
+                  toneladas/ano
                 </span>
               </p>
               <p className="texto-suave">

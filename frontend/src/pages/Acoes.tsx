@@ -165,7 +165,7 @@ export default function Acoes() {
               <optgroup key={grupo.pilar} label={PILARES[grupo.pilar].nome}>
                 {grupo.itens.map((i) => (
                   <option key={i.id} value={i.id}>
-                    {i.codigo} · {i.nome}
+                    {i.nome}
                   </option>
                 ))}
               </optgroup>
@@ -218,8 +218,8 @@ export default function Acoes() {
 
         {previa !== null && (
           <p className="previa-emissao">
-            Emissão estimada: <strong>{formatarValor(previa, 'tCO₂e')} tCO₂e</strong> (GHG Protocol – escopo 2, fator
-            médio do SIN/MCTI)
+            Emissão estimada desta conta de luz: <strong>{formatarValor(previa, 'tCO₂e')} toneladas de CO₂</strong>
+            <small className="nota">tCO₂e · GHG Protocol, escopo 2 · fator médio do SIN/MCTI</small>
           </p>
         )}
 
