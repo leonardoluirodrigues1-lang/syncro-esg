@@ -33,7 +33,10 @@ test('com lançamentos: média dos mensais, soma dos pontuais e descrições', (
   ];
   const emissoes = { kwh: 8200, tco2e: 0.3788, fatores: [{ ano: 2026, mes: 9, valor: 0.0462, fonte: 'MCTI' }] };
   const grupos = montarFicha({ empresa: EMPRESA, acoes, emissoes });
-  assert.equal(resposta(grupos, 'A empresa mede o consumo de energia?'), 'Sim. Média de 4.100 kWh por mês no trimestre.');
+  assert.equal(
+    resposta(grupos, 'A empresa mede o consumo de energia?'),
+    'Sim: 2 contas de luz lançadas no trimestre, média de 4.100 kWh por mês.',
+  );
   assert.match(resposta(grupos, 'Calcula emissões de gases de efeito estufa?') ?? '', /0,379 toneladas.*0,0462 tCO₂\/MWh \(set\/2026\)/);
   assert.equal(resposta(grupos, 'Horas de treinamento por funcionário'), '8 horas no trimestre.');
   assert.equal(resposta(grupos, 'Ações na comunidade registradas'), '2 ações no trimestre (Doação de pães).');
@@ -49,4 +52,18 @@ test('com lançamentos: média dos mensais, soma dos pontuais e descrições', (
 test('fichaEmTexto: título, grupos em maiúsculas e "pergunta: resposta" por linha', () => {
   const texto = fichaEmTexto('Ficha', [{ titulo: 'Social', perguntas: [{ pergunta: 'A?', resposta: 'Sim' }] }]);
   assert.equal(texto, 'Ficha\n\nSOCIAL\nA?: Sim');
+});
+
+test('código de conduta: só "Sim" quando um lançamento o nomeia; políticas viram número e descrições', () => {
+  const politica = lancamento('GOV-01', 2, '2026-10-12', 'Política publicada no mural');
+  const semCodigo = montarFicha({ empresa: EMPRESA, acoes: [politica], emissoes: SEM_EMISSOES });
+  assert.equal(resposta(semCodigo, 'Possui código de conduta ou de ética?'), NAO_INFORMADO);
+  assert.equal(resposta(semCodigo, 'Políticas internas publicadas no trimestre'), '2 (Política publicada no mural)');
+
+  const codigo = lancamento('GOV-01', 1, '2026-11-03', 'Código de Ética entregue à equipe');
+  const comCodigo = montarFicha({ empresa: EMPRESA, acoes: [politica, codigo], emissoes: SEM_EMISSOES });
+  assert.equal(
+    resposta(comCodigo, 'Possui código de conduta ou de ética?'),
+    'Sim: "Código de Ética entregue à equipe" (registrado em 03/11/2026).',
+  );
 });

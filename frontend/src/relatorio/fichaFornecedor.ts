@@ -62,6 +62,12 @@ export function montarFicha({ empresa, acoes, emissoes }: EntradaFicha): GrupoFi
   const comunidade = doIndicador(acoes, 'SOC-04');
   const politicas = doIndicador(acoes, 'GOV-01');
   const fornecedores = media(doIndicador(acoes, 'GOV-02'));
+  const contasDeLuz = doIndicador(acoes, 'ENE-01').length;
+  // Código de conduta/ética: só "Sim" se algum lançamento o nomeia na descrição (nada é deduzido).
+  // GOV-02 fica de fora: ele fala do código dos fornecedores, não do da empresa.
+  const codigoDeConduta = acoes.find(
+    (a) => a.codigo !== 'GOV-02' && /c[oó]digo de (conduta|[eé]tica)/i.test(a.descricao ?? ''),
+  );
 
   // Fator do SIN de cada mês usado no cálculo: "0,0462 tCO₂/MWh (set/2026)".
   const fatores = emissoes.fatores
@@ -93,13 +99,16 @@ export function montarFicha({ empresa, acoes, emissoes }: EntradaFicha): GrupoFi
       perguntas: [
         {
           pergunta: 'A empresa mede o consumo de energia?',
-          resposta: energia === null ? NAO_INFORMADO : `Sim. Média de ${numero(energia, 0)} kWh por mês no trimestre.`,
+          resposta:
+            energia === null
+              ? NAO_INFORMADO
+              : `Sim: ${plural(contasDeLuz, 'conta de luz lançada', 'contas de luz lançadas')} no trimestre, média de ${numero(energia, 0)} kWh por mês.`,
         },
         {
           pergunta: 'Calcula emissões de gases de efeito estufa?',
           resposta:
             emissoes.kwh > 0
-              ? `Sim, as da energia elétrica (escopo 2): ${numero(emissoes.tco2e, 3)} toneladas de CO₂ no trimestre, com o fator médio do SIN publicado pelo MCTI${fatores ? `: ${fatores}` : ''}.`
+              ? `Estimativa do Syncro só da energia elétrica (escopo 2): ${numero(emissoes.tco2e, 3)} toneladas de CO₂ no trimestre, com o fator médio do SIN publicado pelo MCTI${fatores ? `: ${fatores}` : ''}. Outras fontes de emissão: não informadas no Syncro.`
               : NAO_INFORMADO,
         },
         {
@@ -133,12 +142,15 @@ export function montarFicha({ empresa, acoes, emissoes }: EntradaFicha): GrupoFi
       titulo: 'Governança',
       perguntas: [
         {
+          pergunta: 'Políticas internas publicadas no trimestre',
+          resposta: politicas.length === 0 ? NAO_INFORMADO : `${numero(soma(politicas))}${descricoes(politicas)}`,
+        },
+        {
           pergunta: 'Possui código de conduta ou de ética?',
-          // O Syncro registra "Políticas internas publicadas" (GOV-01): a resposta diz isso, sem afirmar mais.
-          resposta:
-            soma(politicas) > 0
-              ? `Sim: ${plural(soma(politicas), 'política interna publicada', 'políticas internas publicadas')} no trimestre${descricoes(politicas)}.`
-              : NAO_INFORMADO,
+          // "2025-10-12" -> "12/10/2025" sem usar Date (o fuso não muda o dia)
+          resposta: codigoDeConduta
+            ? `Sim: "${codigoDeConduta.descricao}" (registrado em ${codigoDeConduta.data_referencia.split('-').reverse().join('/')}).`
+            : NAO_INFORMADO,
         },
         {
           pergunta: '% de fornecedores com código de conduta',
