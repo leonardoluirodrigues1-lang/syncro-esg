@@ -66,6 +66,7 @@ function LinkPublico({ dados, aoMudar }: { dados: DadosRelatorio; aoMudar: (toke
 }
 
 const DESCRICAO = 'Envie para o cliente, banco ou edital que pediu informações ESG da sua empresa.';
+const DESCRICAO_FICHA = 'Recebeu um questionário ESG de um cliente? Estas são as respostas que a sua empresa já tem.';
 
 // Enquanto o relatório carrega: blocos cinza no formato do documento (cabeçalho, pilares e tabela), sem animação.
 function EsqueletoRelatorio() {
@@ -134,13 +135,15 @@ export default function Relatorio() {
 
   return (
     <>
-      <CabecalhoPagina titulo="Relatório" descricao={DESCRICAO} classe="nao-imprimir">
+      <CabecalhoPagina titulo="Relatório" descricao={aba === 'ficha' ? DESCRICAO_FICHA : DESCRICAO} classe="nao-imprimir">
         <div className="botoes">
           <SeletorPeriodo periodos={periodos} valor={dados.periodo.id} aoMudar={setPeriodoId} />
-          {/* O navegador gera o PDF pela opção "Salvar como PDF" da impressão. */}
-          <button type="button" className="botao" onClick={() => window.print()}>
-            Baixar PDF
-          </button>
+          {/* O navegador gera o PDF pela opção "Salvar como PDF" da impressão. Na ficha, o botão fica nela. */}
+          {aba === 'relatorio' && (
+            <button type="button" className="botao" onClick={() => window.print()}>
+              Baixar PDF
+            </button>
+          )}
         </div>
       </CabecalhoPagina>
 
