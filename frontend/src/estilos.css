@@ -2128,3 +2128,31 @@ h2 .referencia {
 .abas-relatorio button {
   padding: 0 16px;
 }
+
+/* Ficha ESG do fornecedor: pergunta à esquerda e resposta à direita (no celular, uma embaixo da outra). */
+.ficha-respostas {
+  margin: 0 0 8px;
+}
+
+.ficha-respostas div {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: 4px 24px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--linha);
+  break-inside: avoid;
+}
+
+.ficha-respostas dt {
+  font-weight: 600;
+}
+
+.ficha-respostas dd {
+  margin: 0;
+}
+
+@media (max-width: 560px) {
+  .ficha-respostas div {
+    grid-template-columns: 1fr;
+  }
+}
