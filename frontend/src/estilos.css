@@ -2168,3 +2168,26 @@ h2 .referencia {
 .nota-previa {
   margin-top: -16px;
 }
+
+/* Diagnóstico, resultado: título de seção maior que o título dos cards (h3), uma linha explicando a seção
+   e mais espaço entre as seções. */
+.secao-resultado {
+  margin-top: 16px; /* soma com os 24 px entre blocos do resultado */
+}
+
+.titulo-secao {
+  font-family: var(--fonte-titulo);
+  font-size: 24px;
+  font-weight: 500;
+  line-height: 1.2;
+  margin: 0 0 4px;
+}
+
+.subtitulo-secao {
+  margin: 0 0 16px;
+}
+
+/* "E se…?": rótulos curtos numa linha só. */
+.simulador .rotulo {
+  white-space: nowrap;
+}

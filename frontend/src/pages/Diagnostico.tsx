@@ -453,14 +453,14 @@ export default function Diagnostico() {
               </label>
               <div className="numeros-lado-a-lado">
                 <span>
-                  <span className="rotulo">CO₂ evitado por ano</span>
+                  <span className="rotulo">CO₂ evitado/ano</span>
                   <strong className="score-medio">
                     <NumeroSuave valor={r.co2EvitadoKgAno} formatar={(n) => formatarValor(n, 'kg')} />
                   </strong>{' '}
                   kg
                 </span>
                 <span>
-                  <span className="rotulo">Economia por ano</span>
+                  <span className="rotulo">Economia/ano</span>
                   <strong className="score-medio">
                     <NumeroSuave valor={r.economiaReaisAno} formatar={formatarReais} />
                   </strong>
@@ -501,8 +501,9 @@ export default function Diagnostico() {
             </div>
           </section>
 
-          <section aria-labelledby="titulo-prioridades">
-            <h2 id="titulo-prioridades">O que fazer primeiro</h2>
+          <section aria-labelledby="titulo-prioridades" className="secao-resultado">
+            <h2 id="titulo-prioridades" className="titulo-secao">O que fazer primeiro</h2>
+            <p className="texto-suave subtitulo-secao">O que falta fazer, começando pelo pilar com a nota mais baixa.</p>
             {r.recomendacoes.length === 0 && <Vazio>Nenhuma recomendação: todas as práticas estão em dia.</Vazio>}
             <ol className="lista-prioridades">
               {ordenarDisponiveisPrimeiro(r.recomendacoes, emAcompanhamento).map((rec, i) => (
@@ -564,8 +565,9 @@ export default function Diagnostico() {
 
           {/* Para ir além: o que a empresa já faz (Sim + dado no trimestre) vira o próximo passo. */}
           {irAlem.length > 0 && (
-            <section aria-labelledby="titulo-ir-alem">
-              <h2 id="titulo-ir-alem">Para ir além</h2>
+            <section aria-labelledby="titulo-ir-alem" className="secao-resultado">
+              <h2 id="titulo-ir-alem" className="titulo-secao">Para ir além</h2>
+              <p className="texto-suave subtitulo-secao">O que a empresa já faz, com um próximo passo para virar meta.</p>
               <ul className="lista-prioridades">
                 {irAlem.map((card) => (
                   <li key={card.titulo} className="cartao cartao-prioridade" style={{ borderLeftColor: PILARES[card.pilar].cor }}>
@@ -603,9 +605,9 @@ export default function Diagnostico() {
           )}
 
           {/* Riscos do clima: vêm das 3 perguntas do bloco Clima e não mudam as notas. */}
-          <section aria-labelledby="titulo-clima">
-            <h2 id="titulo-clima">Riscos do clima</h2>
-            <p className="texto-suave">
+          <section aria-labelledby="titulo-clima" className="secao-resultado">
+            <h2 id="titulo-clima" className="titulo-secao">Riscos do clima</h2>
+            <p className="texto-suave subtitulo-secao">
               A maioria das pequenas empresas já sentiu algum evento extremo, mas poucas se preparam.
             </p>
             {riscosDoClima(dados).length === 0 ? (
