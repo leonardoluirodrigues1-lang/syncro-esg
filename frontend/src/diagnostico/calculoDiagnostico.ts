@@ -28,6 +28,10 @@ export interface DadosDiagnostico {
   temPoliticaEtica: boolean;
   temResponsavelEsg: boolean;
   publicaRelatorioAnual: boolean;
+  // Clima: eventos que já atingiram a empresa. NÃO entram nas notas E, S e G (ver riscosDoClima).
+  sofreuEnchente: boolean;
+  sofreuCalor: boolean;
+  sofreuFaltaAguaEnergia: boolean;
 }
 
 // Meta no formato do POST /metas: indicador do catálogo + base + alvo.
@@ -79,6 +83,9 @@ export const EXEMPLO_PADARIA: DadosDiagnostico = {
   temPoliticaEtica: true,
   temResponsavelEsg: true, // a demo tem um usuário com papel Responsável ESG
   publicaRelatorioAnual: false,
+  sofreuEnchente: true,
+  sofreuCalor: true, // forno quente no verão: a recomendação de calor aparece na apresentação
+  sofreuFaltaAguaEnergia: false,
 };
 
 export const DADOS_VAZIOS: DadosDiagnostico = {
@@ -95,6 +102,9 @@ export const DADOS_VAZIOS: DadosDiagnostico = {
   temPoliticaEtica: false,
   temResponsavelEsg: false,
   publicaRelatorioAnual: false,
+  sofreuEnchente: false,
+  sofreuCalor: false,
+  sofreuFaltaAguaEnergia: false,
 };
 
 // Ids da tabela indicador (backend/db/schema.sql).

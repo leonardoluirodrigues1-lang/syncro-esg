@@ -22,8 +22,8 @@ import type { Meta } from '../tipos';
 
 type Pratica = { campo: keyof DadosDiagnostico; pergunta: string; ajuda: string };
 
-// Perguntas sim/não de cada pilar, na ordem dos pesos do cálculo.
-const PERGUNTAS: { pilar: 'E' | 'S' | 'G'; praticas: Pratica[] }[] = [
+// Perguntas sim/não de cada pilar, na ordem dos pesos do cálculo, e o bloco Clima (fora das notas).
+const PERGUNTAS: { pilar: 'E' | 'S' | 'G' | 'clima'; praticas: Pratica[] }[] = [
   {
     pilar: 'E',
     praticas: [
@@ -46,6 +46,14 @@ const PERGUNTAS: { pilar: 'E' | 'S' | 'G'; praticas: Pratica[] }[] = [
       { campo: 'temPoliticaEtica', pergunta: 'Tem regras de ética por escrito?', ajuda: 'O que pode e o que não pode, para equipe e fornecedores.' },
       { campo: 'temResponsavelEsg', pergunta: 'Alguém cuida do ESG?', ajuda: 'Uma pessoa responsável por acompanhar as metas.' },
       { campo: 'publicaRelatorioAnual', pergunta: 'Mostra os resultados uma vez por ano?', ajuda: 'Relatório para clientes, banco ou fornecedores.' },
+    ],
+  },
+  {
+    pilar: 'clima',
+    praticas: [
+      { campo: 'sofreuEnchente', pergunta: 'Enchente, alagamento ou tempestade já atrapalhou a empresa?', ajuda: 'Água entrando na loja, estoque perdido, rua fechada.' },
+      { campo: 'sofreuCalor', pergunta: 'Calor forte já afetou a produção, os produtos ou a equipe?', ajuda: 'Produto estragando, equipe passando mal, máquina parando.' },
+      { campo: 'sofreuFaltaAguaEnergia', pergunta: 'Falta de água ou de energia já parou a empresa?', ajuda: 'Horas ou dias sem poder produzir ou atender.' },
     ],
   },
 ];
@@ -326,10 +334,14 @@ export default function Diagnostico() {
           <h2 ref={tituloEtapa} tabIndex={-1}>
             Práticas
           </h2>
-          <p className="texto-suave">Responda Sim para o que a empresa já faz hoje e Não para o resto.</p>
+          <p className="texto-suave">Responda Sim para o que a empresa já faz hoje e Não para o resto. No bloco Clima, Sim é o que já aconteceu.</p>
           {PERGUNTAS.map(({ pilar, praticas }) => (
             <fieldset key={pilar} className="bloco-perguntas">
-              <legend style={{ color: PILARES[pilar].texto }}>{PILARES[pilar].nome}</legend>
+              {pilar === 'clima' ? (
+                <legend>Clima</legend>
+              ) : (
+                <legend style={{ color: PILARES[pilar].texto }}>{PILARES[pilar].nome}</legend>
+              )}
               {praticas.map((p) => (
                 <div key={p.campo} className="pergunta-sim-nao">
                   <div>
@@ -363,7 +375,7 @@ export default function Diagnostico() {
             <button type="button" className="botao botao-secundario" onClick={() => irPara(1)}>
               Voltar
             </button>
-            {/* Só libera com as 9 respondidas; o contador diz quanto falta (e o leitor de tela anuncia). */}
+            {/* Só libera com as 12 respondidas; o contador diz quanto falta (e o leitor de tela anuncia). */}
             <span className="contador-respostas" aria-live="polite">
               {respondidas.size} de {TODAS_AS_PERGUNTAS.length} respondidas
             </span>
