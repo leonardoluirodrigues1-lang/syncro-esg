@@ -108,7 +108,7 @@ function Topo() {
 
 // O caminho de quem usa, em 3 passos curtos (o detalhe de cada recurso vem mais abaixo).
 const COMO_FUNCIONA = [
-  ['Responda o diagnóstico', 'Nove perguntas de sim ou não e o consumo da conta de luz.'],
+  ['Responda o diagnóstico', 'Doze perguntas de sim ou não e o consumo da conta de luz.'],
   ['Transforme em metas', 'Cada recomendação vira uma meta do trimestre com um clique.'],
   ['Acompanhe no painel', 'Lance os números do mês e veja o que está em dia e o que atrasou.'],
 ];

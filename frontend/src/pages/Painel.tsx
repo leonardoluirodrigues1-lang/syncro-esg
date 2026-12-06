@@ -231,7 +231,7 @@ export default function Painel() {
         <section className="cartao chamada-diagnostico">
           <h2>Comece pelo Diagnóstico Rápido</h2>
           <p className="texto-suave">
-            Responda 9 perguntas, veja as notas E, S e G na hora e transforme as recomendações em metas com um clique.
+            Responda 12 perguntas, veja as notas E, S e G na hora e transforme as recomendações em metas com um clique.
           </p>
           <Link className="botao" to="/diagnostico">
             Fazer o diagnóstico
