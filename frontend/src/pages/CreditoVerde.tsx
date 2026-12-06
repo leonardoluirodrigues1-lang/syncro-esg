@@ -10,13 +10,13 @@ const FONTES = [
   {
     nome: 'Empreender Clima',
     quem: 'governo federal, MEMP + BNDES + Sebrae',
-    texto: 'crédito a partir de 4,4% ao ano, até 100% de financiamento de projetos sustentáveis.',
+    texto: 'Crédito a partir de 4,4% ao ano, até 100% de financiamento de projetos sustentáveis.',
     url: 'https://agenciagov.ebc.com.br/noticias/202511/governo-brasileiro-lanca-plataforma-digital-que-oferece-credito-verde-com-juros-reduzidos-a-pequenos-negocios',
   },
   {
     nome: 'Acredita Sustentabilidade',
     quem: 'Sebrae/Fampe',
-    texto: 'aval para crédito verde de micro e pequenas empresas.',
+    texto: 'Aval para crédito verde de micro e pequenas empresas.',
     url: 'https://agenciasebrae.com.br/?p=35185',
   },
 ];
@@ -46,33 +46,25 @@ export default function CreditoVerde() {
           nome: 'Relatório ESG gerado',
           feito: painel.primeirosPassos.relatorio,
           estado: 'sim',
-          link: <Link to="/relatorio">Abrir o relatório</Link>,
+          link: { to: '/relatorio', texto: 'Abrir o relatório' },
         },
         {
           nome: 'Metas ativas',
           feito: painel.metas.length > 0,
           estado: painel.metas.length === 1 ? '1 meta' : `${painel.metas.length} metas`,
-          link: <Link to="/metas">Ver metas</Link>,
+          link: { to: '/metas', texto: 'Ver metas' },
         },
         {
           nome: 'Emissões calculadas',
           feito: painel.emissoes.kwh > 0,
           estado: 'sim',
-          link: (
-            <Link to="/acoes" state={{ indicadorId: ENE_01 }}>
-              Lançar a conta de luz
-            </Link>
-          ),
+          link: { to: '/acoes', texto: 'Lançar a conta de luz', state: { indicadorId: ENE_01 } },
         },
         {
           nome: 'Políticas registradas',
           feito: politicas > 0,
           estado: politicas === 1 ? '1 política' : `${politicas} políticas`,
-          link: (
-            <Link to="/acoes" state={{ indicadorId: GOV_01 }}>
-              Registrar política
-            </Link>
-          ),
+          link: { to: '/acoes', texto: 'Registrar política', state: { indicadorId: GOV_01 } },
         },
       ]
     : [];
@@ -91,9 +83,15 @@ export default function CreditoVerde() {
         <ul className="checklist">
           {itens.map((item) => (
             <li key={item.nome}>
-              <span className={item.feito ? 'feito' : 'falta'}>{item.feito ? `✓ ${item.estado}` : 'ainda não'}</span>
-              <span>{item.nome}</span>
-              {item.link}
+              {/* Check em círculo (feito) ou círculo vazio (ainda não); o texto ao lado diz o mesmo. */}
+              <span className={item.feito ? 'icone-check icone-feito' : 'icone-check'} aria-hidden="true">
+                {item.feito ? '✓' : ''}
+              </span>
+              <span className="checklist-nome">{item.nome}</span>
+              <span className={item.feito ? 'feito' : 'falta'}>{item.feito ? item.estado : 'ainda não'}</span>
+              <Link className="botao botao-secundario botao-pequeno" to={item.link.to} state={item.link.state}>
+                {item.link.texto}
+              </Link>
             </li>
           ))}
         </ul>
@@ -102,17 +100,20 @@ export default function CreditoVerde() {
 
       <section className="cartao">
         <h2>Onde procurar</h2>
-        <ul className="lista-fontes">
+        {/* Um card por programa, lado a lado (empilham no celular). */}
+        <div className="cards-programas">
           {FONTES.map((f) => (
-            <li key={f.nome}>
-              <a href={f.url} target="_blank" rel="noopener">
-                {f.nome}
-                <span className="visualmente-oculto"> (abre em nova aba)</span>
-              </a>{' '}
-              ({f.quem}): {f.texto}
-            </li>
+            <article key={f.nome} className="card-programa">
+              <h3>{f.nome}</h3>
+              <small className="texto-suave">{f.quem}</small>
+              <p>{f.texto}</p>
+              <a className="botao" href={f.url} target="_blank" rel="noopener">
+                Conhecer o programa
+                <span className="visualmente-oculto"> {f.nome} (abre em nova aba)</span>
+              </a>
+            </article>
           ))}
-        </ul>
+        </div>
       </section>
 
       <p className="nota">Informação de referência, não é oferta nem análise de crédito.</p>

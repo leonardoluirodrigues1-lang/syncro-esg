@@ -2091,11 +2091,10 @@ h2 .referencia {
   border-radius: var(--raio);
 }
 
-/* Crédito verde: checklist "O que você já tem" (✓ ou "ainda não", o item e o link que resolve). */
-.checklist,
-.lista-fontes {
+/* Crédito verde: checklist "O que você já tem": check em círculo, o item, a situação e um botão pequeno. */
+.checklist {
   display: grid;
-  gap: 12px;
+  gap: 10px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -2104,22 +2103,80 @@ h2 .referencia {
 .checklist li {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
-  gap: 4px 12px;
+  align-items: center;
+  gap: 6px 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--linha);
+}
+
+.icone-check {
+  display: inline-grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 2px solid var(--linha);
+  font-size: 14px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.icone-feito {
+  background: var(--ok);
+  border-color: var(--ok);
+  color: var(--branco);
+}
+
+.checklist-nome {
+  min-width: 180px;
+  font-weight: 600;
 }
 
 .checklist .feito,
 .checklist .falta {
-  min-width: 96px;
-  font-weight: 600;
+  min-width: 80px;
 }
 
 .checklist .feito { color: var(--ok); }
 .checklist .falta { color: var(--suave); }
 
-.checklist a,
-.lista-fontes a {
-  color: var(--verde-escuro);
+.botao-pequeno {
+  padding: 6px 12px;
+  font-size: 14px;
+}
+
+/* Crédito verde: os programas em cards lado a lado (empilham no celular). */
+.cards-programas {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.card-programa {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 18px 20px;
+  border: 1px solid var(--linha);
+  border-top: 4px solid var(--verde);
+  border-radius: var(--raio);
+}
+
+.card-programa h3 {
+  margin: 0;
+  font-size: 18px;
+}
+
+.card-programa p {
+  margin: 4px 0 8px;
+  flex: 1;
+}
+
+@media (max-width: 760px) {
+  .cards-programas {
+    grid-template-columns: 1fr;
+  }
 }
 
 /* Relatório: escolha entre "Relatório ESG" e "Ficha para questionário de cliente" (mesmo visual do Sim/Não). */
