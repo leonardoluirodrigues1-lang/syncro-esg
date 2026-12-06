@@ -9,11 +9,20 @@ import '../landing.css';
 const TITULO = 'Syncro ESG — metas ESG para pequenas empresas';
 const DEMO = '/login?demo=1';
 
-// Logado: no lugar de Entrar / Testar a demo / Entrar na demo, um único "Ir para o painel".
-function BotaoDemo({ texto, classe = 'l-botao' }: { texto: string; classe?: string }) {
+// Logado: no lugar de Entrar / Testar a demo / Entrar na demo, um botão que leva ao painel
+// ("Ver a demonstração"; no menu de cima, "Entrar na demo").
+function BotaoDemo({
+  texto,
+  classe = 'l-botao',
+  textoLogado = 'Ver a demonstração',
+}: {
+  texto: string;
+  classe?: string;
+  textoLogado?: string;
+}) {
   return lerToken() ? (
     <Link to="/painel" className={classe}>
-      Ir para o painel
+      {textoLogado}
     </Link>
   ) : (
     <Link to={DEMO} className={classe}>
@@ -73,7 +82,7 @@ export function Menu() {
               Entrar
             </Link>
           )}
-          <BotaoDemo texto="Testar a demo" />
+          <BotaoDemo texto="Testar a demo" textoLogado="Entrar na demo" />
         </div>
       </div>
     </header>
@@ -220,6 +229,32 @@ function TelaEmissoes() {
   );
 }
 
+// Ficha para questionário de cliente: 3 perguntas com as respostas da demo (Padaria Estrela, 4º tri).
+const FICHA_DEMO: [string, string][] = [
+  ['A empresa mede o consumo de energia?', 'Sim: média de 4.067 kWh por mês'],
+  ['Ações na comunidade registradas', '2 ações (doação de pães)'],
+  ['% de fornecedores com código de conduta', '75,2%'],
+];
+
+function TelaFicha() {
+  return (
+    <div className="l-tela">
+      <div className="l-relatorio-topo">
+        <p className="l-tela-titulo">Ficha para questionário de cliente</p>
+        <span className="l-botao l-botao-falso">Copiar respostas</span>
+      </div>
+      <dl className="l-ficha">
+        {FICHA_DEMO.map(([pergunta, resposta]) => (
+          <div key={pergunta}>
+            <dt className="l-campo-rotulo">{pergunta}</dt>
+            <dd>{resposta}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  );
+}
+
 function TelaRelatorio() {
   return (
     <div className="l-tela">
@@ -270,13 +305,20 @@ const PASSOS = [
     resumo: 'Exemplo de tela: relatório com nota geral 59, Ambiental 65, Social 40 e Governança 71, e o botão Baixar PDF.',
     tela: <TelaRelatorio />,
   },
+  {
+    titulo: 'Responde o questionário do seu cliente',
+    texto: 'O cliente grande pediu informações ESG? A ficha sai pronta para copiar e colar.',
+    resumo:
+      'Exemplo de tela: ficha com três perguntas e respostas da empresa de demonstração (consumo de energia, ações na comunidade e fornecedores com código de conduta) e o botão Copiar respostas.',
+    tela: <TelaFicha />,
+  },
 ];
 
 function Recursos() {
   return (
     <section id="recursos" className="l-passos" aria-labelledby="titulo-recursos">
       <div className="l-caixa">
-        <h2 id="titulo-recursos">Três coisas que a planilha não faz por você.</h2>
+        <h2 id="titulo-recursos">Quatro coisas que a planilha não faz por você.</h2>
         <ol className="l-passos-lista">
           {PASSOS.map((passo, i) => (
             <li key={passo.titulo} className={i % 2 ? 'l-passo l-passo-invertido' : 'l-passo'}>
@@ -315,7 +357,6 @@ function Nota() {
             Toda nota do painel pode ser refeita à mão: os pesos estão aqui ao lado. O fator de emissão é o oficial do
             MCTI, e cada indicador aponta o ODS da ONU a que se liga.
           </p>
-          <Folhas lugar="nota" />
         </div>
         <pre className="l-formulas">
           <code>{FORMULAS}</code>
@@ -328,11 +369,11 @@ function Nota() {
 function Chamada() {
   return (
     <section className="l-cta" aria-labelledby="titulo-cta">
-      <Folhas lugar="cta" tom="claro" />
       <div className="l-caixa l-cta-grade">
         <div className="l-cta-texto">
           <h2 id="titulo-cta">Veja o painel com os dados de uma empresa de demonstração.</h2>
           <p>Sem criar conta: a demo já vem com metas e registros.</p>
+          <p>E mostra onde buscar crédito verde com o que a empresa já tem.</p>
         </div>
         <BotaoDemo texto="Entrar na demo" classe="l-botao l-botao-claro" />
       </div>

@@ -18,9 +18,7 @@ type Lugar =
   | 'topo-esquerda' // landing: canto superior esquerdo
   | 'solta-1' // landing, "Como funciona"
   | 'solta-2'
-  | 'rodape' // landing: rodapé
-  | 'nota' // landing: "Sem caixa-preta"
-  | 'cta'; // landing: chamada final
+  | 'rodape'; // landing: rodapé (o único ramo do fim da página)
 
 // [cor, opacidade] de cada folha; no tom verde, as cores vêm do tema (claro ou escuro).
 const TONS: Record<'verde' | 'claro', { galho: string; cores: [string, number][] }> = {
