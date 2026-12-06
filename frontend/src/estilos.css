@@ -2161,3 +2161,8 @@ h2 .referencia {
 .cartao-clima {
   border-left-color: var(--atencao);
 }
+
+/* Diagnóstico: a linha "Prévia pelas suas respostas..." fica colada às notas (a coluna tem 24 px entre blocos). */
+.nota-previa {
+  margin-top: -16px;
+}
