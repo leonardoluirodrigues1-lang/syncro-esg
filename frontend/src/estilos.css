@@ -2119,3 +2119,12 @@ h2 .referencia {
 .lista-fontes a {
   color: var(--verde-escuro);
 }
+
+/* Relatório: escolha entre "Relatório ESG" e "Ficha para questionário de cliente" (mesmo visual do Sim/Não). */
+.abas-relatorio {
+  flex-wrap: wrap;
+}
+
+.abas-relatorio button {
+  padding: 0 16px;
+}

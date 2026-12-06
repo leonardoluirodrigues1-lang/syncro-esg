@@ -3,6 +3,7 @@ import { useLocation, useOutletContext } from 'react-router-dom';
 import { api, comPeriodo } from '../api';
 import CabecalhoPagina from '../components/CabecalhoPagina';
 import DocumentoRelatorio from '../components/DocumentoRelatorio';
+import FichaFornecedor from '../components/FichaFornecedor';
 import type { ContextoLayout } from '../components/Layout';
 import SeletorPeriodo from '../components/SeletorPeriodo';
 import type { DadosRelatorio, Periodo } from '../tipos';
@@ -109,6 +110,7 @@ export default function Relatorio() {
   const [periodoId, setPeriodoId] = useState(''); // vazio = trimestre atual
   const [dados, setDados] = useState<DadosRelatorio | null>(null);
   const [erro, setErro] = useState('');
+  const [aba, setAba] = useState<'relatorio' | 'ficha'>('relatorio');
   const { hash } = useLocation();
 
   // /relatorio#como-calculamos (link do painel): rola até a seção depois que o relatório carrega.
@@ -142,9 +144,24 @@ export default function Relatorio() {
         </div>
       </CabecalhoPagina>
 
-      <LinkPublico dados={dados} aoMudar={(linkPublico) => setDados({ ...dados, linkPublico })} />
+      {/* Dois documentos do mesmo trimestre: o relatório completo e a ficha para questionário de cliente. */}
+      <div className="sim-nao abas-relatorio nao-imprimir" role="group" aria-label="Documento">
+        <button type="button" aria-pressed={aba === 'relatorio'} onClick={() => setAba('relatorio')}>
+          Relatório ESG
+        </button>
+        <button type="button" aria-pressed={aba === 'ficha'} onClick={() => setAba('ficha')}>
+          Ficha para questionário de cliente
+        </button>
+      </div>
 
-      <DocumentoRelatorio dados={dados} />
+      {aba === 'relatorio' ? (
+        <>
+          <LinkPublico dados={dados} aoMudar={(linkPublico) => setDados({ ...dados, linkPublico })} />
+          <DocumentoRelatorio dados={dados} />
+        </>
+      ) : (
+        <FichaFornecedor dados={dados} />
+      )}
     </>
   );
 }
