@@ -65,10 +65,9 @@ export interface ResultadoDiagnostico {
 }
 
 // Mesmos dados da empresa demo, a Padaria Estrela (backend/scripts/seed-demo.mjs): 4.144 kWh/mês,
-// 45% do lixo reciclado (RES-02), treinamento (SOC-01), política publicada (GOV-01) e consumo lançado todo mês.
+// 45% do lixo reciclado (RES-02), treinamento (SOC-01), 2 ações no bairro (SOC-04, doação de pães),
+// política publicada (GOV-01) e consumo lançado todo mês.
 // Sem registro no sistema: energia limpa, benefícios e relatório anual.
-// "Ação no bairro" fica Não de propósito: a demo não tem meta de SOC-04 no trimestre, então essa
-// recomendação mostra o "Transformar em meta" na apresentação.
 export const EXEMPLO_PADARIA: DadosDiagnostico = {
   energiaKwhMes: 4144,
   funcionarios: 8,
@@ -78,7 +77,7 @@ export const EXEMPLO_PADARIA: DadosDiagnostico = {
   usaEnergiaRenovavel: false,
   medeConsumoMensal: true,
   temTreinamentoEquipe: true,
-  temAcaoComunidade: false,
+  temAcaoComunidade: true,
   temBeneficiosBemEstar: false,
   temPoliticaEtica: true,
   temResponsavelEsg: true, // a demo tem um usuário com papel Responsável ESG

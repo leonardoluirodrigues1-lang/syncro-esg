@@ -85,19 +85,13 @@ test('energia: uma recomendação só, e nenhuma com energia limpa e plano de 10
 
 test('exemplo da padaria (empresa demo): notas e o que falta fazer', () => {
   const r = calcularDiagnostico(EXEMPLO_PADARIA);
-  // Ambiental 50 (coleta + medição), Social 34 (só treinamento), Governança 67 (ética + responsável)
-  assert.deepEqual(r.scores, { ambiental: 50, social: 34, governanca: 67, geral: 50 });
+  // Ambiental 50 (coleta + medição), Social 67 (treinamento + bairro), Governança 67 (ética + responsável)
+  assert.deepEqual(r.scores, { ambiental: 50, social: 67, governanca: 67, geral: 61 });
   assert.deepEqual(
     r.recomendacoes.map((x) => x.titulo),
-    [
-      'Fazer uma ação no bairro',
-      'Cuidar do bem-estar da equipe',
-      'Gastar menos energia da rede',
-      'Mostrar os resultados uma vez por ano',
-    ],
+    ['Gastar menos energia da rede', 'Cuidar do bem-estar da equipe', 'Mostrar os resultados uma vez por ano'],
   );
-  assert.equal(r.recomendacoes[0].metaSugerida?.indicadorId, 9); // SOC-04: vira meta na demo
-  assert.equal(r.recomendacoes[2].metaSugerida?.valorAlvo, 3730); // 4.144 x 0,9, arredondado
+  assert.equal(r.recomendacoes[0].metaSugerida?.valorAlvo, 3730); // 4.144 x 0,9, arredondado
 });
 
 test('frase-resumo: do zero, empates e pilares empatados no topo', () => {
