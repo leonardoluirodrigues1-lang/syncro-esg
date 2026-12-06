@@ -2156,3 +2156,8 @@ h2 .referencia {
     grid-template-columns: 1fr;
   }
 }
+
+/* Diagnóstico: cartões de "Riscos do clima" (fora dos pilares E, S e G, por isso a cor de atenção). */
+.cartao-clima {
+  border-left-color: var(--atencao);
+}

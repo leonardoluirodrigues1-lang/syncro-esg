@@ -11,6 +11,7 @@ import {
   DADOS_VAZIOS,
   EXEMPLO_PADARIA,
   fraseResumo,
+  riscosDoClima,
   type DadosDiagnostico,
   type MetaSugerida,
   type Recomendacao,
@@ -540,6 +541,36 @@ export default function Diagnostico() {
                 </li>
               ))}
             </ol>
+          </section>
+
+          {/* Riscos do clima: vêm das 3 perguntas do bloco Clima e não mudam as notas. */}
+          <section aria-labelledby="titulo-clima">
+            <h2 id="titulo-clima">Riscos do clima</h2>
+            <p className="texto-suave">
+              A maioria das pequenas empresas já sentiu algum evento extremo, mas poucas se preparam.
+            </p>
+            {riscosDoClima(dados).length === 0 ? (
+              <Vazio>Nenhum impacto do clima relatado. Vale revisar uma vez por ano.</Vazio>
+            ) : (
+              <ul className="lista-prioridades">
+                {riscosDoClima(dados).map((risco) => (
+                  <li key={risco.titulo} className="cartao cartao-prioridade cartao-clima">
+                    <div className="prioridade-texto">
+                      <h3>{risco.titulo}</h3>
+                      <p className="texto-suave">{risco.prevencao}</p>
+                    </div>
+                    <div className="prioridade-acao">
+                      {/* Mesmo fluxo das práticas: abre Registrar ações com a descrição já escrita. */}
+                      {podeEditar && (
+                        <Link className="botao" to="/acoes" state={{ descricao: `Clima: ${risco.prevencao}` }}>
+                          Registrar ação
+                        </Link>
+                      )}
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )}
           </section>
 
 

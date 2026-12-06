@@ -265,3 +265,31 @@ export function fraseResumo(scores: { ambiental: number; social: number; governa
   }
   return `Sua empresa vai bem ${nomes(maior)}, mas precisa de atenção ${nomes(menor)}.`;
 }
+
+export interface RiscoDoClima {
+  titulo: string; // o que já aconteceu
+  prevencao: string; // ação curta e prática
+}
+
+// Riscos do clima: uma ação de prevenção para cada Sim do bloco Clima.
+// Fica FORA das notas E, S e G: calcularDiagnostico não lê estes três campos.
+export function riscosDoClima(dados: DadosDiagnostico): RiscoDoClima[] {
+  const riscos: (RiscoDoClima & { sim: boolean })[] = [
+    {
+      sim: dados.sofreuEnchente,
+      titulo: 'Enchente e tempestade',
+      prevencao: 'Guardar estoque e equipamentos em lugar alto e ter seguro que cubra enchente.',
+    },
+    {
+      sim: dados.sofreuCalor,
+      titulo: 'Calor forte',
+      prevencao: 'Melhorar a ventilação, produzir nas horas mais frescas e deixar água à vontade para a equipe.',
+    },
+    {
+      sim: dados.sofreuFaltaAguaEnergia,
+      titulo: 'Falta de água ou de energia',
+      prevencao: 'Ter caixa d’água reserva e nobreak para o essencial (caixa, computador, geladeira).',
+    },
+  ];
+  return riscos.filter((r) => r.sim).map(({ sim, ...r }) => r);
+}
