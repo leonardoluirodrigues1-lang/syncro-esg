@@ -6,7 +6,7 @@
   --mono: var(--fonte-mono);
 
   min-height: 100vh;
-  background: #ffffff;
+  background: var(--branco); /* branco no claro, cinza-esverdeado escuro no escuro */
   color: var(--tinta);
   font-family: var(--fonte-texto);
   font-size: 17px;
@@ -62,8 +62,8 @@
   display: inline-block;
   padding: 11px 20px;
   border-radius: 6px;
-  background: var(--verde-escuro);
-  color: #ffffff !important;
+  background: var(--verde-forte);
+  color: var(--sobre-verde) !important;
   font-weight: 600;
   font-size: 15px;
   line-height: 1.4;
@@ -73,6 +73,42 @@
 
 .l-botao:hover {
   background: var(--tinta);
+}
+
+/* No escuro, --tinta é clara: o hover só clareia o verde (o texto continua branco).
+   Os botões claro, secundário e de contorno definem o próprio fundo de hover mais abaixo. */
+[data-tema='escuro'] .l-botao:hover {
+  background: var(--verde-forte);
+  filter: brightness(1.15);
+}
+
+/* Alternar tema (menu): ícone sol/lua. */
+.l-botao-tema {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid var(--linha);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--tinta);
+  cursor: pointer;
+}
+
+.l-botao-tema:hover {
+  background: var(--fundo-claro);
+}
+
+.l-botao-tema:focus-visible {
+  outline: 2px solid var(--verde-escuro);
+  outline-offset: 2px;
+}
+
+.l-botao-tema svg {
+  width: 20px;
+  height: 20px;
 }
 
 /* ----- 1. Menu ----- */
@@ -319,7 +355,7 @@
 }
 
 .l-tela {
-  background: #ffffff;
+  background: var(--branco);
   border: 1px solid var(--linha);
   border-radius: 10px;
   padding: 22px 24px;
@@ -379,6 +415,11 @@
   position: absolute;
   inset: 0 auto 0 0;
   border-radius: 99px;
+}
+
+/* No escuro o fundo da moldura é mais escuro que a tela: o trilho usa a cor das linhas, como no app. */
+[data-tema='escuro'] .l-barra {
+  background: var(--linha);
 }
 
 .l-cor-no_prazo {
@@ -563,7 +604,7 @@
 
 .l-formulas {
   margin: 0;
-  background: #ffffff;
+  background: var(--branco);
   border: 1px solid var(--linha);
   border-radius: 10px;
   padding: 28px 32px;
@@ -599,8 +640,8 @@
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  background: var(--verde-escuro);
-  color: #ffffff;
+  background: var(--verde-forte);
+  color: var(--sobre-verde);
   padding-block: 104px;
 }
 
@@ -627,7 +668,7 @@
 }
 
 .l-botao.l-botao-claro {
-  background: #ffffff;
+  background: var(--branco);
   color: var(--verde-escuro) !important;
 }
 
