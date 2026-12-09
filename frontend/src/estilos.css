@@ -32,6 +32,7 @@
   --pilar-g-texto: #4a5c7a;
   color-scheme: light;
   --raio: 10px;
+  --espaco-secao: 32px; /* entre cards e seções da página; o espaço interno dos cards não muda */
   /* Fontes da landing (@fontsource, carregadas em main.tsx), comuns a todas as telas. */
   --fonte-titulo: 'Newsreader', Georgia, serif;
   --fonte-texto: 'Public Sans', Arial, sans-serif;
@@ -247,7 +248,7 @@ textarea:focus-visible {
   padding: 28px;
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: var(--espaco-secao);
   max-width: 1200px;
 }
 
@@ -1528,6 +1529,20 @@ select:disabled {
 .grade-painel {
   grid-template-columns: 3fr 2fr;
   align-items: start;
+  gap: var(--espaco-secao) 24px; /* metas, energia e histórico são grupos diferentes */
+}
+.grade-painel > .coluna {
+  gap: var(--espaco-secao);
+}
+
+/* Configurações: uma seção por assunto, com divisória sutil entre elas. */
+.secao-config + .secao-config {
+  border-top: 1px solid var(--linha);
+  padding-top: var(--espaco-secao);
+}
+/* Título do card abaixo do título da seção: sem a margem de cima do h3, o card mantém o espaço interno. */
+.secao-config .cartao > h3:first-child {
+  margin-top: 0;
 }
 @media (max-width: 860px) {
   .grade-painel {

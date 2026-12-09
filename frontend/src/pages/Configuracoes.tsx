@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { useOutletContext } from 'react-router-dom';
 import { api } from '../api';
 import CabecalhoPagina from '../components/CabecalhoPagina';
@@ -24,7 +24,7 @@ function Aparencia() {
   return (
     <section className="cartao formulario">
       <fieldset>
-        <legend>Aparência</legend>
+        <legend className="visualmente-oculto">Aparência</legend>
         {OPCOES_TEMA.map((o) => (
           <label key={o.valor} className="campo-aceite">
             <input type="radio" name="tema" checked={tema === o.valor} onChange={() => escolher(o.valor)} />
@@ -32,6 +32,17 @@ function Aparencia() {
           </label>
         ))}
       </fieldset>
+    </section>
+  );
+}
+
+// Uma seção da tela: título e uma linha de ajuda acima do card, no mesmo estilo das seções do Diagnóstico.
+function Secao({ id, titulo, ajuda, children }: { id: string; titulo: string; ajuda: string; children: ReactNode }) {
+  return (
+    <section className="secao-config" aria-labelledby={id}>
+      <h2 id={id} className="titulo-secao">{titulo}</h2>
+      <p className="texto-suave subtitulo-secao">{ajuda}</p>
+      {children}
     </section>
   );
 }
@@ -126,8 +137,9 @@ export default function Configuracoes() {
     <>
       <CabecalhoPagina titulo="Configurações" descricao="Atualize os dados da empresa e os seus dados de acesso. Altere o que precisar e clique no botão de salvar do bloco." />
 
+      <Secao id="secao-empresa" titulo="Empresa" ajuda="Os dados da empresa que aparecem nos relatórios.">
       <form className="cartao formulario" onSubmit={salvarEmpresa}>
-        <h2>Dados da empresa</h2>
+        <h3>Dados da empresa</h3>
         {demo && <p className="dica-campo">{MENSAGEM_DEMO_EMPRESA}</p>}
         {!demo && !gestor && <p className="dica-campo">Só o gestor da empresa altera estes dados.</p>}
         <fieldset disabled={demo || !gestor}>
@@ -169,11 +181,17 @@ export default function Configuracoes() {
           </div>
         </fieldset>
       </form>
+      </Secao>
 
-      {perfil.papel !== 'visualizador' && <UsuariosEmpresa meuId={perfil.id} gerencia={gestor} demo={demo} />}
+      {perfil.papel !== 'visualizador' && (
+        <Secao id="secao-equipe" titulo="Equipe" ajuda="Cada pessoa entra com o próprio login; o papel define o que ela pode fazer.">
+          <UsuariosEmpresa meuId={perfil.id} gerencia={gestor} demo={demo} />
+        </Secao>
+      )}
 
+      <Secao id="secao-conta" titulo="Minha conta" ajuda="Seu nome, o e-mail de acesso e a senha.">
       <section className="cartao formulario">
-        <h2>Meus dados</h2>
+        <h3>Meus dados</h3>
         <form className="formulario" onSubmit={salvarUsuario}>
           <div className="linha-campos">
             <label>
@@ -249,11 +267,14 @@ export default function Configuracoes() {
           </fieldset>
         </form>
       </section>
+      </Secao>
 
-      <Aparencia />
+      <Secao id="secao-aparencia" titulo="Aparência" ajuda="Claro, escuro ou automático. Vale só neste navegador.">
+        <Aparencia />
+      </Secao>
 
+      <Secao id="secao-sobre" titulo="Sobre o Syncro" ajuda="Como as notas e as emissões são calculadas.">
       <section className="cartao sobre">
-        <h2>Sobre o Syncro</h2>
         <p>
           O Syncro ESG ajuda pequenas e médias empresas a registrar e acompanhar suas práticas ambientais (E), sociais
           (S) e de governança (G).
@@ -275,6 +296,7 @@ export default function Configuracoes() {
         </p>
         <p className="texto-suave">Projeto Integrador 2 – IFSP São José do Rio Preto</p>
       </section>
+      </Secao>
     </>
   );
 }

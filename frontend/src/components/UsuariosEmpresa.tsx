@@ -62,7 +62,7 @@ export default function UsuariosEmpresa({ meuId, gerencia, demo }: { meuId: stri
 
   return (
     <section className="cartao formulario">
-      <h2>Usuários da empresa</h2>
+      <h3>Usuários da empresa</h3>
       <p className="dica-campo">
         Gestor: tudo, inclusive dados da empresa e usuários. Responsável ESG: registra ações e metas. Visualizador: só
         consulta painel, metas e relatório.
