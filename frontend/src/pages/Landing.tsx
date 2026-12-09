@@ -152,7 +152,10 @@ function Topo() {
             A sua pequena empresa já faz ESG. <em>O Syncro mostra quanto.</em>
           </h1>
           <div className="l-topo-lado">
-            <p>Metas, emissões e relatório ESG num só lugar, para quem não tem time de sustentabilidade.</p>
+            <p>
+              Plataforma para pequenas empresas descobrirem, organizarem e provarem o que já fazem em ESG — e
+              responderem ao cliente e ao banco que pedem isso.
+            </p>
             <div className="l-topo-acoes">
               {/* Logado, /login e /cadastro já levam ao painel (App.tsx). */}
               <Link to="/login" className="l-botao">
