@@ -51,6 +51,17 @@
   }
 }
 
+@keyframes esmaecer {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Fundo do tutorial (components/Tutorial.tsx): o véu desfocado aparece aos poucos. */
+.tutorial::backdrop {
+  animation: esmaecer var(--duracao-media, 250ms) var(--suavizar, ease-out) backwards; /* ::backdrop antigo não herda variáveis */
+}
+
 /* Troca de tela no app (Layout.tsx muda a key do bloco a cada endereço). */
 .entrada-pagina {
   animation: subir var(--duracao-media) var(--suavizar) backwards;
@@ -212,6 +223,7 @@
   *,
   *::before,
   *::after,
+  .tutorial::backdrop, /* o * não alcança o ::backdrop */
   .trocando-tema,
   .trocando-tema * {
     animation: none !important;

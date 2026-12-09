@@ -2325,8 +2325,16 @@ h2 .referencia {
   animation: confirmar var(--duracao-media) var(--suavizar) backwards;
 }
 
+/* Véu escuro com a tela de trás desfocada. Sem backdrop-filter no navegador, fica só o véu. */
 .tutorial::backdrop {
-  background: rgba(10, 20, 14, 0.55);
+  background: rgba(0, 0, 0, 0.45);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+
+/* No escuro o fundo já é escuro: o véu um pouco mais forte mantém o destaque da janela. */
+[data-tema='escuro'] .tutorial::backdrop {
+  background: rgba(0, 0, 0, 0.6);
 }
 
 .tutorial-contagem {
