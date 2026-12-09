@@ -8,7 +8,7 @@ const SENHA_DEMO = 'demo1234';
 
 export default function Login() {
   const navegar = useNavigate();
-  // "Testar a demo" na landing chega com ?demo=1: a conta demo já vem preenchida, falta só clicar em Entrar.
+  // "Ver a demonstração" na landing chega com ?demo=1: a conta demo já vem preenchida, falta só clicar em Entrar.
   const [parametros] = useSearchParams();
   const demo = parametros.get('demo') === '1';
   const [email, setEmail] = useState(demo ? EMAIL_DEMO : '');
@@ -52,6 +52,7 @@ export default function Login() {
           Registre as ações ambientais, sociais e de governança da sua empresa, acompanhe metas e gere o relatório
           ESG do trimestre.
         </p>
+        {demo && <p className="mensagem-sucesso">Conta de demonstração: é só clicar em Entrar.</p>}
 
         <label>
           E-mail
