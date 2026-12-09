@@ -69,11 +69,11 @@ export default function Metas() {
       .catch((e) => setErro(e.message));
   }, [aberto, editandoId, periodoId]);
 
-  // Formulário aberto (Nova ... ou Editar): rola até ele e põe o foco no primeiro campo editável.
+  // Formulário aberto (Nova ... ou Editar): volta ao topo e põe o foco no primeiro campo editável.
   useEffect(() => {
     if (!aberto) return;
-    formRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    formRef.current?.querySelector<HTMLElement>('select:not(:disabled), input:not(:disabled)')?.focus({ preventScroll: true });
+    window.scrollTo({ top: 0 });
+    formRef.current?.querySelector<HTMLElement>('select:not(:disabled), input:not(:disabled):not([readonly])')?.focus({ preventScroll: true });
   }, [aberto, editandoId]);
 
   function alterar(campo: keyof typeof FORMULARIO_VAZIO, valor: string) {
@@ -137,19 +137,24 @@ export default function Metas() {
     }
   }
 
+  const formularioAberto = podeEditar && aberto; // com o formulário aberto, a tela mostra só ele
+
   return (
     <>
       <CabecalhoPagina titulo="Metas" descricao="Defina aonde a empresa quer chegar em cada indicador no trimestre. O sistema compara o progresso com o tempo que já passou.">
         <SeletorPeriodo periodos={periodos} valor={periodoId} aoMudar={setPeriodoId} />
       </CabecalhoPagina>
 
-      <AlertaMetas metas={metas} comLink={false} />
+      {!formularioAberto && <AlertaMetas metas={metas} comLink={false} />}
 
       {!podeEditar && (
         <p className="dica-campo">O seu papel (Visualizador) permite consultar, mas não criar nem alterar metas.</p>
       )}
-      {podeEditar && aberto && (
+      {formularioAberto && (
       <form ref={formRef} className="cartao formulario" onSubmit={salvar}>
+        <button type="button" className="botao-link" style={{ alignSelf: 'flex-start' }} onClick={cancelar}>
+          ← Voltar para metas
+        </button>
         <h2>{editandoId ? `Editar meta do ${nomePeriodo}` : `Nova meta para o ${nomePeriodo}`}</h2>
         <label>
           Indicador
@@ -232,6 +237,7 @@ export default function Metas() {
       {/* Com o formulário fechado, o erro (de carregar ou excluir) aparece aqui. */}
       {!aberto && erro && <p className="mensagem-erro">{erro}</p>}
 
+      {!formularioAberto && (
       <section className="cartao">
         <div className="cabecalho-cartao">
           <h2>Metas do trimestre</h2>
@@ -316,6 +322,7 @@ export default function Metas() {
           </div>
         )}
       </section>
+      )}
     </>
   );
 }
