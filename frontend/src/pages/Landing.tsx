@@ -8,6 +8,8 @@ import '../landing.css';
 
 const TITULO = 'Syncro ESG — metas ESG para pequenas empresas';
 const DEMO = '/login?demo=1';
+// Blocos que aparecem com fade ao entrar na tela (animacoes.css, .l-revelar).
+const REVELAR = '.l-como h2, .l-como-lista li, .l-painel h2, .l-topo-figura, .l-passos h2, .l-passo, .l-nota-grade, .l-cta-grade';
 
 // Logado: no lugar de "Ver a demonstração" / "Ver demo", um botão que leva ao painel
 // ("Ver a demonstração"; no menu de cima, "Entrar na demo").
@@ -35,6 +37,25 @@ function BotaoDemo({
 export default function Landing() {
   // Só o <title> muda na landing; as metatags (description, og:*) ficam fixas no index.html.
   useEffect(aquecerServidor, []);
+  // Sem JS, sem IntersectionObserver ou com menos movimento, nada recebe a classe: tudo fica visível.
+  useEffect(() => {
+    if (!('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const observador = new IntersectionObserver(
+      (entradas) => {
+        for (const entrada of entradas) {
+          if (!entrada.isIntersecting) continue;
+          entrada.target.classList.add('l-visivel');
+          observador.unobserve(entrada.target); // uma vez só
+        }
+      },
+      { rootMargin: '0px 0px -40px 0px' },
+    );
+    document.querySelectorAll(REVELAR).forEach((alvo) => {
+      alvo.classList.add('l-revelar');
+      observador.observe(alvo);
+    });
+    return () => observador.disconnect();
+  }, []);
   useEffect(() => {
     const tituloAnterior = document.title;
     document.title = TITULO;

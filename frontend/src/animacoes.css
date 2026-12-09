@@ -164,6 +164,49 @@
     border-color 200ms var(--suavizar) !important;
 }
 
+/* ----- Landing ----- */
+@keyframes subir-landing {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+/* Topo: título, subtítulo e botões entram em sequência curta (só CSS: sem JS, aparecem do mesmo jeito). */
+.l-topo h1,
+.l-topo-lado p,
+.l-topo-acoes {
+  animation: subir-landing 500ms var(--suavizar) backwards;
+}
+.l-topo-lado p {
+  animation-delay: 120ms;
+}
+.l-topo-acoes {
+  animation-delay: 240ms;
+}
+
+/* Seções e cards: Landing.tsx põe .l-revelar (escondido) e troca por .l-visivel ao entrar na tela, uma vez. */
+.l-revelar {
+  transition:
+    opacity 500ms var(--suavizar),
+    transform 500ms var(--suavizar);
+}
+.l-revelar:not(.l-visivel) {
+  opacity: 0;
+  transform: translateY(12px);
+}
+
+/* Mini-telas de exemplo: leve elevação no hover. */
+.l-tela {
+  transition:
+    transform var(--duracao-media) var(--suavizar),
+    box-shadow var(--duracao-media) var(--suavizar);
+}
+.l-moldura:hover .l-tela {
+  transform: translateY(-4px);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.1);
+}
+
 /* OBRIGATÓRIO: quem pediu menos movimento no sistema vê tudo pronto, sem deslocar nada. */
 @media (prefers-reduced-motion: reduce) {
   *,
@@ -173,6 +216,12 @@
   .trocando-tema * {
     animation: none !important;
     transition: none !important;
+  }
+
+  .l-revelar,
+  .l-moldura:hover .l-tela {
+    opacity: 1 !important;
+    transform: none !important;
   }
 
   .botao:hover,
