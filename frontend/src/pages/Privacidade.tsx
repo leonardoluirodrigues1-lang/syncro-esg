@@ -19,7 +19,8 @@ export default function Privacidade() {
         <h2>Que dados guardamos</h2>
         <ul>
           <li>
-            <strong>Da empresa:</strong> nome, CNPJ, setor e porte.
+            <strong>Da empresa:</strong> nome, CNPJ, setor e porte. Estes são dados da pessoa jurídica, não dados
+            pessoais: a LGPD protege dados de pessoas físicas.
           </li>
           <li>
             <strong>De cada usuário:</strong> nome, e-mail, papel na empresa (gestor, responsável ESG ou visualizador),

@@ -125,7 +125,7 @@ export default function Cadastro() {
         <label className="campo-aceite">
           <input type="checkbox" checked={aceite} onChange={(e) => setAceite(e.target.checked)} required />
           <span>
-            Li e aceito a{' '}
+            Li e concordo com a{' '}
             <Link to="/privacidade" target="_blank">
               Política de privacidade
             </Link>
