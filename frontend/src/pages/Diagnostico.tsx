@@ -303,7 +303,7 @@ export default function Diagnostico() {
               ref={campoEnergia}
               type="number"
               min={0}
-              step={10}
+              step="any"
               inputMode="decimal"
               placeholder="ex.: 1800"
               aria-invalid={erroEnergia}
@@ -324,7 +324,7 @@ export default function Diagnostico() {
           </label>
           <label>
             Quanto custa cada kWh? (R$)
-            <input type="number" min={0} step={0.01} inputMode="decimal" {...numero('tarifaKwh')} />
+            <input type="number" min={0} step="any" inputMode="decimal" {...numero('tarifaKwh')} />
             <span className="dica-campo">Já deixamos {formatarReais(TARIFA_MEDIA_KWH, 2)}, a média. Se souber o seu, troque.</span>
           </label>
           <div className="botoes navegacao-etapas">
