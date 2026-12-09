@@ -9,7 +9,7 @@ import '../landing.css';
 const TITULO = 'Syncro ESG — metas ESG para pequenas empresas';
 const DEMO = '/login?demo=1';
 
-// Logado: no lugar de Entrar / Testar a demo / Entrar na demo, um botão que leva ao painel
+// Logado: no lugar de "Ver a demonstração" / "Ver demo", um botão que leva ao painel
 // ("Ver a demonstração"; no menu de cima, "Entrar na demo").
 function BotaoDemo({
   texto,
@@ -77,12 +77,16 @@ export function Menu() {
           <a href="#sobre">Sobre o projeto</a>
         </nav>
         <div className="l-menu-acoes">
-          {!lerToken() && (
-            <Link to="/login" className="l-link-entrar">
-              Entrar
-            </Link>
+          {lerToken() ? (
+            <BotaoDemo texto="Ver demo" textoLogado="Entrar na demo" />
+          ) : (
+            <>
+              <BotaoDemo texto="Ver demo" classe="l-link-entrar" />
+              <Link to="/login" className="l-botao">
+                Entrar
+              </Link>
+            </>
           )}
-          <BotaoDemo texto="Testar a demo" textoLogado="Entrar na demo" />
         </div>
       </div>
     </header>
@@ -103,10 +107,14 @@ function Topo() {
           <div className="l-topo-lado">
             <p>Metas, emissões e relatório ESG num só lugar, para quem não tem time de sustentabilidade.</p>
             <div className="l-topo-acoes">
-              <BotaoDemo texto="Testar a demo" />
-              <a href="#como-funciona" className="l-botao l-botao-secundario">
-                Ver como funciona
-              </a>
+              {/* Logado, /login e /cadastro já levam ao painel (App.tsx). */}
+              <Link to="/login" className="l-botao">
+                Entrar
+              </Link>
+              <Link to="/cadastro" className="l-botao l-botao-secundario">
+                Criar conta
+              </Link>
+              <BotaoDemo texto="Ver a demonstração" classe="l-link-sublinhado" />
             </div>
           </div>
         </div>
@@ -375,7 +383,12 @@ function Chamada() {
           <p>Sem criar conta: a demo já vem com metas e registros.</p>
           <p>E mostra onde buscar crédito verde com o que a empresa já tem.</p>
         </div>
-        <BotaoDemo texto="Entrar na demo" classe="l-botao l-botao-claro" />
+        <div className="l-cta-acoes">
+          <BotaoDemo texto="Ver a demonstração" classe="l-botao l-botao-claro" />
+          <Link to="/cadastro" className="l-botao l-botao-contorno-claro">
+            Criar conta
+          </Link>
+        </div>
       </div>
     </section>
   );

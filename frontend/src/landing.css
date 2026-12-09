@@ -635,6 +635,23 @@
   background: var(--fundo-claro);
 }
 
+.l-cta-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+/* "Criar conta" na faixa verde: contorno claro ao lado do botão branco. */
+.l-botao.l-botao-contorno-claro {
+  background: transparent;
+  color: var(--sobre-verde) !important;
+  box-shadow: inset 0 0 0 1px var(--sobre-verde-suave);
+}
+
+.l-botao.l-botao-contorno-claro:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
 .l-cta a:focus-visible {
   outline-color: #ffffff;
 }
