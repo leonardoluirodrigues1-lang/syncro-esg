@@ -1,4 +1,5 @@
-import { Equals, IsEmail, IsIn, IsNotEmpty, IsOptional, IsString, MaxLength, MinLength } from 'class-validator';
+import { Equals, IsEmail, IsIn, IsNotEmpty, IsOptional, IsString, MaxLength, MinLength, ValidateBy } from 'class-validator';
+import { cnpjValido } from '../../comum/cnpj';
 
 export class CadastroDto {
   @IsString()
@@ -6,8 +7,12 @@ export class CadastroDto {
   @MaxLength(150, { message: 'O nome da empresa pode ter no máximo 150 caracteres.' })
   nomeEmpresa: string;
 
-  // Aceita com ou sem máscara; a limpeza é feita no AuthService.
+  // Aceita com ou sem máscara; a limpeza é feita no AuthService. Recusa CNPJ com dígito verificador errado.
   @IsString({ message: 'Informe o CNPJ.' })
+  @ValidateBy(
+    { name: 'cnpj', validator: { validate: (valor) => typeof valor === 'string' && cnpjValido(valor) } },
+    { message: 'CNPJ inválido. Confira os números.' },
+  )
   cnpj: string;
 
   @IsOptional()

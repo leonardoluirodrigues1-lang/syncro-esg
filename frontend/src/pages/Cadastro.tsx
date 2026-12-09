@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { api, salvarToken } from '../api';
 import TelaAcesso, { MarcaCelular } from '../components/TelaAcesso';
-import { formatarCnpj } from '../formatos';
+import { cnpjValido, formatarCnpj } from '../formatos';
 
 export default function Cadastro() {
   const navegar = useNavigate();
@@ -17,6 +17,10 @@ export default function Cadastro() {
   });
   const [aceite, setAceite] = useState(false);
   const [erro, setErro] = useState('');
+  // Aviso do CNPJ: aparece ao completar os 14 dígitos, ao sair do campo ou ao tentar enviar.
+  const [conferirCnpj, setConferirCnpj] = useState(false);
+  const erroCnpj =
+    (conferirCnpj || dados.cnpj.replace(/\D/g, '').length === 14) && !cnpjValido(dados.cnpj);
   const [enviando, setEnviando] = useState(false);
 
   function alterar(campo: keyof typeof dados, valor: string) {
@@ -26,6 +30,11 @@ export default function Cadastro() {
   async function cadastrar(evento: FormEvent) {
     evento.preventDefault();
     setErro('');
+    if (!cnpjValido(dados.cnpj)) {
+      setConferirCnpj(true);
+      document.getElementById('campo-cnpj')?.focus();
+      return;
+    }
     setEnviando(true);
     try {
       const corpo = { ...dados, setor: dados.setor || undefined, porte: dados.porte || undefined, aceitePrivacidade: aceite };
@@ -58,12 +67,21 @@ export default function Cadastro() {
           <label>
             CNPJ
             <input
+              id="campo-cnpj"
               value={dados.cnpj}
               onChange={(e) => alterar('cnpj', formatarCnpj(e.target.value))}
+              onBlur={() => setConferirCnpj(dados.cnpj !== '')}
               placeholder="00.000.000/0000-00"
               inputMode="numeric"
+              aria-invalid={erroCnpj}
+              aria-describedby={erroCnpj ? 'erro-cnpj' : undefined}
               required
             />
+            {erroCnpj && (
+              <span id="erro-cnpj" className="erro-campo" role="alert">
+                CNPJ inválido. Confira os números.
+              </span>
+            )}
           </label>
           <div className="linha-campos">
             <label>
