@@ -1,8 +1,7 @@
 /* ===== Syncro ESG - estilos de todas as telas ===== */
 
-/* Tema claro (padrão). A landing (.landing) repete esta paleta para continuar clara no modo escuro. */
-:root,
-.landing {
+/* Tema claro (padrão). Vale para todas as telas, landing inclusive; o escuro sobrescreve logo abaixo. */
+:root {
   /* Paleta da landing, a mesma em todas as telas. */
   --tinta: #16211a; /* texto principal */
   --suave: #4a564e; /* texto secundário: 7,7:1 sobre branco, 6,9:1 sobre --fundo-claro */
