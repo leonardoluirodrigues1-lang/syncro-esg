@@ -899,6 +899,54 @@
   padding-block: 72px 24px;
 }
 
+/* O que é ESG: mesma grade do "Como funciona", com os 3 pilares em cartões. */
+.l-esg .l-esg-frase {
+  margin-top: 16px;
+  font-size: 20px;
+  line-height: 1.5;
+  max-width: 46ch;
+}
+
+.l-esg .l-como-lista {
+  margin-top: 40px;
+  gap: 24px;
+}
+
+.l-esg-card {
+  background: var(--fundo-claro);
+  border-radius: 12px;
+  padding: 24px 28px;
+}
+
+.l-esg .l-esg-card h3 {
+  margin-top: 0;
+}
+
+.l-esg-letra {
+  font-family: var(--serifa);
+}
+
+.l-esg-e .l-esg-letra {
+  color: var(--pilar-e-texto);
+}
+
+.l-esg-s .l-esg-letra {
+  color: var(--pilar-s-texto);
+}
+
+.l-esg-g .l-esg-letra {
+  color: var(--pilar-g-texto);
+}
+
+.l-esg .l-esg-porque {
+  margin-top: 32px;
+  color: var(--suave);
+}
+
+.l-esg-porque strong {
+  color: var(--tinta);
+}
+
 .l-painel .l-topo-figura {
   margin-top: 32px;
 }

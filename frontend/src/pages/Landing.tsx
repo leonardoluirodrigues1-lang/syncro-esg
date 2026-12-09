@@ -10,7 +10,7 @@ import { salvarTema } from '../tema';
 const TITULO = 'Syncro ESG — metas ESG para pequenas empresas';
 const DEMO = '/login?demo=1';
 // Blocos que aparecem com fade ao entrar na tela (animacoes.css, .l-revelar).
-const REVELAR = '.l-como h2, .l-como-lista li, .l-painel h2, .l-topo-figura, .l-passos h2, .l-passo, .l-nota-grade, .l-cta-grade';
+const REVELAR = '.l-como h2, .l-esg-frase, .l-esg-porque, .l-como-lista li, .l-painel h2, .l-topo-figura, .l-passos h2, .l-passo, .l-nota-grade, .l-cta-grade';
 
 // Logado: no lugar de "Ver a demonstração" / "Ver demo", um botão que leva ao painel
 // ("Ver a demonstração"; no menu de cima, "Entrar na demo").
@@ -97,6 +97,7 @@ export default function Landing() {
       <Menu />
       <main id="principal" tabIndex={-1}>
         <Topo />
+        <OQueEEsg />
         <ComoFunciona />
         <Painel />
         <Recursos />
@@ -168,6 +169,43 @@ function Topo() {
             </div>
           </div>
         </div>
+      </div>
+    </section>
+  );
+}
+
+// Para quem nunca ouviu falar: o que é cada letra, com exemplos do dia a dia de uma pequena empresa.
+const PILARES_ESG = [
+  ['e', 'E', 'Ambiental', 'Conta de luz e água, lixo e reciclagem, emissões.'],
+  ['s', 'S', 'Social', 'Treinar a equipe, bem-estar, ações no bairro, diversidade.'],
+  ['g', 'G', 'Governança', 'Regras de ética por escrito, transparência, prestar contas.'],
+];
+
+function OQueEEsg() {
+  return (
+    <section id="o-que-e-esg" className="l-como l-esg" aria-labelledby="titulo-esg">
+      <div className="l-caixa">
+        <h2 id="titulo-esg">O que é ESG?</h2>
+        <p className="l-esg-frase">
+          ESG é como uma empresa cuida do meio ambiente, das pessoas e da forma como é administrada.
+        </p>
+        <ul className="l-como-lista">
+          {PILARES_ESG.map(([pilar, letra, nome, exemplos]) => (
+            <li key={pilar} className={`l-esg-card l-esg-${pilar}`}>
+              <h3>
+                <span className="l-esg-letra" aria-hidden="true">
+                  {letra}
+                </span>{' '}
+                {nome}
+              </h3>
+              <p>Ex.: {exemplos}</p>
+            </li>
+          ))}
+        </ul>
+        <p className="l-esg-porque">
+          <strong>Por que isso importa para a sua empresa:</strong> clientes grandes cobram dos fornecedores, bancos
+          oferecem crédito mais barato e a empresa se prepara para o clima.
+        </p>
       </div>
     </section>
   );
