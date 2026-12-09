@@ -22,7 +22,7 @@ import mysql from 'mysql2/promise';
 
 // Data da apresentação (opcional), no formato AAAA-MM-DD.
 const dataDaDemo = process.argv[2];
-if (dataDaDemo && !/^d{4}-d{2}-d{2}$/.test(dataDaDemo)) {
+if (dataDaDemo && !/^\d{4}-\d{2}-\d{2}$/.test(dataDaDemo)) {
   console.error('Data inválida. Use AAAA-MM-DD, ex.: npm run db:seed -- 2026-12-09');
   process.exit(1);
 }

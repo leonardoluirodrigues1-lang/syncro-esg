@@ -177,9 +177,9 @@ const METAS_DEMO: [string, number, 'no_prazo' | 'atencao' | 'em_risco', string][
 ];
 
 const PILARES_DEMO: [string, number][] = [
-  ['Ambiental', 65],
-  ['Social', 40],
-  ['Governança', 71],
+  ['Ambiental', 81],
+  ['Social', 55],
+  ['Governança', 87],
 ];
 
 function TelaMetas() {
@@ -263,7 +263,7 @@ function TelaRelatorio() {
         <span className="l-botao l-botao-falso">Baixar PDF</span>
       </div>
       <div className="l-relatorio-geral">
-        <span className="l-mono l-relatorio-nota">59</span>
+        <span className="l-mono l-relatorio-nota">75</span>
         <span className="l-campo-rotulo">Nota geral</span>
       </div>
       <ul className="l-relatorio-pilares">
@@ -302,7 +302,7 @@ const PASSOS = [
     titulo: 'Gera o relatório que o cliente pede',
     texto:
       'Um PDF por pilar, com metas, números e nota, para o cliente, o banco ou o edital.',
-    resumo: 'Exemplo de tela: relatório com nota geral 59, Ambiental 65, Social 40 e Governança 71, e o botão Baixar PDF.',
+    resumo: 'Exemplo de tela: relatório com nota geral 75, Ambiental 81, Social 55 e Governança 87, e o botão Baixar PDF.',
     tela: <TelaRelatorio />,
   },
   {

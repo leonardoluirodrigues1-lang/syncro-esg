@@ -64,12 +64,12 @@ export interface ResultadoDiagnostico {
   recomendacoes: Recomendacao[];
 }
 
-// Mesmos dados da empresa demo, a Padaria Estrela (backend/scripts/seed-demo.mjs): 4.144 kWh/mês,
+// Mesmos dados da empresa demo, a Padaria Estrela (backend/scripts/seed-demo.mjs): 4.067 kWh/mês,
 // 45% do lixo reciclado (RES-02), treinamento (SOC-01), 2 ações no bairro (SOC-04, doação de pães),
 // política publicada (GOV-01) e consumo lançado todo mês.
 // Sem registro no sistema: energia limpa, benefícios e relatório anual.
 export const EXEMPLO_PADARIA: DadosDiagnostico = {
-  energiaKwhMes: 4144,
+  energiaKwhMes: 4067,
   funcionarios: 8,
   tarifaKwh: TARIFA_MEDIA_KWH,
   reducaoEnergiaPercent: 0,

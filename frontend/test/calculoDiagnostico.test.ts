@@ -91,7 +91,7 @@ test('exemplo da padaria (empresa demo): notas e o que falta fazer', () => {
     r.recomendacoes.map((x) => x.titulo),
     ['Gastar menos energia da rede', 'Cuidar do bem-estar da equipe', 'Mostrar os resultados uma vez por ano'],
   );
-  assert.equal(r.recomendacoes[0].metaSugerida?.valorAlvo, 3730); // 4.144 x 0,9, arredondado
+  assert.equal(r.recomendacoes[0].metaSugerida?.valorAlvo, 3660); // 4.067 x 0,9, arredondado
 });
 
 test('frase-resumo: do zero, empates e pilares empatados no topo', () => {
