@@ -3,6 +3,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { aquecerServidor, api, salvarToken } from '../api';
 import { EMAIL_DEMO } from '../components/Layout';
 import TelaAcesso, { MarcaCelular } from '../components/TelaAcesso';
+import { pedirTutorial } from '../tutorial';
 
 const SENHA_DEMO = 'demo1234';
 
@@ -35,6 +36,8 @@ export default function Login() {
     try {
       const resposta = await api<{ token: string }>('/auth/login', { metodo: 'POST', corpo: { email, senha } });
       salvarToken(resposta.token);
+      // Conta demo: o tutorial abre a cada login (pelo botão, pelo ?demo=1 ou digitando o e-mail).
+      if (email.trim().toLowerCase() === EMAIL_DEMO) pedirTutorial();
       navegar('/painel');
     } catch (e) {
       setErro((e as Error).message);

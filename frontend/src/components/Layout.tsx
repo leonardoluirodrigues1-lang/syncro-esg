@@ -3,6 +3,8 @@ import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import { api, sair } from '../api';
 import Folhas, { FolhaMarca } from './Folhas';
 import SenhaProvisoria from './SenhaProvisoria';
+import Tutorial from './Tutorial';
+import { concluirTutorial, deveAbrirTutorial, tutorialPedido, tutorialVisto } from '../tutorial';
 import { PAPEIS } from '../formatos';
 import type { Papel, Perfil } from '../tipos';
 
@@ -15,15 +17,32 @@ export interface ContextoLayout {
   demo: boolean; // esconde o que a demo não pode fazer
   papel: Papel | undefined; // undefined enquanto o perfil carrega
   podeEditar: boolean; // cria, edita e exclui ações e metas (gestor e responsável ESG)
+  verTutorial: () => void; // Configurações > Ver tutorial
 }
 
 export default function Layout() {
   const [perfil, setPerfil] = useState<Perfil | null>(null);
+  const [tutorial, setTutorial] = useState(false);
   const { pathname } = useLocation();
+  const demo = perfil?.email === EMAIL_DEMO;
 
   useEffect(() => {
-    api<Perfil>('/auth/perfil').then(setPerfil).catch(() => setPerfil(null));
+    api<Perfil>('/auth/perfil')
+      .then((p) => {
+        setPerfil(p);
+        // Pedido deixado pelo cadastro ou pela entrada na demo (src/tutorial.ts).
+        const pedido = tutorialPedido();
+        const demoAgora = p.email === EMAIL_DEMO;
+        if (deveAbrirTutorial({ pedido, demo: demoAgora, visto: tutorialVisto(p.email) })) setTutorial(true);
+        else if (pedido) concluirTutorial(p.email, demoAgora);
+      })
+      .catch(() => setPerfil(null));
   }, []);
+
+  function fecharTutorial() {
+    setTutorial(false);
+    if (perfil) concluirTutorial(perfil.email, demo);
+  }
 
   return (
     <div className="estrutura">
@@ -72,15 +91,18 @@ export default function Layout() {
               context={
                 {
                   aoRenomearEmpresa: (nome) => setPerfil((p) => (p ? { ...p, empresa: nome } : p)),
-                  demo: perfil?.email === EMAIL_DEMO,
+                  demo,
                   papel: perfil?.papel,
                   // Enquanto o perfil carrega, mostra os botões (o caso comum); o backend barra de qualquer jeito.
                   podeEditar: perfil?.papel !== 'visualizador',
+                  verTutorial: () => setTutorial(true),
                 } satisfies ContextoLayout
               }
             />
           </div>
         )}
+        {/* Não abre por cima da troca obrigatória de senha provisória. */}
+        {tutorial && !perfil?.trocar_senha && <Tutorial aoFechar={fecharTutorial} />}
       </main>
     </div>
   );

@@ -84,7 +84,7 @@ export default function Configuracoes() {
   const [usuario, setUsuario] = useState({ nome: '', email: '' });
   const [senhas, setSenhas] = useState({ senhaAtual: '', novaSenha: '', confirmacao: '' });
 
-  const { aoRenomearEmpresa } = useOutletContext<ContextoLayout>();
+  const { aoRenomearEmpresa, verTutorial } = useOutletContext<ContextoLayout>();
   const msgEmpresa = useMensagens();
   const msgUsuario = useMensagens();
   const msgSenha = useMensagens();
@@ -293,6 +293,11 @@ export default function Configuracoes() {
         <p>
           <strong>Referências dos indicadores:</strong> GRI Standards (Global Reporting Initiative, padrão
           internacional de relatórios de sustentabilidade) e ODS (Objetivos de Desenvolvimento Sustentável da ONU).
+        </p>
+        <p>
+          <button type="button" className="botao botao-secundario" onClick={verTutorial}>
+            Ver tutorial
+          </button>
         </p>
         <p className="texto-suave">Projeto Integrador 2 – IFSP São José do Rio Preto</p>
       </section>

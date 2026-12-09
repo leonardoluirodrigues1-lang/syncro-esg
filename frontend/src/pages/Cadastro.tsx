@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { api, salvarToken } from '../api';
 import TelaAcesso, { MarcaCelular } from '../components/TelaAcesso';
 import { cnpjValido, formatarCnpj } from '../formatos';
+import { pedirTutorial } from '../tutorial';
 
 export default function Cadastro() {
   const navegar = useNavigate();
@@ -40,6 +41,7 @@ export default function Cadastro() {
       const corpo = { ...dados, setor: dados.setor || undefined, porte: dados.porte || undefined, aceitePrivacidade: aceite };
       const resposta = await api<{ token: string }>('/auth/cadastro', { metodo: 'POST', corpo });
       salvarToken(resposta.token);
+      pedirTutorial(); // primeiro acesso: o painel abre com o tutorial
       navegar('/painel');
     } catch (e) {
       setErro((e as Error).message);
