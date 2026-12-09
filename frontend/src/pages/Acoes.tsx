@@ -87,10 +87,10 @@ export default function Acoes() {
     };
   }, [indicador?.codigo, formulario.valor, formulario.data]);
 
-  // Formulário aberto (Nova ... ou Editar): rola até ele e põe o foco no primeiro campo editável.
+  // Formulário aberto (Novo ... ou Editar): volta ao topo e põe o foco no primeiro campo editável.
   useEffect(() => {
     if (!aberto) return;
-    formRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    window.scrollTo({ top: 0 });
     formRef.current?.querySelector<HTMLElement>('select:not(:disabled), input:not(:disabled)')?.focus({ preventScroll: true });
   }, [aberto, editandoId]);
 
@@ -191,14 +191,18 @@ export default function Acoes() {
     }
   }
 
+  const formularioAberto = podeEditar && aberto; // com o formulário aberto, a tela mostra só ele
+
   return (
     <>
-      <CabecalhoPagina titulo="Registrar ações" descricao="Anote aqui o que a empresa mediu ou fez (consumo de energia, treinamentos, reuniões etc.). Escolha o indicador, informe o valor e a data e clique em Registrar." />
+      <CabecalhoPagina titulo="Registrar ações" descricao="Anote aqui o que a empresa mediu ou fez (consumo de energia, treinamentos, reuniões etc.). Escolha o indicador, informe o valor e a data e clique em Registrar.">
+        <SeletorPeriodo periodos={periodos} valor={periodoId} aoMudar={setPeriodoId} />
+      </CabecalhoPagina>
 
       {!podeEditar && (
         <p className="dica-campo">O seu papel (Visualizador) permite consultar, mas não registrar nem alterar.</p>
       )}
-      {podeEditar && (
+      {podeEditar && !aberto && (
         <div className="atalhos-registro">
           {ATALHOS.map((a) => (
             <button key={a.titulo} type="button" className="cartao atalho-registro" onClick={() => abrirAtalho(a.codigo)}>
@@ -208,8 +212,11 @@ export default function Acoes() {
           ))}
         </div>
       )}
-      {podeEditar && aberto && (
+      {formularioAberto && (
       <form ref={formRef} className="cartao formulario" onSubmit={salvar}>
+        <button type="button" className="botao-link" style={{ alignSelf: 'flex-start' }} onClick={cancelar}>
+          ← Voltar para registros
+        </button>
         <h2>{editandoId ? 'Editar registro' : 'Novo registro'}</h2>
         <label>
           Indicador
@@ -312,17 +319,15 @@ export default function Acoes() {
       {!aberto && erro && <p className="mensagem-erro">{erro}</p>}
       {aviso && <p className="mensagem-sucesso">{aviso}</p>}
 
+      {!formularioAberto && (
       <section className="cartao">
         <div className="cabecalho-cartao">
           <h2>Registros do trimestre</h2>
-          <div className="botoes">
-            <SeletorPeriodo periodos={periodos} valor={periodoId} aoMudar={setPeriodoId} />
-            {podeEditar && !aberto && (
-              <button type="button" className="botao" onClick={novo}>
-                Novo registro
-              </button>
-            )}
-          </div>
+          {podeEditar && (
+            <button type="button" className="botao" onClick={novo}>
+              Novo registro
+            </button>
+          )}
         </div>
         {demo && <p className="dica-campo">A conta de demonstração não permite excluir registros.</p>}
         {acoes === null ? (
@@ -386,6 +391,7 @@ export default function Acoes() {
           </div>
         )}
       </section>
+      )}
     </>
   );
 }
